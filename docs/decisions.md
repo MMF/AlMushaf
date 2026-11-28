@@ -266,3 +266,7 @@ Decisions taken while the owner was away. Each can be revisited.
     removed from the app's sources screen and from `content/SOURCES.md`; where each picture came
     from is recorded only in `tools/content-pipeline/sources/reciters/images.json`. This replaces
     decision 65 and is a known risk for a store release.
+97. **Owner's decisions, 28 November 2026:** the page fonts (plain and tajweed) stay in this
+    repository's `downloads/` folder and are served from it; the owner has the right to use the
+    app-icon photograph; the reciter portraits are accepted as they are; the surah-name frame
+    picture is fine to use.
