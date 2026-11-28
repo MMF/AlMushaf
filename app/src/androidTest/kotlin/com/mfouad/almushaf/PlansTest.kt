@@ -44,11 +44,11 @@ class PlansDataTest {
 
     @Test fun catalogDefinesThePlansAndKeepsUnapprovedOnesHidden(): Unit = runBlocking {
         assertThat(plans.definitions().map { it.id }).containsExactly("ramadan_khatmah", "kahf_friday", "mulk_sleep", "kursi_muawwidhat", "ruqyah").inOrder()
-        // The ruqyah list is the one the owner approved (Ibn Baz, Majmu' Fatawa 8/144), in its order.
+        // The ruqyah list is the one the owner approved (Ibn Baz, Majmu' Fatawa 6/368), in its order.
         val ruqyah = plans.definition("ruqyah")!!
         assertThat(ruqyah.approved).isTrue()
         assertThat(ruqyah.segments.map { "${it.from.surah}:${it.from.ayah}-${it.to.ayah}x${it.repeat}" }).containsExactly(
-            "1:1-7x1", "2:255-255x1", "7:106-122x1", "10:79-82x1", "20:65-69x1", "109:1-6x1", "112:1-4x3", "113:1-5x3", "114:1-6x3",
+            "1:1-7x1", "2:255-255x1", "7:117-119x1", "10:79-82x1", "20:65-69x1", "109:1-6x1", "112:1-4x3", "113:1-5x3", "114:1-6x3",
         ).inOrder()
         assertThat(ruqyah.loopOption).isTrue()
         val kahf = plans.definition("kahf_friday")!!

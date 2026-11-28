@@ -87,3 +87,6 @@ numbered list, with al-A'raf 7:106–122, which contains the 117–119 of source
 surahs three times each, and offers a repeat-the-whole-set switch. The two supplications are not
 included: the plan is Quran recitation only. To use 7:117–119 instead, change one line of
 `plans/catalog.json`.
+
+**Changed on 29 November 2026 at the owner's request:** al-A'raf is now 7:117–119, as in source 2
+(Majmu' Fatawa 6/368). The rest of the list is unchanged.

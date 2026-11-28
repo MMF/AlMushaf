@@ -313,3 +313,5 @@ Decisions taken while the owner was away. Each can be revisited.
      repository; rights to the recitations, tafsir and translations are confirmed by the owner;
      the privacy policy is reviewed and published as HTML in `store_listing/` (English and
      Arabic); the signing key has been backed up by the owner.
+109. **The ruqyah plan recites al-A'raf 7:117–119** (owner's choice between Ibn Baz's two lists),
+     not 106–122. The `content` branch has been deleted by the owner.
