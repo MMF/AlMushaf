@@ -68,6 +68,9 @@ class QuranRepository @Inject constructor(
      */
     suspend fun words(ayahId: Int): List<String> = dao.words(ayahId).map { it.textQpc }
 
+    /** Arabic explanations of the difficult words and phrases of an ayah (as-Siraj), in order. */
+    suspend fun glosses(ayahId: Int): List<WordGloss> = dao.glosses(ayahId).map { WordGloss(it.position, it.span, it.phrase, it.meaning) }
+
     /** The word-by-word meaning of each word of an ayah (English, from the word dataset), in order. */
     suspend fun wordMeanings(ayahId: Int): List<String> = dao.words(ayahId).map { it.meaningEn }
 
@@ -84,4 +87,9 @@ class QuranRepository @Inject constructor(
         rub = rub,
         sajda = sajda,
     )
+}
+
+/** An Arabic explanation covering [span] words of an ayah from [position]; the text is the source's own. */
+data class WordGloss(val position: Int, val span: Int, val phrase: String, val meaning: String) {
+    operator fun contains(wordPosition: Int): Boolean = wordPosition in position until position + span
 }

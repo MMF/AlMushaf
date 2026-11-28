@@ -103,4 +103,6 @@
     <string name="settings_car">Car</string>
     <string name="privacy_bluetooth_title">Bluetooth (optional)</string>
     <string name="privacy_bluetooth_body">Only if you choose a Bluetooth device as your car in Settings: the app asks for the Bluetooth permission to list your paired devices, and remembers the one you pick so it can offer car mode when that device connects. The device\'s name and address stay on your phone. Listening in a car through Android Auto is handled by the Android Auto app on your phone.</string>
+    <string name="about_gloss_title">Arabic word meanings</string>
+    <string name="about_gloss_body">“As-Siraj fi Bayan Gharib al-Qur’an” by Dr. Muhammad ibn Abd al-Aziz al-Khudayri, as published by QuranEnc.com (Arabic: meanings of words). The text is shown unchanged. It explains difficult words and phrases only, about 6,000 of them.</string>
 </resources>

@@ -156,7 +156,7 @@ interface AudioDownloadDao {
 
 @Dao
 interface SearchHistoryDao {
-    @Query("SELECT * FROM search_history ORDER BY searched_at DESC LIMIT :limit")
+    @Query("SELECT * FROM search_history ORDER BY searched_at DESC, id DESC LIMIT :limit")
     fun observe(limit: Int): Flow<List<SearchHistoryEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -168,7 +168,7 @@ interface SearchHistoryDao {
     @Query("DELETE FROM search_history")
     suspend fun clear()
 
-    @Query("DELETE FROM search_history WHERE id NOT IN (SELECT id FROM search_history ORDER BY searched_at DESC LIMIT :keep)")
+    @Query("DELETE FROM search_history WHERE id NOT IN (SELECT id FROM search_history ORDER BY searched_at DESC, id DESC LIMIT :keep)")
     suspend fun trim(keep: Int)
 }
 

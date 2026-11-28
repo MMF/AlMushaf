@@ -30,6 +30,8 @@ data class WordUiState(
     val words: List<String> = emptyList(),
     /** The meaning shown under each word, in the same order as [words]. */
     val meanings: List<String> = emptyList(),
+    /** Arabic explanations of the ayah's difficult words and phrases. */
+    val glosses: List<com.mfouad.almushaf.core.data.WordGloss> = emptyList(),
     val marker: String = "",
     /** 1-based position of the highlighted word. */
     val selected: Int = 0,
@@ -81,6 +83,7 @@ class WordViewModel @Inject constructor(
                 key = key,
                 words = ayahWords,
                 meanings = quran.wordMeanings(ayahId),
+                glosses = quran.glosses(ayahId),
                 marker = ayah?.text?.let { com.mfouad.almushaf.core.model.QuranText.displayWords(it).lastOrNull() }.orEmpty(),
                 surahs = quran.surahs(),
                 topics = if (topics.available && key != null) topics.topicsOf(key) else emptyList(),

@@ -56,6 +56,21 @@ data class WordEntity(
  * Morphology of one word, from the Quranic Arabic Corpus (as revised in quran-morphology).
  * [segments] holds the word's parts, one per line, as "form<TAB>tag<TAB>features".
  */
+/**
+ * An Arabic explanation of a difficult word or short phrase, from "السراج في بيان غريب القرآن".
+ * It covers [span] consecutive words of the ayah starting at [position]. [phrase] and [meaning]
+ * are the book's own text, unchanged.
+ */
+@Entity(tableName = "word_gloss", indices = [Index(value = ["ayah_id", "position"])])
+data class WordGlossEntity(
+    @PrimaryKey val id: Int,
+    @ColumnInfo(name = "ayah_id") val ayahId: Int,
+    val position: Int,
+    val span: Int,
+    val phrase: String,
+    val meaning: String,
+)
+
 @Entity(tableName = "word_morph", indices = [Index("root"), Index("lemma_search")])
 data class WordMorphEntity(
     @PrimaryKey @ColumnInfo(name = "word_id") val wordId: Int,

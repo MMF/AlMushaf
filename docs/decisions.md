@@ -301,3 +301,11 @@ Decisions taken while the owner was away. Each can be revisited.
 106. **Pinching with two fingers changes the text size in the ayah view** (0.7 to 2 times), saved
      when the fingers lift; it is the same setting as the font-size slider. The mushaf page keeps
      its fixed layout and does not zoom.
+107. **Arabic word meanings come from "السراج في بيان غريب القرآن"** (owner's choice). The text is
+     QuranEnc.com's `arabic_seraj`, unchanged and credited in the sources screen, as its terms
+     require. Each entry's place in the ayah comes from Tafsir-Kalimat-DB and is kept only when
+     the words at that place in the app's verified text match the entry's own phrase: of 6,109
+     entries, 6,070 were placed as given, 10 were located by search, and 29 are left out. The
+     book explains difficult words and phrases only (about 8,400 of 77,429 words), so most words
+     show the English gloss alone. Shown in the word sheet as a section, with a gold dot under
+     the words that have one.

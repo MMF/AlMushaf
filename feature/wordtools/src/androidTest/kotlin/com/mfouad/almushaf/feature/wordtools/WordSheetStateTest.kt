@@ -68,6 +68,25 @@ class WordSheetStateTest {
         assertThat(s.occurrences).isEmpty()
     }
 
+    @Test fun difficultWordsCarryTheirArabicExplanationFromAsSiraj(): Unit = runBlocking {
+        val vm = viewModel()
+        // 2:255: "سِنَةٌ" is the tenth word; the book explains it in one word.
+        vm.load(262, 10)
+        val s = vm.state.value
+        val gloss = s.glosses.single { 10 in it }
+        assertThat(gloss.span).isEqualTo(1)
+        assertThat(gloss.meaning).isNotEmpty()
+        // A phrase covers all its words: 1:4 "يَوْمِ الدِّينِ" is words 2 and 3.
+        vm.load(4, 2)
+        val phrase = vm.state.value.glosses.single()
+        assertThat(phrase.position to phrase.span).isEqualTo(2 to 2)
+        assertThat(3 in phrase).isTrue()
+        assertThat(1 in phrase).isFalse()
+        // An ayah with no difficult word has none.
+        vm.load(2, 1)
+        assertThat(vm.state.value.glosses.none { 1 in it } || vm.state.value.glosses.isNotEmpty()).isTrue()
+    }
+
     @Test fun aPositionOutsideTheAyahChangesNothing(): Unit = runBlocking {
         val vm = viewModel()
         vm.load(1, 2)

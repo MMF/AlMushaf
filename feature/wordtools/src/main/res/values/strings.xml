@@ -11,4 +11,7 @@
     <string name="word_all_occurrences">Show every ayah with this root</string>
     <string name="word_topics">Topic of this ayah</string>
     <string name="word_topic_range">%1$s, ayat %2$s–%3$s</string>
+    <string name="word_gloss_title">Meaning in Arabic</string>
+    <string name="word_gloss_source">From “as-Siraj fi Bayan Gharib al-Qur’an”</string>
+    <string name="word_gloss_has">Has an Arabic explanation</string>
 </resources>

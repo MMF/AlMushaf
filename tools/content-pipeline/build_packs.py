@@ -36,7 +36,7 @@ AUDIO_ASSETS = ROOT / "core/audio/src/main/assets/audio"
 CONTENT = ROOT / "content"
 
 # Must equal QuranDatabase.VERSION in the app.
-QURAN_DB_VERSION = 3
+QURAN_DB_VERSION = 4
 MUSHAF_ID = "hafs_madinah_1422"
 PAGES = 604
 LINES = 15
@@ -224,6 +224,7 @@ def build_quran_db(pages: list, tanzil: dict, tanzil_simple: dict) -> pathlib.Pa
              c["verses_count"], int(c["bismillah_pre"]), first_ayah[c["id"]]),
         )
     build_morphology(db, word_ids)
+    build_glosses(db)
     build_tajweed(db)
     db.execute("INSERT INTO ayah_fts(ayah_fts) VALUES ('rebuild')")
     for row in db.execute("SELECT COUNT(DISTINCT juz), COUNT(DISTINCT hizb), COUNT(DISTINCT rub) FROM ayah"):
@@ -281,6 +282,104 @@ def build_morphology(db: sqlite3.Connection, word_ids: dict) -> None:
 # ---------------------------------------------------------------- tajweed
 
 TAJWEED_STATS = {}
+
+
+def _gloss_key(text: str, loose: bool = False) -> str:
+    """Folds a word for comparing the book's spelling with the mushaf's (both carry diacritics)."""
+    out = []
+    for ch in text:
+        c = ord(ch)
+        if 0x0610 <= c <= 0x061A or 0x064B <= c <= 0x065F or c == 0x0670 or 0x06D6 <= c <= 0x06ED or c == 0x0640 or 0x08D3 <= c <= 0x08FF:
+            continue
+        if ch in "\u200b\u200c\u200d\u200e\u200f\ufeff":
+            continue
+        if ch in "أإآٱ":
+            ch = "ا"
+        elif ch == "ة":
+            ch = "ه"
+        elif ch in "ىی":
+            ch = "ي"
+        elif ch == "ؤ":
+            ch = "و"
+        elif ch == "ئ":
+            ch = "ي"
+        if not ("\u0621" <= ch <= "\u064a" or ch == " "):
+            continue
+        out.append(ch)
+    key = "".join(out)
+    if loose:
+        # The mushaf writes some long vowels and hamzas differently from ordinary spelling.
+        key = "".join(c for c in key if c not in "اويء")
+    return " ".join(key.split())
+
+
+def build_glosses(db: sqlite3.Connection) -> None:
+    """Arabic meanings of difficult words from "السراج في بيان غريب القرآن".
+
+    The text is taken from QuranEnc.com (`arabic_seraj`), unchanged. Where each entry falls in
+    the ayah (first word and number of words) comes from Tafsir-Kalimat-DB. An entry is kept
+    only if the words at that place in this app's verified text match the entry's own word or
+    phrase; otherwise the place is searched for in the ayah, and failing that the entry is left
+    out. Nothing is edited to make it fit.
+    """
+    src = CACHE / "seraj"
+    positions = {}
+    for row in json.loads((src / "kalimat.json").read_text(encoding="utf-8")):
+        if row.get("surah_no") and row.get("word_no"):
+            positions.setdefault((row["surah_no"], row["ayah_no"]), []).append(row)
+    total = kept = moved = dropped = 0
+    gloss_id = 0
+    rows = []
+    for n in range(1, 115):
+        data = json.loads((src / f"quranenc_{n:03d}.json").read_text(encoding="utf-8"))["result"]
+        for r in data:
+            text = (r.get("translation") or "").strip()
+            if not text:
+                continue
+            surah, ayah = int(r["sura"]), int(r["aya"])
+            ayah_id, = db.execute("SELECT id FROM ayah WHERE surah = ? AND ayah = ?", (surah, ayah)).fetchone()
+            words = [w for (w,) in db.execute("SELECT text_qpc FROM word WHERE ayah_id = ? ORDER BY position", (ayah_id,))]
+            strict = [_gloss_key(w) for w in words]
+            loose = [_gloss_key(w, True) for w in words]
+            hints = positions.get((surah, ayah), [])
+            for line in text.split("\n"):
+                if ":" not in line:
+                    continue
+                phrase, meaning = line.split(":", 1)
+                phrase, meaning = phrase.strip(), meaning.strip()
+                if not phrase or not meaning:
+                    continue
+                total += 1
+                want_strict, want_loose = _gloss_key(phrase), _gloss_key(phrase, True)
+                span = max(1, len(want_strict.split()))
+
+                def matches(start: int, length: int) -> bool:
+                    if start < 0 or start + length > len(words):
+                        return False
+                    return (" ".join(strict[start:start + length]).replace(" ", "") == want_strict.replace(" ", "")
+                            or "".join(loose[start:start + length]) == want_loose.replace(" ", ""))
+
+                place = None
+                hint = next((h for h in hints if _gloss_key(h["kalima"]) == want_strict), None)
+                if hint and matches(hint["word_no"] - 1, hint["span"]):
+                    place = (hint["word_no"], hint["span"])
+                    kept += 1
+                else:
+                    # Look for the phrase in the ayah: the same number of words, or one more or fewer
+                    # (the mushaf sometimes joins or splits particles).
+                    found = [(s, l) for l in (span, span + 1, span - 1) if l >= 1 for s in range(len(words)) if matches(s, l)]
+                    if len({f for f in found}) >= 1 and len({f[0] for f in found[:1]}) == 1:
+                        place = (found[0][0] + 1, found[0][1])
+                        moved += 1
+                if place is None:
+                    dropped += 1
+                    continue
+                gloss_id += 1
+                rows.append((gloss_id, ayah_id, place[0], place[1], phrase, meaning))
+    db.executemany("INSERT INTO word_gloss VALUES (?,?,?,?,?,?)", rows)
+    print(f"glosses: {total} entries; {kept} placed as given, {moved} located by search, {dropped} left out")
+    if total < 6000 or dropped > total * 0.05:
+        fail("too many gloss entries could not be placed")
 
 
 def build_tajweed(db: sqlite3.Connection) -> None:

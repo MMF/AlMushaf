@@ -9,7 +9,7 @@ import androidx.room.RoomDatabase
  * QURAN_DB_VERSION to replace the installed copy.
  */
 @Database(
-    entities = [SurahEntity::class, AyahEntity::class, WordEntity::class, WordMorphEntity::class, AyahTajweedEntity::class, AyahFtsEntity::class],
+    entities = [SurahEntity::class, AyahEntity::class, WordEntity::class, WordMorphEntity::class, WordGlossEntity::class, AyahTajweedEntity::class, AyahFtsEntity::class],
     version = QuranDatabase.VERSION,
     exportSchema = true,
 )
@@ -17,7 +17,7 @@ abstract class QuranDatabase : RoomDatabase() {
     abstract fun quranDao(): QuranDao
 
     companion object {
-        const val VERSION = 3
+        const val VERSION = 4
         const val ASSET = "content/quran.db"
         const val FILE = "quran.db"
     }

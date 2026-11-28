@@ -11,4 +11,7 @@
     <string name="word_all_occurrences">عرض كل الآيات التي فيها هذا الجذر</string>
     <string name="word_topics">التفصيل الموضوعي</string>
     <string name="word_topic_range">%1$s، الآيات %2$s–%3$s</string>
+    <string name="word_gloss_title">المعنى</string>
+    <string name="word_gloss_source">من «السراج في بيان غريب القرآن»</string>
+    <string name="word_gloss_has">لها شرح بالعربية</string>
 </resources>

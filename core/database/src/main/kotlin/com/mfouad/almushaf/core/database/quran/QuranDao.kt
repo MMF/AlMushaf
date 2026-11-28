@@ -58,6 +58,9 @@ interface QuranDao {
     @Query("SELECT * FROM word WHERE ayah_id IN (:ayahIds) ORDER BY ayah_id, position")
     suspend fun wordsOfAyat(ayahIds: List<Int>): List<WordEntity>
 
+    @Query("SELECT * FROM word_gloss WHERE ayah_id = :ayahId ORDER BY position")
+    suspend fun glosses(ayahId: Int): List<WordGlossEntity>
+
     @Query("SELECT * FROM word WHERE ayah_id = :ayahId AND position = :position")
     suspend fun word(ayahId: Int, position: Int): WordEntity?
 

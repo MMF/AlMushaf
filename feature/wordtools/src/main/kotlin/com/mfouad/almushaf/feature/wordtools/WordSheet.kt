@@ -115,6 +115,9 @@ fun WordContent(
                 return@LazyColumn
             }
             item(key = "head") { Head(word, quranFont) }
+            state.glosses.firstOrNull { state.selected in it }?.let { gloss ->
+                item(key = "gloss") { ArabicMeaning(gloss, quranFont) }
+            }
             item(key = "morph") { Morphology(word, quranFont, onSearchRoot) }
             val root = word.root
             if (state.occurrences.isNotEmpty() && root != null) {
@@ -197,6 +200,10 @@ private fun AyahWords(state: WordUiState, quranFont: FontFamily, onSelect: (Int)
                                 color = if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                             ),
                         )
+                        // A small mark under words that have an Arabic explanation.
+                        if (state.glosses.any { position in it }) {
+                            Box(Modifier.padding(bottom = 2.dp).size(5.dp).clip(androidx.compose.foundation.shape.CircleShape).background(AppTheme.extra.gold))
+                        }
                         val meaning = state.meanings.getOrNull(i).orEmpty()
                         if (meaning.isNotBlank()) {
                             Text(
@@ -348,5 +355,31 @@ private fun Fact(label: String, value: String, quranFont: FontFamily, modifier: 
 private fun Tag(text: String) {
     Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small) {
         Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+    }
+}
+
+/** The Arabic explanation of the chosen word or the phrase it belongs to, exactly as the book gives it. */
+@Composable
+private fun ArabicMeaning(gloss: com.mfouad.almushaf.core.data.WordGloss, quranFont: FontFamily) {
+    Column(Modifier.fillMaxWidth().testTag("word_gloss")) {
+        SectionLabel(stringResource(R.string.word_gloss_title))
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.gutter)
+                    .clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(16.dp),
+            ) {
+                Text(gloss.phrase, style = TextStyle(fontFamily = quranFont, fontSize = 22.sp, lineHeight = 40.sp, color = MaterialTheme.colorScheme.primary))
+                Text(
+                    gloss.meaning,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 32.sp),
+                    modifier = Modifier.padding(top = 4.dp).testTag("word_gloss_meaning"),
+                )
+            }
+        }
+        Text(
+            stringResource(R.string.word_gloss_source),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = AppTheme.spacing.gutter, vertical = 6.dp),
+        )
     }
 }

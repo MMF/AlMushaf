@@ -25,7 +25,7 @@ Every dataset the app ships or downloads is listed here with its origin, version
 ### Page layout, per-word glyph codes, KFGQPC-encoded text, juz/hizb/rub/sajda
 
 - Source: Quran.com API v4 (Quran Foundation), `verses/by_page?mushaf=1`
-- Version: retrieved 2026-11-28
+- Version: retrieved 2026-11-29
 - Licence: Quran Foundation content API terms; text and glyph codes originate from KFGQPC. **To confirm before release.**
 - File: `manifests/qdc_pages.sha256 (604 files)`
 - SHA-256: `76c519e8bd4d697fea6e737c8ff1602f43abd8505cc110adf21327c2776e4048`
@@ -33,7 +33,7 @@ Every dataset the app ships or downloads is listed here with its origin, version
 ### Surah names and metadata
 
 - Source: Quran.com API v4, `chapters`
-- Version: retrieved 2026-11-28
+- Version: retrieved 2026-11-29
 - Licence: Quran Foundation content API terms. **To confirm before release.**
 - File: `qdc/chapters.json`
 - SHA-256: `ff6ef5aadcc7710271179c0f9c1519c89ae613b11c8ba3265873c6c4fc6aed0b`
@@ -65,7 +65,7 @@ Every dataset the app ships or downloads is listed here with its origin, version
 ### Morphology: root, lemma, part of speech and grammatical features of every word
 
 - Source: quran-morphology (github.com/mustafa0x/quran-morphology), a revision of the Quranic Arabic Corpus morphology v0.4 (corpus.quran.com)
-- Version: master, retrieved 2026-11-28
+- Version: master, retrieved 2026-11-29
 - Licence: The Quranic Arabic Corpus is distributed under the GNU GPL with attribution to corpus.quran.com. **Confirm compatibility with how the app is distributed.**
 - File: `morphology/quran-morphology.txt`
 - SHA-256: `742bfac59941b2cb09736d5b7aae694af50792261fb8450cbf6afafcc340645f`
@@ -73,7 +73,7 @@ Every dataset the app ships or downloads is listed here with its origin, version
 ### Word-by-word English meanings and transliteration
 
 - Source: Quran.com API v4 (word `translation` and `transliteration` fields)
-- Version: retrieved 2026-11-28
+- Version: retrieved 2026-11-29
 - Licence: Quran Foundation content API terms. **To confirm before release.**
 - File: `manifests/qdc_pages_words.sha256`
 - SHA-256: `76c519e8bd4d697fea6e737c8ff1602f43abd8505cc110adf21327c2776e4048`
@@ -81,7 +81,7 @@ Every dataset the app ships or downloads is listed here with its origin, version
 ### Tajweed rule annotations (which rule applies to each letter)
 
 - Source: Quran.com API v4, `quran/verses/uthmani_tajweed`
-- Version: retrieved 2026-11-28
+- Version: retrieved 2026-11-29
 - Licence: Quran Foundation content API terms. **To confirm before release.** Only the rule positions are used; the annotated text itself is not shipped because it is not letter-identical to the verified text.
 - File: `manifests/qdc_tajweed.sha256 (114 files)`
 - SHA-256: `65b993492e0424c4c436eb2810557dbce98e870c0aee8a5abbb5064a781dd369`
@@ -89,7 +89,7 @@ Every dataset the app ships or downloads is listed here with its origin, version
 ### Recitations: reciter list, surah audio URLs, verse and word timings
 
 - Source: Quran.com audio API (api.qurancdn.com), audio hosted by quranicaudio.com
-- Version: retrieved 2026-11-28
+- Version: retrieved 2026-11-29
 - Licence: Catalogue bundled; audio and timings are streamed or downloaded at the user's request. Recording rights belong to each reciter or publisher. **To confirm before release.**
 - File: `manifests/qdc_audio_catalogue.sha256 (16 files)`
 - SHA-256: `0257ee089e84afadc15d3c7f686661c9fe8a428e498089c0228fe4bf94a4c851`
@@ -106,7 +106,7 @@ The source places these words one line off (the line is wider than the page's li
 
 ## Built artefacts
 
-- `core/database/src/main/assets/content/quran.db`: `0ddc302b39bd2122dac8eab13de116d584a9a7893d24492182de50956d54f11e`
+- `core/database/src/main/assets/content/quran.db`: `e5bdb2fc34add8b1b16b00d1710415c35c012c0384b732ed3bfa35bc07b5d407`
 - `core/database/src/main/assets/content/mushaf-hafs_madinah_1422.db`: `1f763651a0acdd553654d75d376e4d1851ee4a1fe2692d9fb0231115b4820f2b`
 - `core/data/src/main/assets/mushaf/hafs_madinah_1422/fonts.json`: `b6409caf556931d8dea0dc18e4cf3b1f95bc4f5a2f0268eeae3dfc7b6d6590ab`
 - `core/audio/src/main/assets/audio/reciters.json`: `7b31f81b39e0632af943d17541da5787eaccc08e14830663eed8c48a1a6e638b`

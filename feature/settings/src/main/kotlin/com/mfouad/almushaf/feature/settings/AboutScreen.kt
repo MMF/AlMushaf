@@ -50,6 +50,7 @@ fun AboutScreen(onBack: () -> Unit) {
             Source(R.string.about_pages_title, R.string.about_pages_body)
             Source(R.string.about_data_title, R.string.about_data_body)
             Source(R.string.about_morph_title, R.string.about_morph_body)
+            Source(R.string.about_gloss_title, R.string.about_gloss_body)
             Source(R.string.about_audio_title, R.string.about_audio_body)
             Source(R.string.about_ui_font_title, R.string.about_ui_font_body)
             Source(R.string.about_privacy_title, R.string.about_privacy_body)
