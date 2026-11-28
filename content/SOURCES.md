@@ -109,7 +109,7 @@ The source places these words one line off (the line is wider than the page's li
 - `core/database/src/main/assets/content/quran.db`: `0ddc302b39bd2122dac8eab13de116d584a9a7893d24492182de50956d54f11e`
 - `core/database/src/main/assets/content/mushaf-hafs_madinah_1422.db`: `1f763651a0acdd553654d75d376e4d1851ee4a1fe2692d9fb0231115b4820f2b`
 - `core/data/src/main/assets/mushaf/hafs_madinah_1422/fonts.json`: `b6409caf556931d8dea0dc18e4cf3b1f95bc4f5a2f0268eeae3dfc7b6d6590ab`
-- `core/audio/src/main/assets/audio/reciters.json`: `cc2a91eeb45ca3704e89bb4a77c27afacfe7978fe49eb9b4645496c2eb0f7f7a`
+- `core/audio/src/main/assets/audio/reciters.json`: `7b31f81b39e0632af943d17541da5787eaccc08e14830663eed8c48a1a6e638b`
 - `core/data/src/main/assets/library/catalog.json`: `d8ad6e4c8bd9f937f664ab4556d88e489aac93a3677a8f5711625e5c6c4f5dd1`
 - `core/audio/src/main/assets/audio/pins.json`: `e61d3c9a5a3fc78e2fea93335477d020d2faf6069bbde18611d368d00ec6888d`
 
@@ -129,19 +129,3 @@ The source places these words one line off (the line is wider than the page's li
 ## Not yet sourced
 
 See `docs/content-status.md` for datasets that are missing or whose licence is unclear.
-
-## Reciter photographs
-
-Each photograph was cropped to a square around the face and reduced to 256 px. Fetched from Wikimedia Commons on 2026-11-28.
-
-- **Abdul Basit Abdus Samad** (`abdul_basit.jpg`): Public domain (PD South Africa). Author: Unknown; Muslim News, 4 November 1966. https://commons.wikimedia.org/wiki/File:Abdul_Basit_Abd_us-Samad_in_South_Africa_in_1966_(3)_(cropped).jpg SHA-256 `81ee0802527bf23bcb87b858fc2fde120ab56f9128ca521527a0497f9a74eb21`
-- **Abdul Rahman Al-Sudais** (`sudais.jpg`): Government Open Data License - India (GODL-India). Author: Prime Minister's Office, Government of India. https://commons.wikimedia.org/wiki/File:Abdul-Rahman_Al-Sudais_(Cropped,_2011).jpg SHA-256 `bcea9fd7ad99ed4980171b03daf3bd076dc7225a192881225b905576ddb0ff8d`
-- **Mohamed Siddiq El-Minshawi** (`minshawi.jpg`): Public domain (PD Egypt). Author: Unknown. https://commons.wikimedia.org/wiki/File:Elminshwey.jpg SHA-256 `34a9dc221c63922f66ed2d11de3b0965806e534d154167254907331da664dabe`
-- **Yasser Al-Dosari** (`dussary.jpg`): CC BY-SA 4.0. Author: MAL MALDIVE. https://commons.wikimedia.org/wiki/File:Yasser_Al-Dosari_(cropped).jpg SHA-256 `1bed3baffa40543cc6bd30da20dc30a9aa11bffc49ba822bd16f708fa522336f`
-
-No photograph is bundled for:
-
-- Mahmoud Khalil Al-Husary: The Commons file is tagged PD-self by an uploader who is unlikely to be the photographer (the reciter died in 1980).
-- Mishari Rashid al-Afasy: Tagged 'Copyrighted free use' with a third-party website as author; the grant could not be verified.
-- Saud ash-Shuraym: Tagged CC BY-SA 4.0 as the uploader's own work, but it appears to be a frame from a broadcast.
-- Abu Bakr al-Shatri, Hani ar-Rifai, Khalifah Al Tunaiji: No photograph on Wikimedia Commons.

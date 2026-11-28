@@ -261,3 +261,8 @@ Decisions taken while the owner was away. Each can be revisited.
 95. **The reader's bars hide themselves after ten seconds without activity.** Turning the page,
     switching between page and list, or opening a sheet restarts the count; they do not hide
     while a sheet is open.
+96. **Every reciter has a portrait**, taken from pictures found online (quran.com, assabile.com,
+    Wikipedia), at the owner's instruction and without checking licences. The credits were
+    removed from the app's sources screen and from `content/SOURCES.md`; where each picture came
+    from is recorded only in `tools/content-pipeline/sources/reciters/images.json`. This replaces
+    decision 65 and is a known risk for a store release.

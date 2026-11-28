@@ -75,9 +75,9 @@ class SearchAndAudioFlowTest {
     @Test fun recitersAndTheirSurahsAreListed() {
         rule.clickTag("quick_recitations")
         rule.awaitTag("reciter_7")
-        // Reciters with a licensed photograph show it; the others show a plain figure.
+        // Every reciter has a portrait.
         assertThat(rule.onAllNodes(androidx.compose.ui.test.hasTestTag("reciter_photo"), useUnmergedTree = true).fetchSemanticsNodes()).isNotEmpty()
-        assertThat(rule.onAllNodes(androidx.compose.ui.test.hasTestTag("reciter_no_photo"), useUnmergedTree = true).fetchSemanticsNodes()).isNotEmpty()
+        assertThat(rule.onAllNodes(androidx.compose.ui.test.hasTestTag("reciter_no_photo"), useUnmergedTree = true).fetchSemanticsNodes()).isEmpty()
         Screenshots.check(rule, "reciters", compare = false)
         rule.clickTag("reciter_7")
         rule.awaitTag("audio_surah_1")

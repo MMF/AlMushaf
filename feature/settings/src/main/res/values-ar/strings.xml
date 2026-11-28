@@ -77,8 +77,6 @@
     <string name="settings_page_turn_curl">طيّ الورق</string>
     <string name="settings_page_turn_slide">انزلاق</string>
     <string name="settings_page_turn_none">بدون</string>
-    <string name="about_photos_title">صور القراء</string>
-    <string name="about_photos_body">من ويكيميديا كومنز، بعد القص والتصغير. عبد الباسط عبد الصمد: ملكية عامة (Muslim News، ١٩٦٦). عبد الرحمن السديس: مكتب رئيس وزراء الهند، رخصة GODL-India. محمد صديق المنشاوي: ملكية عامة. ياسر الدوسري: MAL MALDIVE، رخصة CC BY-SA 4.0. بقية القراء لا تتوفر لهم صور برخصة واضحة.</string>
     <string name="settings_app_name">المصحف</string>
     <string name="settings_version">الإصدار %1$s</string>
     <string name="settings_app_version">إصدار التطبيق</string>
