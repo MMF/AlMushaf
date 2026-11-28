@@ -57,10 +57,24 @@ interface TopicRepository {
     suspend fun segments(topicId: Int): List<TopicSegment>
     suspend fun segmentsOnPage(firstAyahId: Int, lastAyahId: Int): List<TopicSegment>
 
+    /** The topics an ayah is classified under, most specific first. */
+    suspend fun topicsOf(key: AyahKey): List<Topic>
+
     object Unavailable : TopicRepository {
         override val available = false
         override suspend fun topics() = emptyList<Topic>()
         override suspend fun segments(topicId: Int) = emptyList<TopicSegment>()
         override suspend fun segmentsOnPage(firstAyahId: Int, lastAyahId: Int) = emptyList<TopicSegment>()
+        override suspend fun topicsOf(key: AyahKey) = emptyList<Topic>()
     }
+}
+
+/** Binds the unavailable implementations. Replace a binding here when its dataset arrives. */
+@dagger.Module
+@dagger.hilt.InstallIn(dagger.hilt.components.SingletonComponent::class)
+object PendingContentModule {
+    @dagger.Provides fun topics(): TopicRepository = TopicRepository.Unavailable
+    @dagger.Provides fun qiraat(): QiraatRepository = QiraatRepository.Unavailable
+    @dagger.Provides fun irab(): IrabRepository = IrabRepository.Unavailable
+    @dagger.Provides fun arabicMeanings(): ArabicWordMeanings = ArabicWordMeanings.Unavailable
 }

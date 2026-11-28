@@ -76,7 +76,10 @@ import com.mfouad.almushaf.core.model.LineType
 import com.mfouad.almushaf.core.model.ReaderMode
 import com.mfouad.almushaf.core.model.TajweedRule
 import com.mfouad.almushaf.core.model.Surah
+import com.mfouad.almushaf.core.model.PageTurnStyle
 import com.mfouad.almushaf.core.model.PageWord
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalContext
 import com.mfouad.almushaf.core.mushaf.Concealment
 import com.mfouad.almushaf.core.mushaf.MushafPage
 import com.mfouad.almushaf.core.mushaf.WordFill
@@ -91,6 +94,7 @@ fun ReaderScreen(
     onBack: () -> Unit,
     onOpenIndex: () -> Unit,
     miniPlayer: @Composable () -> Unit = {},
+    castButton: @Composable () -> Unit = {},
     tafsir: @Composable (key: AyahKey, asPane: Boolean, onClose: () -> Unit, onAyahChanged: (AyahKey) -> Unit) -> Unit = { _, _, _, _ -> },
     wordSheet: @Composable (ayahId: Int, position: Int, onDismiss: () -> Unit) -> Unit = { _, _, _ -> },
     tajweedLegend: @Composable (onRule: (TajweedRule) -> Unit) -> Unit = {},
@@ -130,6 +134,9 @@ fun ReaderScreen(
         state.surahs.ayahId(key)?.let { id -> if (state.pages.isNotEmpty()) jumpToPage = pageOfAyah(state.pages, id) }
     }
     val closeTafsir = { tafsirSurah = 0 }
+    // Ayah whose share preview is open.
+    var shareSurah by rememberSaveable { mutableIntStateOf(0) }
+    var shareAyah by rememberSaveable { mutableIntStateOf(0) }
     // Tajweed rule being explained (ordinal, -1 = none) and the ayah it was tapped in (0 = from the legend).
     var tajweedRule by rememberSaveable { mutableIntStateOf(-1) }
     var tajweedAyahId by rememberSaveable { mutableIntStateOf(0) }
@@ -176,6 +183,13 @@ fun ReaderScreen(
                     playingAyahId = playingAyahId,
                     playingWord = playback.word,
                     concealment = concealment,
+                    turnStyle = prefs.pageTurnStyle,
+                    turnSound = prefs.pageTurnSound,
+                    recitationPlaying = playback.playing,
+                    onWord = { word ->
+                        wordAyahId = word.ayahId
+                        wordPosition = word.position
+                    },
                     startPage = currentPage,
                     jumpToPage = jumpToPage,
                     onJumped = { jumpToPage = 0 },
@@ -206,6 +220,15 @@ fun ReaderScreen(
                     startAyahId = state.targetAyahId ?: state.pages[currentPage - 1].firstAyahId,
                     jumpToPage = jumpToPage,
                     onJumped = { jumpToPage = 0 },
+                    playback = playback,
+                    autoScrollLevel = prefs.autoScrollLevel,
+                    followAudio = prefs.autoScrollFollowsAudio,
+                    keepScreenOn = prefs.keepScreenOn,
+                    onAutoScrollLevel = viewModel::setAutoScrollLevel,
+                    onWord = { ayahId, position ->
+                        wordAyahId = ayahId
+                        wordPosition = position
+                    },
                     onAyahVisible = { ayahId, key ->
                         currentPage = pageOfAyah(state.pages, ayahId)
                         viewModel.onAyahSettled(key)
@@ -235,6 +258,7 @@ fun ReaderScreen(
                     onBack = onBack,
                     onToggleBookmark = { viewModel.togglePageBookmark(currentPage) },
                     onAppearance = { showAppearance = true },
+                    castButton = castButton,
                 )
             }
             Column(Modifier.align(Alignment.BottomCenter)) {
@@ -265,6 +289,11 @@ fun ReaderScreen(
     if (tafsirKey != null && tafsirAsPane) tafsir(tafsirKey, true, closeTafsir, onTafsirAyahChanged)
     }
     if (tafsirKey != null && !tafsirAsPane) tafsir(tafsirKey, false, closeTafsir, onTafsirAyahChanged)
+    if (shareSurah > 0) {
+        state.surahs.getOrNull(shareSurah - 1)?.let { surah ->
+            ShareImageDialog(viewModel = viewModel, surah = surah, startAyah = shareAyah, onDismiss = { shareSurah = 0 })
+        }
+    }
     if (wordAyahId > 0) wordSheet(wordAyahId, wordPosition) { wordAyahId = 0 }
     TajweedRule.entries.getOrNull(tajweedRule)?.let { rule ->
         tajweedRuleSheet(rule, tajweedAyahId.takeIf { it > 0 }) { tajweedRule = -1 }
@@ -287,9 +316,9 @@ fun ReaderScreen(
                     tafsirAyah = selected.key.ayah
                     viewModel.clearSelection()
                 },
-                onWord = { position ->
-                    wordAyahId = selected.ayahId
-                    wordPosition = position
+                onShare = {
+                    shareSurah = selected.key.surah
+                    shareAyah = selected.key.ayah
                     viewModel.clearSelection()
                 },
                 onDismiss = viewModel::clearSelection,
@@ -308,6 +337,8 @@ fun ReaderScreen(
             onListFontScale = viewModel::setListFontScale,
             tajweedColors = prefs.tajweedColors,
             onTajweedColors = viewModel::setTajweedColors,
+            autoScrollFollowsAudio = prefs.autoScrollFollowsAudio,
+            onAutoScrollFollowsAudio = viewModel::setAutoScrollFollowsAudio,
             hideText = prefs.hideText,
             firstWordHint = prefs.firstWordHint,
             onHideText = viewModel::setHideText,
@@ -350,82 +381,151 @@ private fun PagedMushaf(
     playingAyahId: Int?,
     playingWord: Int,
     concealment: Concealment?,
+    turnStyle: PageTurnStyle,
+    turnSound: Boolean,
+    recitationPlaying: Boolean,
     startPage: Int,
     jumpToPage: Int,
     onJumped: () -> Unit,
     onPageChanged: (Int) -> Unit,
     onToggleChrome: () -> Unit,
+    onWord: (PageWord) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val perScreen = if (isTwoPageLayout()) 2 else 1
     val pageCount = state.mushaf.pageCount
+    val screens = (pageCount + perScreen - 1) / perScreen
     val haptics = LocalHapticFeedback.current
+    val context = LocalContext.current
+    val sound = rememberPageTurnSound()
+    val scope = rememberCoroutineScope()
+    val soundOn by rememberUpdatedState(turnSound)
+    val reciting by rememberUpdatedState(recitationPlaying)
+    // With system animations removed, a curl would only flash: slide instead.
+    val style = if (turnStyle == PageTurnStyle.CURL && remember { animationsRemoved(context) }) PageTurnStyle.SLIDE else turnStyle
 
-    key(perScreen) {
-        val pagerState = rememberPagerState(initialPage = (startPage - 1) / perScreen) { (pageCount + perScreen - 1) / perScreen }
-        LaunchedEffect(pagerState) {
-            snapshotFlow { pagerState.settledPage }.distinctUntilChanged().collect { index ->
-                val page = index * perScreen + 1
-                // Keep the exact page when it is one of the two on screen.
-                onPageChanged(if (startPage in page until page + perScreen) startPage else page)
-            }
+    /** A tap near the outer edge of a page turns it; a tap on a word opens it; anywhere else toggles the chrome. */
+    fun handleTap(word: PageWord?, xFraction: Float, slot: Int, turn: (Int) -> Unit) {
+        // The free edge of the leaf is on the left: of the only page, or of the left-hand page of two.
+        val leftmost = slot == perScreen - 1
+        val rightmost = slot == 0
+        when {
+            leftmost && xFraction < EDGE_ZONE -> turn(+1)
+            rightmost && xFraction > 1f - EDGE_ZONE -> turn(-1)
+            word != null && !word.isAyahEnd && concealment != null -> viewModel.toggleRevealed(word.ayahId)
+            word != null && !word.isAyahEnd -> onWord(word)
+            else -> onToggleChrome()
         }
-        LaunchedEffect(jumpToPage) {
-            if (jumpToPage > 0) {
-                val target = (jumpToPage - 1) / perScreen
-                // Neighbouring pages turn with the page-turn animation; far jumps are instant.
-                if (kotlin.math.abs(target - pagerState.currentPage) == 1) {
-                    pagerState.animateScrollToPage(target)
-                } else {
-                    pagerState.scrollToPage(target)
-                }
-                onJumped()
-            }
-        }
-        // A mushaf is always paged right to left, whatever the UI language.
+    }
+
+    @Composable
+    fun Screen(index: Int, turn: (Int) -> Unit) {
+        // A mushaf reads right to left: the lower page number is on the right.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            HorizontalPager(
-                state = pagerState,
-                modifier = modifier.testTag("mushaf_pager"),
-                beyondViewportPageCount = 1,
-                key = { it },
-            ) { index ->
-                Row(Modifier.fillMaxSize()) {
-                    for (offset in 0 until perScreen) {
-                        val page = index * perScreen + 1 + offset
-                        if (page <= pageCount) {
-                            MushafPageItem(
-                                page = page,
-                                viewModel = viewModel,
-                                state = state,
-                                palette = palette,
-                                highlights = highlights,
-                                playingAyahId = playingAyahId,
-                                playingWord = playingWord,
-                                concealment = concealment,
-                                onTap = { word ->
-                                    // While memorising, a tap on hidden text uncovers that ayah.
-                                    if (concealment != null && word != null && !word.isAyahEnd) {
-                                        viewModel.toggleRevealed(word.ayahId)
-                                    } else {
-                                        onToggleChrome()
-                                    }
-                                },
-                                onLongPress = { ayahId, key ->
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    viewModel.select(ayahId, key)
-                                },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                        } else {
-                            Box(Modifier.weight(1f))
-                        }
+            Row(Modifier.fillMaxSize().background(palette.background)) {
+                for (slot in 0 until perScreen) {
+                    val page = index * perScreen + 1 + slot
+                    if (page <= pageCount) {
+                        MushafPageItem(
+                            page = page,
+                            viewModel = viewModel,
+                            state = state,
+                            palette = palette,
+                            highlights = highlights,
+                            playingAyahId = playingAyahId,
+                            playingWord = playingWord,
+                            concealment = concealment,
+                            onTap = { word, x -> handleTap(word, x, slot, turn) },
+                            onLongPress = { ayahId, key ->
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                viewModel.select(ayahId, key)
+                            },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                    } else {
+                        Box(Modifier.weight(1f))
                     }
                 }
             }
         }
     }
+
+    fun pageOfScreen(index: Int): Int {
+        val page = index * perScreen + 1
+        // Keep the exact page when it is one of the two on screen.
+        return if (startPage in page until page + perScreen) startPage else page
+    }
+
+    key(perScreen, style == PageTurnStyle.SLIDE) {
+        if (style == PageTurnStyle.SLIDE) {
+            val pagerState = rememberPagerState(initialPage = (startPage - 1) / perScreen) { screens }
+            LaunchedEffect(pagerState) {
+                var first = true
+                snapshotFlow { pagerState.settledPage }.distinctUntilChanged().collect { index ->
+                    if (!first) sound.play(soundOn, reciting)
+                    first = false
+                    onPageChanged(pageOfScreen(index))
+                }
+            }
+            LaunchedEffect(jumpToPage) {
+                if (jumpToPage > 0) {
+                    val target = (jumpToPage - 1) / perScreen
+                    // Neighbouring pages slide; far jumps are instant.
+                    if (kotlin.math.abs(target - pagerState.currentPage) == 1) pagerState.animateScrollToPage(target) else pagerState.scrollToPage(target)
+                    onJumped()
+                }
+            }
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = modifier.testTag("mushaf_pager"),
+                    beyondViewportPageCount = 1,
+                    key = { it },
+                ) { index ->
+                    Screen(index) { dir ->
+                        val target = pagerState.currentPage + dir
+                        if (target in 0 until screens) scope.launch { pagerState.animateScrollToPage(target) }
+                    }
+                }
+            }
+        } else {
+            val curl = style == PageTurnStyle.CURL
+            val turnState = remember { PageTurnState((startPage - 1) / perScreen, screens) }
+            LaunchedEffect(turnState) {
+                snapshotFlow { turnState.current }.distinctUntilChanged().collect { index -> onPageChanged(pageOfScreen(index)) }
+            }
+            LaunchedEffect(jumpToPage) {
+                if (jumpToPage > 0) {
+                    val target = (jumpToPage - 1) / perScreen
+                    val step = target - turnState.current
+                    // A neighbouring page turns like paper (e.g. following a recitation); far jumps are instant.
+                    if (kotlin.math.abs(step) == 1) {
+                        if (turnState.animateTurn(step, animate = curl)) sound.play(soundOn, reciting)
+                    } else if (step != 0) {
+                        turnState.jumpTo(target)
+                    }
+                    onJumped()
+                }
+            }
+            CurlPager(
+                state = turnState,
+                spread = perScreen == 2,
+                curl = curl,
+                paper = palette.background,
+                darkPage = palette.isDark,
+                onTurned = { sound.play(soundOn, reciting) },
+                modifier = modifier.testTag("mushaf_pager"),
+            ) { index ->
+                Screen(index) { dir ->
+                    scope.launch { if (turnState.animateTurn(dir, animate = curl)) sound.play(soundOn, reciting) }
+                }
+            }
+        }
+    }
 }
+
+/** Width of the strip along a page's outer edge where a tap turns the page, as a fraction of the page. */
+private const val EDGE_ZONE = 0.09f
 
 @Composable
 private fun MushafPageItem(
@@ -437,7 +537,7 @@ private fun MushafPageItem(
     playingAyahId: Int?,
     playingWord: Int,
     concealment: Concealment?,
-    onTap: (PageWord?) -> Unit,
+    onTap: (PageWord?, Float) -> Unit,
     onLongPress: (Int, AyahKey) -> Unit,
     modifier: Modifier = Modifier,
 ) {

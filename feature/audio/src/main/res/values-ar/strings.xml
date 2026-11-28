@@ -8,7 +8,6 @@
     <string name="audio_stop">إيقاف وإغلاق</string>
     <string name="audio_next_ayah">الآية التالية</string>
     <string name="audio_previous_ayah">الآية السابقة</string>
-    <string name="audio_error">تعذّر التشغيل. تحقق من الاتصال.</string>
     <string name="audio_your_turn">دورك في التلاوة…</string>
     <string name="audio_now_playing">يُتلى الآن</string>
     <string name="audio_reciter">القارئ</string>
@@ -58,4 +57,13 @@
     <string name="audio_state_paused">متوقف مؤقتًا</string>
     <string name="audio_state_done">تم التحميل</string>
     <string name="audio_state_failed">فشل</string>
+    <string name="audio_preparing">جارٍ التحميل والتحقق… %1$s٪</string>
+    <string name="audio_error">تعذّر تحميل هذه التلاوة أو التحقق منها. تحقق من الاتصال.</string>
+    <string name="audio_cast_title">العرض على التلفاز</string>
+    <string name="audio_cast_hint">اعرض الآية أو الصفحة على Chromecast أو Google TV</string>
+    <string name="audio_cast_connected">متصل بـ %1$s</string>
+    <string name="audio_cast_mode_ayah">آية واحدة</string>
+    <string name="audio_cast_mode_page">صفحة المصحف</string>
+    <string name="audio_cast_translation">الترجمة على التلفاز</string>
+    <string name="audio_cast_translation_hint">سطر ترجمة تحت الآية</string>
 </resources>

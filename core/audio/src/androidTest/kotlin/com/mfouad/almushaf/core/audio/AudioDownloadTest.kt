@@ -36,33 +36,44 @@ class AudioDownloadTest {
     private lateinit var client: OkHttpClient
     private val requests = ArrayList<RecordedRequest>()
     private val reciterId = 7
+    private val timingJson = """{"audio_files":[{"verse_timings":[{"verse_key":"1:1","timestamp_from":0,"timestamp_to":10,"segments":[]}]}]}"""
+    private val timingFile: ByteArray = java.io.ByteArrayOutputStream().also { out ->
+        java.util.zip.GZIPOutputStream(out).use { it.write(timingJson.toByteArray()) }
+    }.toByteArray()
+    /** What the audio host sends; a test can swap it to simulate a changed or corrupted file. */
+    private var servedAudio = audio
+    private lateinit var pins: AudioPins
 
     @Before fun setUp() {
         db = Room.inMemoryDatabaseBuilder(context, UserDatabase::class.java).build()
-        reciters = ReciterRepository(context, Dispatchers.IO)
+        server.start()
+        // Pins as the pipeline records them: every file of the reciter has a known checksum.
+        pins = AudioPins(
+            version = "test",
+            timingsBaseUrl = server.url("/timings").toString().trimEnd('/'),
+            timings = mapOf("7" to List(114) { com.mfouad.almushaf.core.data.Checksums.sha256(timingFile) }),
+            audio = mapOf("7" to List(114) { AudioPins.FilePin(com.mfouad.almushaf.core.data.Checksums.sha256(audio), audio.size.toLong()) }),
+        )
+        reciters = ReciterRepository(context, { pins }, Dispatchers.IO)
         reciters.reciterDir(reciterId).deleteRecursively()
         // Serves the audio honouring Range, and a small timings document.
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 synchronized(requests) { requests += request }
-                if (request.path!!.contains("audio_files")) {
-                    return MockResponse().setBody(
-                        """{"audio_files":[{"verse_timings":[{"verse_key":"1:1","timestamp_from":0,"timestamp_to":10,"segments":[]}]}]}""",
-                    )
-                }
+                if (request.path!!.startsWith("/timings/")) return MockResponse().setBody(Buffer().write(timingFile))
                 val range = request.getHeader("Range")
                 return if (range != null) {
                     val from = range.removePrefix("bytes=").removeSuffix("-").toInt()
-                    MockResponse().setResponseCode(206).setBody(Buffer().write(audio, from, audio.size - from))
+                    MockResponse().setResponseCode(206).setBody(Buffer().write(servedAudio, from, servedAudio.size - from))
                 } else {
-                    MockResponse().setBody(Buffer().write(audio))
+                    MockResponse().setBody(Buffer().write(servedAudio))
                 }
             }
         }
-        server.start()
-        // Every request the code makes to the real hosts is answered by the local server instead.
+        // Requests to the real audio host are answered by the local server instead.
         client = OkHttpClient.Builder().addInterceptor { chain ->
             val original = chain.request()
+            if (original.url.host == server.hostName) return@addInterceptor chain.proceed(original)
             val local = server.url("/").newBuilder()
                 .encodedPath(original.url.encodedPath).encodedQuery(original.url.encodedQuery).build()
             chain.proceed(original.newBuilder().url(local).build())
@@ -76,10 +87,10 @@ class AudioDownloadTest {
     }
 
     private fun runWorker(): ListenableWorker.Result {
-        val timings = TimingRepository(reciters, client, Dispatchers.IO)
+        val timings = TimingRepository(reciters, client, { pins }, Dispatchers.IO)
         val factory = object : WorkerFactory() {
             override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
-                AudioDownloadWorker(appContext, workerParameters, db.audioDownloadDao(), reciters, timings, client)
+                AudioDownloadWorker(appContext, workerParameters, db.audioDownloadDao(), reciters, timings, client, { pins })
         }
         val worker = TestListenableWorkerBuilder<AudioDownloadWorker>(context).setWorkerFactory(factory).build()
         return runBlocking { worker.doWork() }
@@ -99,7 +110,7 @@ class AudioDownloadTest {
             assertThat(row.state).isEqualTo(DownloadState.DONE.ordinal)
             assertThat(row.bytesDownloaded).isEqualTo(audio.size.toLong())
             // Timings are stored alongside, so highlighting works offline.
-            assertThat(File(reciters.reciterDir(reciterId), "timings/$surah.json").isFile).isTrue()
+            assertThat(File(reciters.reciterDir(reciterId), "verified/timings/$surah.json").isFile).isTrue()
         }
         assertThat(reciters.isDownloaded(reciterId, 1)).isTrue()
     }
@@ -111,9 +122,27 @@ class AudioDownloadTest {
         queue(3)
         assertThat(runWorker()).isEqualTo(ListenableWorker.Result.success())
         assertThat(target.readBytes()).isEqualTo(audio)
-        val audioRequest = synchronized(requests) { requests.first { !it.path!!.contains("audio_files") } }
+        val audioRequest = synchronized(requests) { requests.first { !it.path!!.startsWith("/timings/") } }
         assertThat(audioRequest.getHeader("Range")).isEqualTo("bytes=100000-")
         assertThat(AudioDownloadRepository.partFile(target).exists()).isFalse()
+    }
+
+    @Test fun aFileThatDoesNotMatchItsPinnedChecksumIsDeletedAndNeverPlayable() {
+        servedAudio = audio.copyOf().also { it[1234] = 0x55 }
+        queue(4)
+        runWorker()
+        assertThat(reciters.isDownloaded(reciterId, 4)).isFalse()
+        val dir = File(reciters.reciterDir(reciterId), "verified")
+        assertThat(dir.listFiles { f -> f.name.startsWith("4.") }.orEmpty().toList()).isEmpty()
+        assertThat(runBlocking { db.audioDownloadDao().get(reciterId, 4) }!!.state).isEqualTo(DownloadState.FAILED.ordinal)
+    }
+
+    @Test fun timingsThatDoNotMatchTheirPinAreNotUsed() = runBlocking {
+        val wrong = pins.copy(timings = mapOf("7" to List(114) { "0".repeat(64) }))
+        val timings = TimingRepository(reciters, client, { wrong }, Dispatchers.IO)
+        assertThat(timings.get(reciterId, 1)).isNull()
+        assertThat(File(reciters.reciterDir(reciterId), "verified/timings/1.json").exists()).isFalse()
+        assertThat(TimingRepository(reciters, client, { pins }, Dispatchers.IO).get(reciterId, 1)).isNotNull()
     }
 
     @Test fun aRowDeletedMeanwhileLeavesNoFile() {
@@ -122,9 +151,15 @@ class AudioDownloadTest {
         assertThat(reciters.isDownloaded(reciterId, 1)).isFalse()
     }
 
+    @Test fun onlyRecitersWhoseFilesAreAllPinnedAreOffered() = runBlocking {
+        assertThat(reciters.reciters().map { it.id }).containsExactly(7)
+        val none = ReciterRepository(context, { pins.copy(audio = emptyMap()) }, Dispatchers.IO)
+        assertThat(none.reciters()).isEmpty()
+    }
+
     @Test fun catalogueIsCompleteAndSecure() = runBlocking {
         val all = reciters.reciters()
-        assertThat(all.size).isAtLeast(10)
+        assertThat(all).isNotEmpty()
         for (r in all) {
             assertThat(r.urls).hasSize(114)
             assertThat(r.durationsMs).hasSize(114)
@@ -133,5 +168,7 @@ class AudioDownloadTest {
         }
         assertThat(reciters.reciterOrDefault(-1)).isEqualTo(all.first())
         assertThat(reciters.reciter(7)!!.nameEn).contains("Afasy")
+        // The shipped pins file parses and names the pinned version.
+        assertThat(AssetAudioPinSource(context).load().version).isNotEmpty()
     }
 }

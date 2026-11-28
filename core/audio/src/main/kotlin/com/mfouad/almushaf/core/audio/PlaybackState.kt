@@ -30,6 +30,10 @@ data class PlaybackState(
     val active: Boolean = false,
     val playing: Boolean = false,
     val buffering: Boolean = false,
+    /** The surah is being downloaded and verified before it can be played. */
+    val preparing: Boolean = false,
+    /** Fraction of that download done, 0..1. */
+    val prepareProgress: Float = 0f,
     val reciter: Reciter? = null,
     val surah: Int = 0,
     /** Ayah being recited; 0 while timings are unknown. */
@@ -37,6 +41,9 @@ data class PlaybackState(
     /** Word being recited within [ayah]; 0 when unknown. */
     val word: Int = 0,
     val positionMs: Long = 0,
+    /** Where the ayah being recited starts and ends in the surah file; both 0 while unknown. */
+    val ayahFromMs: Long = 0,
+    val ayahToMs: Long = 0,
     val durationMs: Long = 0,
     val speed: Float = 1f,
     val repeat: RepeatSettings = RepeatSettings(),

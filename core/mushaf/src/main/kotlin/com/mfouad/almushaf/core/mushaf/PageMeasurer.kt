@@ -46,6 +46,22 @@ class MeasuredPage(
     val lines: List<MeasuredLine>,
     val usesPageFont: Boolean,
 ) {
+    /** The word whose box contains the point, or null for margins, gaps between lines and non-text lines. */
+    fun wordExactlyAt(x: Float, y: Float): WordBox? {
+        val line = lines.firstOrNull { it.line.type == LineType.AYAH && y >= it.top && y < it.bottom } ?: return null
+        // Half the gap between words belongs to each neighbour, so there are no dead spots inside a line.
+        val first = line.words.firstOrNull() ?: return null
+        val last = line.words.last()
+        if (x > first.right || x < last.left) return null
+        return line.words.minByOrNull { box ->
+            when {
+                x < box.left -> box.left - x
+                x > box.right -> x - box.right
+                else -> 0f
+            }
+        }
+    }
+
     /** The word under a point, or the nearest word on that line. */
     fun wordAt(x: Float, y: Float): WordBox? {
         val line = lines.firstOrNull { it.line.type == LineType.AYAH && y >= it.top && y < it.bottom } ?: return null

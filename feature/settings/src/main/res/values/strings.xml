@@ -61,4 +61,23 @@
     <string name="settings_backup_restored">Backup restored</string>
     <string name="settings_backup_invalid">This file is not an AlMushaf backup</string>
     <string name="settings_backup_too_new">This backup was made by a newer version of the app</string>
+    <string name="settings_night">Night mode</string>
+    <string name="settings_night_schedule">Switch to dark by schedule</string>
+    <string name="settings_night_from">Dark from</string>
+    <string name="settings_night_until">Light from</string>
+    <string name="settings_defaults">Defaults</string>
+    <string name="settings_default_mushaf">Mushaf</string>
+    <string name="settings_default_reciter">Reciter</string>
+    <string name="settings_default_tafsir">Tafsir</string>
+    <string name="settings_default_translation">Translation</string>
+    <string name="settings_mushaf_madinah_hafs">Madinah Mushaf, Hafs</string>
+    <string name="settings_style_murattal">Murattal</string>
+    <string name="settings_style_mujawwad">Mujawwad</string>
+    <string name="settings_style_muallim">Muallim</string>
+    <string name="settings_style_kids">Children repeat</string>
+    <string name="settings_page_turn">Page turning</string>
+    <string name="settings_page_turn_curl">Paper curl</string>
+    <string name="settings_page_turn_slide">Slide</string>
+    <string name="settings_page_turn_none">None</string>
+    <string name="settings_page_turn_sound">Page-turn sound</string>
 </resources>

@@ -8,4 +8,7 @@ android {
 
 dependencies {
     implementation(project(":core:mushaf"))
+    androidTestImplementation(project(":core:database"))
+    androidTestImplementation(libs.room.ktx)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
 }

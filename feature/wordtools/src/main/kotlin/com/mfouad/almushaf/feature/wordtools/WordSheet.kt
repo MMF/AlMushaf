@@ -1,6 +1,9 @@
 package com.mfouad.almushaf.feature.wordtools
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -81,15 +84,21 @@ fun WordSheet(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         val word = state.word
-        if (state.loading) {
+        if (state.words.isEmpty()) {
             Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(28.dp)) }
             return@ModalBottomSheet
         }
-        if (word == null) {
-            Text(stringResource(R.string.word_unavailable), modifier = Modifier.padding(AppTheme.spacing.xl))
-            return@ModalBottomSheet
-        }
         LazyColumn(Modifier.fillMaxWidth().fillMaxHeight(0.9f).navigationBarsPadding().testTag("word_sheet")) {
+            item(key = "ayah") { AyahWords(state, quranFont, onSelect = viewModel::select) }
+            if (state.topics.isNotEmpty()) {
+                item(key = "topics") { Topics(state, onOpen = viewModel::openTopic) }
+            }
+            if (word == null) {
+                item(key = "none") {
+                    if (!state.loading) Text(stringResource(R.string.word_unavailable), modifier = Modifier.padding(AppTheme.spacing.xl))
+                }
+                return@LazyColumn
+            }
             item(key = "head") { Head(word, quranFont) }
             item(key = "morph") { Morphology(word, quranFont, onSearchRoot) }
             val root = word.root
@@ -127,6 +136,71 @@ fun WordSheet(
                 }
             }
         }
+    }
+}
+
+/** The whole ayah; the chosen word stands out in the accent colour, and any other word can be tapped. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AyahWords(state: WordUiState, quranFont: FontFamily, onSelect: (Int) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+        val surah = state.key?.let { state.surahs.getOrNull(it.surah - 1) }
+        Text(
+            stringResource(DesignR.string.common_surah_ayah, surah?.displayName().orEmpty(), localizedNumber(state.key?.ayah ?: 0)),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 8.dp).testTag("word_reference"),
+        )
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            FlowRow(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                state.words.forEachIndexed { i, text ->
+                    val position = i + 1
+                    val chosen = position == state.selected
+                    Text(
+                        text = text,
+                        style = TextStyle(
+                            fontFamily = quranFont, fontSize = 25.sp, lineHeight = 46.sp,
+                            color = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                        ),
+                        modifier = Modifier
+                            .clip(MaterialTheme.shapes.small)
+                            .then(if (chosen) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
+                            .clickable(role = Role.Button) { onSelect(position) }
+                            .semantics { selected = chosen }
+                            .padding(horizontal = 5.dp)
+                            .testTag("sheet_word_$position"),
+                    )
+                }
+                Text(state.marker, style = TextStyle(fontFamily = quranFont, fontSize = 25.sp, lineHeight = 46.sp, color = AppTheme.extra.gold), modifier = Modifier.padding(horizontal = 5.dp))
+            }
+        }
+        Hairline()
+    }
+}
+
+/** Thematic classification of the ayah. Shown only when a topic dataset is installed. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Topics(state: WordUiState, onOpen: (com.mfouad.almushaf.core.data.Topic) -> Unit) {
+    Column(Modifier.fillMaxWidth().testTag("word_topics")) {
+        SectionLabel(stringResource(R.string.word_topics))
+        FlowRow(Modifier.padding(horizontal = AppTheme.spacing.gutter), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            state.topics.forEach { topic ->
+                AssistChip(onClick = { onOpen(topic) }, label = { Text(topic.name) })
+            }
+        }
+        state.topicAyat?.let { open ->
+            Text(open.topic.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = AppTheme.spacing.gutter, vertical = 8.dp))
+            open.segments.forEach { segment ->
+                val surah = state.surahs.getOrNull(segment.from.surah - 1)
+                Text(
+                    stringResource(R.string.word_topic_range, surah?.displayName().orEmpty(), localizedNumber(segment.from.ayah), localizedNumber(segment.to.ayah)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = AppTheme.spacing.gutter, vertical = 4.dp),
+                )
+            }
+        }
+        Hairline(Modifier.padding(top = 8.dp))
     }
 }
 

@@ -7,6 +7,7 @@ import androidx.navigation.toRoute
 import com.mfouad.almushaf.core.audio.PlaybackEngine
 import com.mfouad.almushaf.core.audio.PlaybackState
 import com.mfouad.almushaf.core.audio.RepeatSettings
+import com.mfouad.almushaf.core.audio.cast.CastController
 import com.mfouad.almushaf.core.data.AnnotationRepository
 import com.mfouad.almushaf.core.data.Bookmark
 import com.mfouad.almushaf.core.data.LibraryRepository
@@ -31,6 +32,7 @@ import com.mfouad.almushaf.core.model.Surah
 import com.mfouad.almushaf.core.model.UserPreferences
 import com.mfouad.almushaf.core.mushaf.MushafTypefaces
 import com.mfouad.almushaf.core.mushaf.PageFonts
+import com.mfouad.almushaf.core.mushaf.ShareWord
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -91,6 +93,7 @@ class ReaderViewModel @Inject constructor(
     private val words: SelectedWordsSource,
     private val library: LibraryRepository,
     private val tajweed: TajweedRepository,
+    private val cast: CastController,
 ) : ViewModel() {
 
     /** What the reciter is on right now; drives ayah and word highlighting and page following. */
@@ -182,6 +185,8 @@ class ReaderViewModel @Inject constructor(
     fun onPageSettled(page: Int) {
         val s = _state.value
         if (!s.ready) return
+        // A connected TV turns its page with the phone.
+        cast.onReaderPage(page)
         prefetchAround(page)
         saveJob?.cancel()
         saveJob = viewModelScope.launch {
@@ -293,6 +298,40 @@ class ReaderViewModel @Inject constructor(
         clearSelection()
     }
 
+    /**
+     * The words of a run of ayat exactly as the mushaf page draws them: the same glyph codes and
+     * page fonts, ayah markers included. A page whose font cannot be obtained falls back to the
+     * KFGQPC Unicode text for its words, as the page itself does.
+     */
+    suspend fun shareWords(fromAyahId: Int, toAyahId: Int): List<ShareWord> = withContext(Dispatchers.IO) {
+        val mushaf = _state.value.mushaf
+        val out = ArrayList<ShareWord>()
+        var page = mushafRepository.pageOfAyah(mushaf.id, fromAyahId)
+        val lastPage = mushafRepository.pageOfAyah(mushaf.id, toAyahId)
+        while (page <= lastPage) {
+            val layout = mushafRepository.page(mushaf.id, page) ?: break
+            val font = fontStore.ensure(mushaf.id, page)?.let(typefaces::load)
+            for (line in layout.lines) {
+                for (word in line.words) {
+                    if (word.ayahId !in fromAyahId..toAyahId) continue
+                    out += if (font != null) {
+                        ShareWord(word.glyph, font, glyphFont = true, isAyahEnd = word.isAyahEnd)
+                    } else {
+                        ShareWord(word.text, typefaces.unicodeHafs, glyphFont = false, isAyahEnd = word.isAyahEnd)
+                    }
+                }
+            }
+            page++
+        }
+        out
+    }
+
+    suspend fun shareTextRange(surah: Int, fromAyah: Int, toAyah: Int): String =
+        (fromAyah..toAyah).mapNotNull { quran.shareText(AyahKey(surah, it)) }.joinToString(" ")
+
+    suspend fun translationRange(surah: Int, fromAyah: Int, toAyah: Int): String? =
+        (fromAyah..toAyah).mapNotNull { translation(AyahKey(surah, it)) }.joinToString(" ").ifBlank { null }
+
     /** Text handed to other apps: Tanzil's standard Unicode Uthmani text, unmodified. */
     suspend fun shareText(key: AyahKey): String? = quran.shareText(key)
 
@@ -306,10 +345,28 @@ class ReaderViewModel @Inject constructor(
         return (result as? TextResult.Found)?.text
     }
 
+    /**
+     * Which word of an ayah a character offset of its displayed text falls in (1-based), or null
+     * for the spaces and the ayah-number marker. Words are located by the word data, in order.
+     */
+    suspend fun wordPositionAt(ayahId: Int, text: String, offset: Int): Int? {
+        var from = 0
+        quran.words(ayahId).forEachIndexed { index, word ->
+            val start = text.indexOf(word, from)
+            if (start < 0) return null
+            if (offset in start until start + word.length) return index + 1
+            from = start + word.length
+        }
+        return null
+    }
+
     // ---- tajweed colours (list view)
 
     suspend fun tajweedSpans(): Map<Int, List<TajweedSpan>> = tajweed.allSpans()
     fun setTajweedColors(on: Boolean) = viewModelScope.launch { preferencesStore.setTajweedColors(on) }
+
+    fun setAutoScrollLevel(level: Int) = viewModelScope.launch { preferencesStore.setAutoScrollLevel(level) }
+    fun setAutoScrollFollowsAudio(on: Boolean) = viewModelScope.launch { preferencesStore.setAutoScrollFollowsAudio(on) }
 
     // ---- memorisation mode
 

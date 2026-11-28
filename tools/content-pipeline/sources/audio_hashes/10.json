@@ -1,0 +1,572 @@
+{
+"1": {
+"sha256": "1c86c9960bd0f49cf6e74944b0c8cf3fc79b0492e1a156805594ed2f6e1857e4",
+"size": 554466,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/001.mp3"
+},
+"10": {
+"sha256": "08df302241bb64af310c70e90ab2dacffbbe51b60104084d6a45205cf66de1c0",
+"size": 23400115,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/010.mp3"
+},
+"100": {
+"sha256": "2eff8eee3a22fc39afb87c52b8ae9ba4da8ce13fb15bc0d9eec24626523b9a84",
+"size": 602532,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/100.mp3"
+},
+"101": {
+"sha256": "6f1d62a27e3dbd9d1080d50d0e3a314c5f2154d0543530a82aa618219bd1f8e9",
+"size": 508073,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/101.mp3"
+},
+"102": {
+"sha256": "3f1b57955c38a7681179c73155d34d8a0f4a6707a228a4b46a9ee594338b392b",
+"size": 415704,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/102.mp3"
+},
+"103": {
+"sha256": "873847dba9a5eaf53b92d18f621de2cd55f07dd0141f46b7ab8815d39774db72",
+"size": 196275,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/103.mp3"
+},
+"104": {
+"sha256": "d55af40fa6fffecbcda76ab3e5e33533c6457d2601bf7dfaa701fa566caf9d6e",
+"size": 461679,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/104.mp3"
+},
+"105": {
+"sha256": "8091bda179ccc986e1c91b8cbfb150c3a053ac56a57772a18d54a3bdee1d0e43",
+"size": 335038,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/105.mp3"
+},
+"106": {
+"sha256": "2f8122d559e6958ee821b281342fd2ab247a60f36d0daa5058376c3858b2e941",
+"size": 265657,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/106.mp3"
+},
+"107": {
+"sha256": "8159e3ff91e8b08d86837ba1b23a5eaa82a48b03ac352f0a4dc34559d45a69d4",
+"size": 373490,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/107.mp3"
+},
+"108": {
+"sha256": "1f2f45855ec75c701efbb60ee6e30077030be4e2632933d0d65e1fa69b67f459",
+"size": 146956,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/108.mp3"
+},
+"109": {
+"sha256": "2efe9acb9e67a34ed4732868276f38fc4bc228885724d55040c1dc0e49eff58c",
+"size": 327515,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/109.mp3"
+},
+"11": {
+"sha256": "39a1fb27972f3ecc26aeb50143d170d8b46fcf28d1c8c88cf987bf0806adc67f",
+"size": 25632017,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/011.mp3"
+},
+"110": {
+"sha256": "da0ff1f67681ff67227f4c4861229363a759e3170db61e9030bf192b9231746a",
+"size": 253118,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/110.mp3"
+},
+"111": {
+"sha256": "c937f4791051b63c46f021c8894f76bc3a349d443c34f0ea556fc98c24b050fe",
+"size": 298675,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/111.mp3"
+},
+"112": {
+"sha256": "eac1a5b83866b34c97218c3b97d05bfd70c4426d80ca4755fc3813636a503790",
+"size": 148210,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/112.mp3"
+},
+"113": {
+"sha256": "350bfd5dd20f023927c23d50955c39d1c5a4bf0ed0d335c0746fb006ba428771",
+"size": 247684,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/113.mp3"
+},
+"114": {
+"sha256": "7f34d4ee3bc2dbd221c3747567578f6a8bdff97edd6955d335234a7a73ac244f",
+"size": 319991,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/114.mp3"
+},
+"12": {
+"sha256": "d0aa4314bb0b5d38b820923fe015637f309ff6b8cf4c6fbdb24cfd8719857350",
+"size": 24098525,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/012.mp3"
+},
+"13": {
+"sha256": "376218d3767c8d3ea39cd044783c3d1616851c1b26b02f173ecf63223b5fcaf6",
+"size": 12070078,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/013.mp3"
+},
+"14": {
+"sha256": "95641a708fc99bfc3fc34c07b31e52f448df87f78d7d770a590596a985621ce0",
+"size": 12221797,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/014.mp3"
+},
+"15": {
+"sha256": "888b4288cb9e377bcceee650082cb7230797b30c8dec8ca2c8a9fe4ea120fbd8",
+"size": 9075818,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/015.mp3"
+},
+"16": {
+"sha256": "dd05f13a89d3c15b20319b1adee23e53ff6747ce235b14ad8dc81a248cbef6f2",
+"size": 24441252,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/016.mp3"
+},
+"17": {
+"sha256": "b72d9252bdc1a453493e604bdd4974b1d84fa5c1242792034aa4367e6f3c86d6",
+"size": 20497807,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/017.mp3"
+},
+"18": {
+"sha256": "2368dbce745f725f261b9f5f13f5b90397c30d31d83ed9bfb3d64ee188cdec46",
+"size": 20495299,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/018.mp3"
+},
+"19": {
+"sha256": "dd7fb232bf7490fbf10a573c0ab3600b7fc8b8a507badf9b1166a446b3faa573",
+"size": 12205079,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/019.mp3"
+},
+"2": {
+"sha256": "535f83b8a302b569540a46276c69b553d47861e0d0358d6ab08fe611ce1ab76c",
+"size": 83503482,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/002.mp3"
+},
+"20": {
+"sha256": "cca91aa888f8c2d8422de780e7352cd1f63a84e3d67e5a7ba07dff3fa924c930",
+"size": 16318633,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/020.mp3"
+},
+"21": {
+"sha256": "bd410e6f99883f7cc0d45229a75e57b8a7be1ed7d638c982013724b70bf8510c",
+"size": 15814156,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/021.mp3"
+},
+"22": {
+"sha256": "78b86c04e13b002f6edcde4d66d2e0ffddd4115ed1029245fcb46a8be3fcfb36",
+"size": 15868491,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/022.mp3"
+},
+"23": {
+"sha256": "bbcc1efc8a23b2e58f6b4fd4f8ce6181751c0db3f9481438bb64d0bc2a12441b",
+"size": 14278574,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/023.mp3"
+},
+"24": {
+"sha256": "4dd7c3afa6443aef1bb356c37828f3495646ddbf350541fcc09c0d63031430bc",
+"size": 17710855,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/024.mp3"
+},
+"25": {
+"sha256": "2d487ff3ecc62b0a1b8fb60c939aed0626be8298c40a750158a2e3d453b54b09",
+"size": 12239351,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/025.mp3"
+},
+"26": {
+"sha256": "9c20d1102c25d177d55188182c92472634efbd17f3269d1fc8c12a89cfd6ca1f",
+"size": 18136755,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/026.mp3"
+},
+"27": {
+"sha256": "199ce07a9f1a8cea12df92d9322b4dbbfd0380233c166b06d489968c6bfa76dc",
+"size": 15386166,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/027.mp3"
+},
+"28": {
+"sha256": "39a679c3c277ce29f1d24ac9f1fd3e4cc90655338acc8ecc5c6bd677ecf047d4",
+"size": 19013634,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/028.mp3"
+},
+"29": {
+"sha256": "5e1cfc966e2b5929ed0948a3115408bec4a1fd347da1e21d69f568a970fa17c0",
+"size": 13130022,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/029.mp3"
+},
+"3": {
+"sha256": "04a834f9767150f59c4ad199bcef22e2c7b80ef99d956db52da8978c50601269",
+"size": 45223018,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/003.mp3"
+},
+"30": {
+"sha256": "c5158d83244fcea5ca52e2d5287731967a10c602708397c118900cf1050e77c6",
+"size": 10506075,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/030.mp3"
+},
+"31": {
+"sha256": "1ff72712c09466402bdc091e5cbd2ae3a34269827dc09a97d4d35e54f1cd1087",
+"size": 6808390,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/031.mp3"
+},
+"32": {
+"sha256": "00dadac32ab7d95d57d39c617f854f9fef6e3a175a47edb53073b79710cfcf8b",
+"size": 4721519,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/032.mp3"
+},
+"33": {
+"sha256": "581d1754c8913ba8c385226a9e7dc9bc24ba77f4249229bf8cb9b7a26994149f",
+"size": 17459244,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/033.mp3"
+},
+"34": {
+"sha256": "a1d9f99340043e3d25ebdb46f6981fa44177be301c8aad85db8e0d5659aefd3e",
+"size": 11273866,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/034.mp3"
+},
+"35": {
+"sha256": "8baecc56ddca13b1f62b820b092857b37de5bca601f14f9881b5d7c5914c6608",
+"size": 10184246,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/035.mp3"
+},
+"36": {
+"sha256": "cdf92acca566266974680f30f456cbce4f38bc3ec980a87eb4d4431bc13cb9dd",
+"size": 9823129,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/036.mp3"
+},
+"37": {
+"sha256": "19651a2646c011f5b3efb8bacedca148cd24d72774384d3f01cbf5ceef570259",
+"size": 12205497,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/037.mp3"
+},
+"38": {
+"sha256": "d9dce958e61c673f60366f17b4e798a9c12ccf0cca7ab2f02e73611d2000999e",
+"size": 10129911,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/038.mp3"
+},
+"39": {
+"sha256": "f58c722e2f450a39b324a2f557e8354b22720de7eb62035b1a85cbbc3c7090c3",
+"size": 15609774,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/039.mp3"
+},
+"4": {
+"sha256": "834f11be6a4e19bedebb84880400f637b359a9db8b058d59b3e5852a940e947c",
+"size": 50073853,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/004.mp3"
+},
+"40": {
+"sha256": "a326ade232c81b575ef482d023f0a946acb5476b9cf35fe0b0fb6a730af661dc",
+"size": 15743521,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/040.mp3"
+},
+"41": {
+"sha256": "4901952477549558a99be1539d383c3451427fa3d88780276562a8a499b9c10e",
+"size": 11264253,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/041.mp3"
+},
+"42": {
+"sha256": "7698749090770efbc7252bf457c0c0e64e608a625d704d40325a92a1c482477d",
+"size": 10921944,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/042.mp3"
+},
+"43": {
+"sha256": "5fbb6dcaab96ad655d01aa4480e5f7a23b3a3d083c7fa2569e79c9ed2e3e79f5",
+"size": 11943018,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/043.mp3"
+},
+"44": {
+"sha256": "dbb465d55fed4146854ba1c8414fc4198e44fdb919ee00231b1853373f55a495",
+"size": 5488893,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/044.mp3"
+},
+"45": {
+"sha256": "f41e3e5b466e9b23b555ccc719ff850457eb731150c210b4a2b96b7a4c4a26c1",
+"size": 6540060,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/045.mp3"
+},
+"46": {
+"sha256": "7f741b735d22f606b5caff3bc7238b06d60f44e52d2e96e7db2bda8c99ee1342",
+"size": 8203119,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/046.mp3"
+},
+"47": {
+"sha256": "fb7650dbb735901cd3236822d73eaed04f323ab2f9d6969736379e4a46ffc7a3",
+"size": 7233036,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/047.mp3"
+},
+"48": {
+"sha256": "8d8370a32284db6e4bbcdb88f5c967eb34d5077433515542b6d8d599cf16df06",
+"size": 8263724,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/048.mp3"
+},
+"49": {
+"sha256": "cc40f5e2f363b904adfb9915ed969881dd0fc1e05fee5b945dea59dfbccd4336",
+"size": 5145748,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/049.mp3"
+},
+"5": {
+"sha256": "d33686fd2bc30df8ed9031d1073a720c67a2c01075bab82a80a35fbccf9f4be2",
+"size": 38016984,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/005.mp3"
+},
+"50": {
+"sha256": "b1b03e21a415cae5078c29724a0096ade72f92cb21edda2410e1ed08ec692a1f",
+"size": 5043766,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/050.mp3"
+},
+"51": {
+"sha256": "5fa182157738fb576191ecaffaaae190b802dd91224f2fa2e026abf1559048d4",
+"size": 4807619,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/051.mp3"
+},
+"52": {
+"sha256": "1769160888ca6505928fd75c7be7dcc2d35c1f1b071c243f9f9eb1b186df1c16",
+"size": 4120076,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/052.mp3"
+},
+"53": {
+"sha256": "a15484a99b70a3214807e025921cd5c2a7c1ff5a3360949e96853d89340b97c8",
+"size": 4580667,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/053.mp3"
+},
+"54": {
+"sha256": "ce44524676d273a15b033171d6ee06b6a722db340dc80ceed97fe4d0c752f3f6",
+"size": 4653392,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/054.mp3"
+},
+"55": {
+"sha256": "4e622cc1097c1e41d88635e7c767bf9bbe5eb1cc3051e76302b44c3cf3cd7fcb",
+"size": 5946558,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/055.mp3"
+},
+"56": {
+"sha256": "7f4439983998da05144104679bed8b8eef194dd1492f44edb3e722b48feb96d2",
+"size": 6298479,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/056.mp3"
+},
+"57": {
+"sha256": "5e24b397a9c6b79083b917ebedea9f2476472550c69e6b58687aa11dc7b6beac",
+"size": 7649324,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/057.mp3"
+},
+"58": {
+"sha256": "9106b4b56633ac23f61ea04430bf227881afef3f11a2978212a426fcc033bec3",
+"size": 6704318,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/058.mp3"
+},
+"59": {
+"sha256": "e324a36ff3e55a9aab4b90a850f20a08fcb03b20eb3903fced4a70c5f35b590f",
+"size": 5698290,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/059.mp3"
+},
+"6": {
+"sha256": "84be5582f1ba0fccd2ad31c1001d5e2938be3f5c2a2eb6f43053826a46bd6639",
+"size": 41314682,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/006.mp3"
+},
+"60": {
+"sha256": "60e75d7dc9d26049e828e4397c4e9ba00d46a3ed4ea26009675361abea9e66e5",
+"size": 4444830,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/060.mp3"
+},
+"61": {
+"sha256": "2f267f8340e4a1c3c76353b2949fe13af2e319f366526712d285141adac8d37c",
+"size": 2774248,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/061.mp3"
+},
+"62": {
+"sha256": "6343caa33ba38e8b6999d93bdb2e768ddea2e13e4548d59a340b630fc671f99a",
+"size": 2299864,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/062.mp3"
+},
+"63": {
+"sha256": "afb5a6192ccb71b490e4b2351d34880b1d21a904070a6141e551b2053ec73939",
+"size": 2581150,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/063.mp3"
+},
+"64": {
+"sha256": "37567aa386560a4d98309f78c16c2344aae9725cde10400e61a7f11db0e80725",
+"size": 3236093,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/064.mp3"
+},
+"65": {
+"sha256": "07cbe2c8752341fa8a4a999f3ed04c22479b78a80d88da917613258b7b72b0dc",
+"size": 3857180,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/065.mp3"
+},
+"66": {
+"sha256": "1f57d03a9efc67ea3b85d0467aaeaad3c2e481276d7de6742dfd241d69d5f223",
+"size": 3561683,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/066.mp3"
+},
+"67": {
+"sha256": "1a712ba3290d9d69017ae90f252548f19493a898066362206cfded3fb01e8ccc",
+"size": 4316099,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/067.mp3"
+},
+"68": {
+"sha256": "ce1d9806dc97a48a95f4b3023a01f936291fcdc232f4285556883a18b6a16e63",
+"size": 4266362,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/068.mp3"
+},
+"69": {
+"sha256": "7079575da06fd3c4a5425507cf7080c0fdf8cded95f51a2f575ecc2ec76e003a",
+"size": 4226238,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/069.mp3"
+},
+"7": {
+"sha256": "e3fe9714f5a474727d2ccd0e0e4a77b8f50d79d9709f3b6b7fb88d2b7996c83b",
+"size": 46175965,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/007.mp3"
+},
+"70": {
+"sha256": "e1b11fe054cd6b3f2df98701e145f3a8afc34de738ec96e1e81103bc0a5ab3de",
+"size": 3153337,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/070.mp3"
+},
+"71": {
+"sha256": "d2b56e4ce57e277573165bb522dd870bb04af61a9c4e9853b24289aa73568f47",
+"size": 3033800,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/071.mp3"
+},
+"72": {
+"sha256": "df476fab04a59cc65fd9b1a42b653e1c522d59450105115ae1fde4240ee5a61a",
+"size": 3593866,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/072.mp3"
+},
+"73": {
+"sha256": "8b2d01a88d11dc2aaeb52cbe6a476187c21733d2ef289133ab1369a3cfc0cc87",
+"size": 2686476,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/073.mp3"
+},
+"74": {
+"sha256": "59d3875bdf0c6a6b3c646e7269d6fa6f75b6c9a3a56c3b9b57f6dcc334dc741a",
+"size": 3511528,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/074.mp3"
+},
+"75": {
+"sha256": "8de30b46b99d304a77a59df7549a306eb81d1e5af676d576c7ec0b51d4978eac",
+"size": 2159848,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/075.mp3"
+},
+"76": {
+"sha256": "fb13c83d100d4297bd14b7bd35e2d22bc0465ce275a545e6e4b8f3e8b37efd72",
+"size": 3474747,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/076.mp3"
+},
+"77": {
+"sha256": "329fa01066e40f507eeeffbaa98ad3712870818600056af8068b994d9f633359",
+"size": 2765470,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/077.mp3"
+},
+"78": {
+"sha256": "221e16bcc31f802edcaa836706b6df53bfcf625ae9d75ef57045022ff08b1c15",
+"size": 2734959,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/078.mp3"
+},
+"79": {
+"sha256": "a0b194c00364d131fb40bafd7af2dfb4074eb0d37dab2c2fe1c91507e14a00b5",
+"size": 2553565,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/079.mp3"
+},
+"8": {
+"sha256": "9ae9a49ce664d5c29914caccd1ed5e3c0a29c24ba75fd0d49ea5a60573247982",
+"size": 17329258,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/008.mp3"
+},
+"80": {
+"sha256": "3cc2aebf6d0f55f290cdb93fb662650998b26975607eaf5fcd58feff30f5302b",
+"size": 2062881,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/080.mp3"
+},
+"81": {
+"sha256": "9f1936672a98b08f77d8f80dbe388c90b9295dc122d9310acd1033adbbe059f0",
+"size": 1638235,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/081.mp3"
+},
+"82": {
+"sha256": "9a62077059c8122f956d49b18e1ce39c2bad7897155ed0905a40dccf873dc3b9",
+"size": 1073572,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/082.mp3"
+},
+"83": {
+"sha256": "514e02bdd9b8c00111c79b0d6e2708bdc63c54b781d6bb2d7d6555b296c8bb46",
+"size": 2378022,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/083.mp3"
+},
+"84": {
+"sha256": "beada0e22b02be3b08279a62cc0bcb43e4820ebf32b33b50645ce1525f5f8118",
+"size": 1430927,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/084.mp3"
+},
+"85": {
+"sha256": "c9b53b9ec5de121efdcc964c25defc61983aebab41c2b75d93c9cf16716f602a",
+"size": 1404595,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/085.mp3"
+},
+"86": {
+"sha256": "e132f5686e184e945f249f4c8f177bd4356934dc5f421b629f515f6c87e5875d",
+"size": 835335,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/086.mp3"
+},
+"87": {
+"sha256": "adb870a5f1ab0916b1ad79acb36904f724b9e3f95cddd5cb132cf9060d4c662f",
+"size": 941079,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/087.mp3"
+},
+"88": {
+"sha256": "4dcdb63ab7113f2650a199b726a059dca49e883268bb661d7189f067b741ec8a",
+"size": 1143789,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/088.mp3"
+},
+"89": {
+"sha256": "d6de040aa896f7cdf9fe97ad0f6b29ebda3656305d52e5fc86279176a19c6be8",
+"size": 1921611,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/089.mp3"
+},
+"9": {
+"sha256": "f47ed6c14fe4e3f1af080d17785cdcc9b482e1ea90e71b67aa7f1a805a51fec6",
+"size": 34405817,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/009.mp3"
+},
+"90": {
+"sha256": "778263fa3476fd108e5cb6184eb6fdd4f11d75aece829252e35688050e49bdfd",
+"size": 969500,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/090.mp3"
+},
+"91": {
+"sha256": "df8387b5538502044698ca87e6f00893b1e284c1944b4554c3c9a12b4428b6d8",
+"size": 743384,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/091.mp3"
+},
+"92": {
+"sha256": "d92459b9887816a0a44cbf926e545a1bd18163a90e6048836edd52709ca5eb55",
+"size": 920599,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/092.mp3"
+},
+"93": {
+"sha256": "5a201cb0bab6a64d6a8dbfa8d17d5c01411a397401e5ac6b52547d8339bc0679",
+"size": 538584,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/093.mp3"
+},
+"94": {
+"sha256": "e43a5776530f0c1810d3c539940aabe409bb79dda24c88eb4c711334a067c93c",
+"size": 310378,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/094.mp3"
+},
+"95": {
+"sha256": "ec48980e1365a07d8ab54094e27a9ac0ab62d434dbd449e9aec8ccd7d8617481",
+"size": 463769,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/095.mp3"
+},
+"96": {
+"sha256": "5e7caf576494889849c1062543c9dfab7a2802c684c30c8c6fcbfd2b206c5fe4",
+"size": 846620,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/096.mp3"
+},
+"97": {
+"sha256": "507fb4e06cbe4e91c6e9188a28d03dd42919a1b253efbc72b72a8c2d97b691be",
+"size": 323753,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/097.mp3"
+},
+"98": {
+"sha256": "09608bd45cc95177c67213b9e047b39be1968c5636bc9cd728214f61b385349f",
+"size": 1112442,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/098.mp3"
+},
+"99": {
+"sha256": "bc9cced371c3729b6ff08defa2a69d1110de0cad215d722b30bab4a0e03a535b",
+"size": 518104,
+"url": "https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal/099.mp3"
+}
+}

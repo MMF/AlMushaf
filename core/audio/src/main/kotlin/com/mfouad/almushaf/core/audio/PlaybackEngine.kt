@@ -47,13 +47,28 @@ class PlaybackEngine @Inject constructor(
     private val timings: TimingRepository,
     private val quran: QuranRepository,
     private val preferences: UserPreferencesStore,
+    private val downloads: AudioDownloadRepository,
 ) {
+    private var playJob: Job? = null
+    /** Last surah in the player's queue; later surahs are fetched and verified when reached. */
+    private var lastQueuedSurah = 0
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _state = MutableStateFlow(PlaybackState())
     val state: StateFlow<PlaybackState> = _state.asStateFlow()
 
-    private var exo: ExoPlayer? = null
+    /** The player on this device; created on first use. */
+    private var local: ExoPlayer? = null
+    /** A player on another device (a Cast session). While set, it replaces the local one. */
+    private var remote: Player? = null
     private var forwarding: Player? = null
+    /** The player in use right now, if any. */
+    private val exo: Player? get() = remote ?: local
+
+    /** True while recitation is sent to another device. */
+    val isRemote: Boolean get() = remote != null
+
+    /** Told when the player behind the media session changes (casting starts or ends). */
+    var onSessionPlayerChanged: ((Player) -> Unit)? = null
     private var tickJob: Job? = null
     private var waitJob: Job? = null
     private var timingJob: Job? = null
@@ -85,7 +100,9 @@ class PlaybackEngine @Inject constructor(
             override fun seekToPreviousMediaItem() = previousAyah()
         }.also { forwarding = it }
 
-    private fun player(): ExoPlayer = exo ?: ExoPlayer.Builder(context)
+    private fun player(): Player = remote ?: localPlayer()
+
+    private fun localPlayer(): ExoPlayer = local ?: ExoPlayer.Builder(context)
         .setMediaSourceFactory(
             // Surah files are long constant-bitrate MP3s; this makes seeking to an ayah instant.
             DefaultMediaSourceFactory(context, DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)),
@@ -98,7 +115,7 @@ class PlaybackEngine @Inject constructor(
         .setWakeMode(C.WAKE_MODE_NETWORK)
         .build()
         .also { p ->
-            exo = p
+            local = p
             p.addListener(listener)
         }
 
@@ -110,7 +127,7 @@ class PlaybackEngine @Inject constructor(
 
         override fun onPlaybackStateChanged(playbackState: Int) {
             _state.update { it.copy(buffering = playbackState == Player.STATE_BUFFERING) }
-            if (playbackState == Player.STATE_ENDED) _state.update { it.copy(playing = false) }
+            if (playbackState == Player.STATE_ENDED) onQueueEnded()
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -129,21 +146,63 @@ class PlaybackEngine @Inject constructor(
         }
     }
 
+    /** The last verified surah in the queue finished: apply the repeat rules, then go on to the next surah. */
+    private fun onQueueEnded() {
+        val s = _state.value
+        val finished = currentAyah
+        if (finished != null && s.surah > 0 && onAyahFinished(s.surah, finished, surahEnded = true)) return
+        if (s.active && s.surah in 1..113) {
+            play(AyahKey(s.surah + 1, 1))
+        } else {
+            _state.update { it.copy(playing = false) }
+        }
+    }
+
     // ---------------------------------------------------------------- commands
 
     /** Starts reciting at [from] with the given reciter (the user's default when null). */
     fun play(from: AyahKey, reciterId: Int? = null, repeat: RepeatSettings? = null) {
-        scope.launch {
+        playJob?.cancel()
+        playJob = scope.launch {
             val prefs = preferences.preferences.first()
             val r = reciters.reciterOrDefault(reciterId ?: reciter?.id ?: prefs.reciterId)
             val surahs = quran.surahs()
             reciter = r
+            waitJob?.cancel()
+            exo?.pause()
+            resetCounters()
+            timing = null
+            currentAyah = null
+            pendingAyah = from.ayah
+            _state.update {
+                PlaybackState(
+                    active = true, buffering = true, reciter = r, surah = from.surah, ayah = from.ayah,
+                    speed = prefs.playbackSpeed, repeat = repeat ?: it.repeat, sleepAt = it.sleepAt,
+                    preparing = !reciters.isDownloaded(r.id, from.surah),
+                )
+            }
+            val casting = remote != null
+            // Recitation is played only from files whose checksum has been verified, so a surah
+            // that is not on the device yet is downloaded and checked first. When casting, the
+            // receiver fetches the file itself and does the same check there.
+            val ready = casting || downloads.ensureDownloaded(r.id, from.surah) { fraction ->
+                _state.update { it.copy(prepareProgress = fraction) }
+            }
+            if (!ready) {
+                _state.update { it.copy(preparing = false, buffering = false, playing = false, error = true) }
+                return@launch
+            }
+            _state.update { it.copy(preparing = false, prepareProgress = 0f) }
             firstSurah = from.surah
-            val items = (from.surah..114).map { s ->
-                val local = reciters.audioFile(r.id, s)
+            // Queue this surah and those after it that are already verified on the device.
+            var last = from.surah
+            if (casting) last = 114 else while (last < 114 && reciters.isDownloaded(r.id, last + 1)) last++
+            lastQueuedSurah = last
+            val items = (from.surah..last).map { s ->
                 MediaItem.Builder()
                     .setMediaId("${r.id}/$s")
-                    .setUri(if (local.isFile) Uri.fromFile(local) else Uri.parse(r.url(s)))
+                    .setUri(if (casting) Uri.parse(r.url(s)) else Uri.fromFile(reciters.audioFile(r.id, s)))
+                    .setMimeType("audio/mpeg")
                     .setMediaMetadata(
                         MediaMetadata.Builder()
                             .setTitle(surahs[s - 1].nameArabic)
@@ -156,18 +215,8 @@ class PlaybackEngine @Inject constructor(
                     .build()
             }
             context.startService(Intent(context, PlaybackService::class.java))
+            onBeforeRemoteLoad?.invoke(r, from.surah..last)
             val p = player()
-            waitJob?.cancel()
-            resetCounters()
-            timing = null
-            currentAyah = null
-            pendingAyah = from.ayah
-            _state.update {
-                PlaybackState(
-                    active = true, buffering = true, reciter = r, surah = from.surah, ayah = from.ayah,
-                    speed = prefs.playbackSpeed, repeat = repeat ?: it.repeat, sleepAt = it.sleepAt,
-                )
-            }
             p.setPlaybackSpeed(prefs.playbackSpeed)
             p.setMediaItems(items, 0, 0L)
             p.prepare()
@@ -177,6 +226,8 @@ class PlaybackEngine @Inject constructor(
                 applyTiming(from.surah, t)
             }
             p.play()
+            // Have the following surah ready by the time this one ends.
+            if (!casting && last < 114) downloads.enqueue(r.id, listOf(last + 1))
         }
     }
 
@@ -205,6 +256,7 @@ class PlaybackEngine @Inject constructor(
 
     /** Stops playback and dismisses the player. */
     fun stop() {
+        playJob?.cancel()
         waitJob?.cancel()
         tickJob?.cancel()
         exo?.let {
@@ -223,7 +275,7 @@ class PlaybackEngine @Inject constructor(
         val next = t?.ayah(s.ayah + 1)
         when {
             next != null -> seekWithin(next)
-            s.surah < 114 -> seekToSurah(s.surah + 1, 1)
+            s.surah < 114 -> goToSurah(s.surah + 1, 1)
         }
     }
 
@@ -242,10 +294,8 @@ class PlaybackEngine @Inject constructor(
         if (!s.active) return
         if (key.surah == s.surah) {
             timing?.ayah(key.ayah)?.let(::seekWithin)
-        } else if (key.surah >= firstSurah) {
-            seekToSurah(key.surah, key.ayah)
         } else {
-            play(key)
+            goToSurah(key.surah, key.ayah)
         }
     }
 
@@ -277,12 +327,43 @@ class PlaybackEngine @Inject constructor(
         }
     }
 
+    /** Lets the Cast bridge tell the receiver the checksums of the files it is about to be asked to load. */
+    var onBeforeRemoteLoad: ((Reciter, IntRange) -> Unit)? = null
+
+    /**
+     * Hands playback to a player on another device, or (with null) takes it back. What was
+     * being recited carries on from the same ayah on the new player.
+     */
+    fun attachRemote(player: Player?) {
+        if (player === remote) return
+        val s = _state.value
+        val resume = if (s.active && s.surah > 0) AyahKey(s.surah, s.ayah.coerceAtLeast(1)) else null
+        val wasPlaying = s.playing
+        playJob?.cancel()
+        waitJob?.cancel()
+        tickJob?.cancel()
+        exo?.let {
+            it.pause()
+            it.stop()
+            it.clearMediaItems()
+        }
+        remote?.removeListener(listener)
+        remote = player
+        player?.addListener(listener)
+        forwarding = null
+        onSessionPlayerChanged?.invoke(sessionPlayer)
+        if (resume != null) {
+            play(resume)
+            if (!wasPlaying) scope.launch { playJob?.join(); exo?.pause() }
+        }
+    }
+
     /** Called by the service when it is destroyed. */
     fun release() {
         stop()
-        exo?.removeListener(listener)
-        exo?.release()
-        exo = null
+        local?.removeListener(listener)
+        local?.release()
+        local = null
         forwarding = null
     }
 
@@ -304,6 +385,11 @@ class PlaybackEngine @Inject constructor(
 
     private fun resetCountersForManualSeek() {
         ayahPlays = 1
+    }
+
+    /** Moves to another surah: inside the queue when it is there, otherwise by starting a new one. */
+    private fun goToSurah(surah: Int, ayah: Int) {
+        if (surah in firstSurah..lastQueuedSurah) seekToSurah(surah, ayah) else play(AyahKey(surah, ayah))
     }
 
     private fun seekToSurah(surah: Int, ayah: Int) {
@@ -402,7 +488,10 @@ class PlaybackEngine @Inject constructor(
         }
         val shown = currentAyah ?: playing
         _state.update {
-            it.copy(ayah = shown.ayah, word = shown.wordAt(position), positionMs = position, durationMs = duration)
+            it.copy(
+                ayah = shown.ayah, word = shown.wordAt(position), positionMs = position, durationMs = duration,
+                ayahFromMs = shown.fromMs, ayahToMs = shown.toMs,
+            )
         }
     }
 
@@ -432,7 +521,7 @@ class PlaybackEngine @Inject constructor(
                         currentAyah = target
                         p.seekTo(index, target?.fromMs ?: 0L)
                     } else {
-                        seekToSurah(start.surah, start.ayah)
+                        goToSurah(start.surah, start.ayah)
                     }
                 }
             } else {

@@ -5,9 +5,17 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import com.mfouad.almushaf.core.model.Defaults
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import com.mfouad.almushaf.core.model.NightSchedule
+import kotlinx.coroutines.delay
+import java.time.LocalTime
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mfouad.almushaf.core.audio.cast.CastController
 import com.mfouad.almushaf.core.datastore.UserPreferencesStore
 import com.mfouad.almushaf.core.designsystem.AlMushafTheme
 import com.mfouad.almushaf.core.model.UserPreferences
@@ -20,16 +28,35 @@ import javax.inject.Inject
 class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var preferencesStore: UserPreferencesStore
+    @Inject lateinit var castController: CastController
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // One small read so the first frame already has the right theme and start destination.
-        val initial: UserPreferences = runBlocking { preferencesStore.preferences.first() }
+        val initial: UserPreferences = runBlocking {
+            val stored = preferencesStore.preferences.first()
+            if (stored.language == null) {
+                // First run: Arabic, whatever the device language. English is one tap away in onboarding.
+                preferencesStore.setLanguage(Defaults.LANGUAGE)
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(Defaults.LANGUAGE.tag))
+            }
+            stored
+        }
         link.value = AppLink.from(intent)
+        castController.start()
         setContent {
             val prefs by preferencesStore.preferences.collectAsStateWithLifecycle(initialValue = initial)
-            AlMushafTheme(themeMode = prefs.themeMode) {
+            // With a night schedule the theme follows the clock; wake up exactly when it next changes.
+            val theme by produceState(prefs.themeAt(minuteOfDay()), prefs) {
+                value = prefs.themeAt(minuteOfDay())
+                while (prefs.nightSchedule) {
+                    val wait = NightSchedule.minutesToNextChange(minuteOfDay(), prefs.nightStartMinutes, prefs.nightEndMinutes)
+                    delay(wait * 60_000L - (System.currentTimeMillis() % 60_000L) + 500L)
+                    value = prefs.themeAt(minuteOfDay())
+                }
+            }
+            AlMushafTheme(themeMode = theme) {
                 AlMushafNavHost(
                     onboardingDone = initial.onboardingDone,
                     link = link.value,
@@ -38,6 +65,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+
+    private fun minuteOfDay(): Int = LocalTime.now().let { it.hour * 60 + it.minute }
 
     /** Where a notification or widget asked to go; consumed by the navigation host. */
     private val link = mutableStateOf<AppLink?>(null)

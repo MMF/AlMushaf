@@ -20,5 +20,8 @@ object NetworkModule {
         .build()
 
     @Provides
+    fun libraryPinSource(source: AssetLibraryPinSource): LibraryPinSource = source
+
+    @Provides
     fun fontCatalogSource(source: AssetFontCatalogSource): FontCatalogSource = source
 }

@@ -9,4 +9,6 @@
     <string name="word_grammar_note">Grammatical tags come from the Quranic Arabic Corpus. They describe each part of the word; they are not a full syntactic analysis (i\'rab) of the ayah.</string>
     <string name="word_occurrences">Same root in the Quran · %1$s words</string>
     <string name="word_all_occurrences">Show every ayah with this root</string>
+    <string name="word_topics">Topic of this ayah</string>
+    <string name="word_topic_range">%1$s, ayat %2$s–%3$s</string>
 </resources>

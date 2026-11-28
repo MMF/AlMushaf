@@ -39,7 +39,7 @@ class ReaderFlowTest {
         rule.openReader()
         rule.showReaderChrome(1)
         rule.onNodeWithTag("reader_bottom_bar").assertIsDisplayed()
-        rule.onNodeWithTag("mushaf_page_1").performTouchInput { down(center); up() }
+        rule.tapPageMargin(1)
         rule.awaitNoTag("reader_top_bar")
         rule.showReaderChrome(1)
     }
@@ -57,6 +57,23 @@ class ReaderFlowTest {
         rule.clickTag("highlight_1")
         rule.waitUntil(TIMEOUT) { runBlocking { state.entryPoint.annotations().highlights.first() }.isNotEmpty() }
         assertThat(runBlocking { state.entryPoint.annotations().highlights.first() }[bookmark.ayah]).isEqualTo(1)
+    }
+
+    @Test fun sharingAnAyahOpensTheImagePreviewWithItsChoices() {
+        rule.openReader()
+        rule.onNodeWithTag("mushaf_page_1").performTouchInput { longClick(center) }
+        rule.clickTag("action_share")
+        rule.awaitTag("share_image")
+        // The image is the default; text is offered beside it.
+        rule.awaitTag("share_preview")
+        rule.onNodeWithTag("share_as_text").assertIsDisplayed()
+        rule.clickTag("share_more")
+        rule.clickTag("share_bg_DARK")
+        rule.clickTag("share_size_STORY")
+        rule.awaitTag("share_preview")
+        rule.onNodeWithTag("share_save").assertIsDisplayed()
+        rule.onNodeWithTag("share_send").assertIsDisplayed()
+        Screenshots.check(rule, "share_preview", compare = false)
     }
 
     @Test fun aNoteCanBeWrittenOnAnAyah() {

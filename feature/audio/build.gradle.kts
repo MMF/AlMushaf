@@ -8,5 +8,6 @@ android {
 
 dependencies {
     implementation(project(":core:audio"))
+    implementation(libs.media3.cast)
     implementation(libs.androidx.activity.compose)
 }

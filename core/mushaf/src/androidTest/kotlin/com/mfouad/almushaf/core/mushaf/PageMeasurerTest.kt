@@ -132,3 +132,29 @@ class PageMeasurerTest {
         assertThat(MushafTypefaces.surahNameGlyph(114)).isEqualTo("")
     }
 }
+
+@RunWith(AndroidJUnit4::class)
+class WordHitTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val typefaces = MushafTypefaces(context)
+    private val repo = MushafRepository(MushafDatabaseProvider(context), Dispatchers.IO)
+
+    @Test fun marginsAndHeaderLinesAreNotWords() {
+        val layout = runBlocking { repo.page(MushafId.HAFS_MADINAH_1422, 50)!! }
+        val fonts = PageFonts(
+            page = typefaces.load(FontSource.Asset("mushaf/hafs_madinah_1422/p3.ttf")), fallback = typefaces.unicodeHafs,
+            surahNames = typefaces.surahNames, basmalaFont = null, basmala = emptyList(), lineWidthEm = 15.7456f,
+        )
+        val m = PageMeasurer.measure(layout, 1080f, 2000f, 40f, fonts)
+        val textLine = m.lines.first { it.line.type == LineType.AYAH }
+        val y = (textLine.top + textLine.bottom) / 2f
+        val box = textLine.words[1]
+        assertThat(m.wordExactlyAt((box.left + box.right) / 2f, y)).isSameInstanceAs(box)
+        // Outside the text column: the margin, not a word.
+        assertThat(m.wordExactlyAt(2f, y)).isNull()
+        assertThat(m.wordExactlyAt(1078f, y)).isNull()
+        // The surah banner and the basmala are not words.
+        val header = m.lines.first { it.line.type == LineType.SURAH_HEADER }
+        assertThat(m.wordExactlyAt(540f, (header.top + header.bottom) / 2f)).isNull()
+    }
+}

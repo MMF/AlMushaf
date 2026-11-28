@@ -32,6 +32,7 @@ import com.mfouad.almushaf.core.model.PageWord
  * short for fifteen lines (landscape) the page scrolls vertically instead of shrinking.
  *
  * @param fills background colour per ayah id: highlights, the selected ayah, the ayah playing
+ * @param onTap the word under the finger (null on margins and between lines) and how far across the page the tap fell, 0 = left edge
  */
 @Composable
 fun MushafPage(
@@ -44,7 +45,7 @@ fun MushafPage(
     concealment: Concealment? = null,
     horizontalPadding: Dp = 14.dp,
     contentDescription: String? = null,
-    onTap: (PageWord?) -> Unit = {},
+    onTap: (word: PageWord?, xFraction: Float) -> Unit = { _, _ -> },
     onLongPress: (PageWord) -> Unit = {},
 ) {
     BoxWithConstraints(modifier) {
@@ -72,7 +73,9 @@ fun MushafPage(
                 .semantics { if (contentDescription != null) this.contentDescription = contentDescription }
                 .pointerInput(measured) {
                     detectTapGestures(
-                        onTap = { offset: Offset -> currentOnTap(measured.wordAt(offset.x, offset.y)?.word) },
+                        onTap = { offset: Offset ->
+                            currentOnTap(measured.wordExactlyAt(offset.x, offset.y)?.word, offset.x / size.width)
+                        },
                         onLongPress = { offset: Offset ->
                             measured.wordAt(offset.x, offset.y)?.let { currentOnLongPress(it.word) }
                         },

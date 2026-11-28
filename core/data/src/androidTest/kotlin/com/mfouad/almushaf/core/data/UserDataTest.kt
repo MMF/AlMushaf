@@ -97,3 +97,26 @@ class UserDataTest {
         assertThat(annotations.highlights.first()).isEmpty()
     }
 }
+
+@RunWith(AndroidJUnit4::class)
+class DefaultsTest {
+    private val store = com.mfouad.almushaf.core.datastore.UserPreferencesStore(TestDatabases.context)
+
+    @Test fun freshInstallGetsTheNewDefaultReciterAndKeepsIt() = runTest {
+        store.reset()
+        assertThat(store.preferences.first().reciterId).isEqualTo(com.mfouad.almushaf.core.model.Defaults.RECITER)
+        store.setOnboardingDone()
+        assertThat(store.preferences.first().reciterId).isEqualTo(com.mfouad.almushaf.core.model.Defaults.RECITER)
+    }
+
+    @Test fun aReciterTheUserChoseIsNeverOverridden() = runTest {
+        store.reset()
+        store.setReciter(2)
+        store.setOnboardingDone()
+        assertThat(store.preferences.first().reciterId).isEqualTo(2)
+        // Finishing onboarding again (e.g. after a restore) changes nothing.
+        store.setOnboardingDone()
+        assertThat(store.preferences.first().reciterId).isEqualTo(2)
+        store.reset()
+    }
+}

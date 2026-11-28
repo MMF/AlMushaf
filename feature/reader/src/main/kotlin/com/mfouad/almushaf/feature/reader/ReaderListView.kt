@@ -41,11 +41,28 @@ import com.mfouad.almushaf.core.designsystem.PagePalette
 import com.mfouad.almushaf.core.model.Ayah
 import com.mfouad.almushaf.core.model.AyahKey
 import com.mfouad.almushaf.core.model.QuranText
+import com.mfouad.almushaf.core.model.AutoScrollMath
+import com.mfouad.almushaf.core.model.AutoScrollState
+import com.mfouad.almushaf.core.audio.PlaybackState
+import com.mfouad.almushaf.core.designsystem.displayName
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import com.mfouad.almushaf.core.model.TajweedRule
 import com.mfouad.almushaf.core.model.TajweedSpan
 import com.mfouad.almushaf.core.designsystem.TajweedPalette
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.SpanStyle
@@ -74,6 +91,12 @@ internal fun ReaderListView(
     jumpToPage: Int,
     onJumped: () -> Unit,
     onAyahVisible: (Int, AyahKey) -> Unit,
+    playback: PlaybackState,
+    autoScrollLevel: Int,
+    followAudio: Boolean,
+    keepScreenOn: Boolean,
+    onAutoScrollLevel: (Int) -> Unit,
+    onWord: (ayahId: Int, position: Int) -> Unit,
     onToggleChrome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -84,6 +107,7 @@ internal fun ReaderListView(
     }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = (startAyahId - 1).coerceIn(0, ayat.lastIndex))
     val haptics = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
     val quranFont = remember { FontFamily(viewModel.listTypeface) }
     val surahFont = remember { FontFamily(viewModel.surahNameTypeface) }
     // The basmala shown above a surah is the text of 1:1 without its ayah marker.
@@ -118,7 +142,71 @@ internal fun ReaderListView(
         color = palette.ink,
         textAlign = TextAlign.Start,
     )
-    Column(modifier) {
+    // ---- automatic scroll
+    var auto by remember { mutableStateOf(AutoScrollState()) }
+    // Surah the current run started in: the scroll stops when the text moves on to the next one.
+    var runSurah by remember { mutableStateOf(0) }
+    val density = LocalDensity.current.density
+    val level by rememberUpdatedState(autoScrollLevel)
+    val nowPlaying by rememberUpdatedState(playback)
+    val follow by rememberUpdatedState(followAudio)
+    val view = LocalView.current
+    DisposableEffect(auto.enabled) {
+        // The screen must not dim while the text is moving by itself.
+        if (auto.enabled) view.keepScreenOn = true
+        onDispose { if (auto.enabled) view.keepScreenOn = keepScreenOn }
+    }
+    LaunchedEffect(auto.enabled) {
+        if (!auto.enabled) return@LaunchedEffect
+        var carry = 0f
+        var last = withFrameNanos { it }
+        while (true) {
+            val now = withFrameNanos { it }
+            val frameMs = (now - last) / 1_000_000
+            last = now
+            if (!auto.isMoving(System.currentTimeMillis())) {
+                carry = 0f
+                continue
+            }
+            val p = nowPlaying
+            val playingIndex = if (follow && p.playing && p.ayahToMs > p.ayahFromMs && playingAyahId != null) playingAyahId - 1 else -1
+            if (playingIndex >= 0) {
+                // Keep pace with the reciter: the ayah slides past a reading line as it is recited.
+                val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == playingIndex }
+                if (item == null) {
+                    listState.scrollToItem(playingIndex)
+                } else {
+                    val line = listState.layoutInfo.viewportEndOffset * 0.3f
+                    val wanted = line - AutoScrollMath.followOffset(item.size, p.positionMs, p.ayahFromMs, p.ayahToMs)
+                    // Ease towards the target so corrections are never abrupt.
+                    listState.scrollBy((item.offset - wanted) * 0.12f)
+                }
+            } else {
+                carry += AutoScrollMath.step(level, density, frameMs)
+                if (carry >= 1f) {
+                    val whole = carry.toInt().toFloat()
+                    val moved = listState.scrollBy(whole)
+                    carry -= whole
+                    if (moved < whole) auto = auto.toggled() // the end of the Quran
+                }
+            }
+            val top = ayat.getOrNull(listState.firstVisibleItemIndex)
+            if (top != null && runSurah != 0 && top.key.surah != runSurah && playingIndex < 0) auto = auto.reachedSurahEnd()
+        }
+    }
+
+    Box(
+        modifier.pointerInput(Unit) {
+            // A finger on the text holds the scroll; lifting lets it resume after a moment.
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                auto = auto.touchDown()
+                waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                auto = auto.touchUp(System.currentTimeMillis())
+            }
+        },
+    ) {
+    Column(Modifier.fillMaxSize()) {
     if (tajweedColors) {
         // The colour key sits above the text, in the UI's own direction.
         Box(Modifier.padding(top = 4.dp)) { tajweedLegend { rule -> onTajweedRule(rule, 0) } }
@@ -151,67 +239,59 @@ internal fun ReaderListView(
                         selected -> palette.selection
                         else -> highlights[ayah.key]?.let { MarkerColors.highlight(it) } ?: Color.Transparent
                     }
-                    val ayahSpans = spans[ayah.id]
-                    if (tajweedColors && ayahSpans != null) {
-                        // Coloured by rule; a tap on a coloured letter explains that rule.
-                        val colored = remember(ayah.id, ayahSpans, palette.isDark) {
-                            buildAnnotatedString {
-                                append(ayah.text)
-                                for (span in ayahSpans) {
-                                    if (span.end <= ayah.text.length) {
-                                        addStyle(SpanStyle(color = TajweedPalette.color(span.rule, palette.isDark)), span.start, span.end)
-                                    }
+                    val ayahSpans = if (tajweedColors) spans[ayah.id].orEmpty() else emptyList()
+                    // In tajweed mode the letters carry their rule's colour.
+                    val shown = remember(ayah.id, ayahSpans, palette.isDark) {
+                        buildAnnotatedString {
+                            append(ayah.text)
+                            for (span in ayahSpans) {
+                                if (span.end <= ayah.text.length) {
+                                    addStyle(SpanStyle(color = TajweedPalette.color(span.rule, palette.isDark)), span.start, span.end)
                                 }
                             }
                         }
-                        var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-                        Text(
-                            text = colored,
-                            style = textStyle,
-                            onTextLayout = { layout = it },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 10.dp, vertical = 2.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(fill)
-                                .pointerInput(ayah.id, ayahSpans) {
-                                    detectTapGestures(
-                                        onTap = { position ->
-                                            val offset = layout?.getOffsetForPosition(position)
-                                            val hit = offset?.let { o -> ayahSpans.firstOrNull { o >= it.start && o < it.end } }
-                                            if (hit != null) onTajweedRule(hit.rule, ayah.id) else onToggleChrome()
-                                        },
-                                        onLongPress = {
-                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            viewModel.select(ayah.id, ayah.key)
-                                        },
-                                    )
-                                }
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
-                                .testTag("list_ayah_${ayah.id}"),
-                        )
-                    } else {
+                    }
+                    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
                     Text(
-                        text = ayah.text,
+                        text = shown,
                         style = textStyle,
+                        onTextLayout = { layout = it },
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 10.dp, vertical = 2.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .background(fill)
-                            .combinedClickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                onClick = onToggleChrome,
-                                onLongClick = {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    viewModel.select(ayah.id, ayah.key)
-                                },
-                            )
+                            .pointerInput(ayah.id, ayahSpans) {
+                                detectTapGestures(
+                                    onTap = { raw ->
+                                        // The text sits inside this block's inner padding.
+                                        val position = raw - androidx.compose.ui.geometry.Offset(10.dp.toPx(), 6.dp.toPx())
+                                        // A tap beside the text (short last line, padding) is not a tap on a word.
+                                        val l = layout
+                                        val line = l?.getLineForVerticalPosition(position.y)
+                                        val onText = l != null && line != null &&
+                                            position.x >= l.getLineLeft(line) && position.x <= l.getLineRight(line)
+                                        val offset = if (onText) l?.getOffsetForPosition(position) else null
+                                        val rule = offset?.let { o -> ayahSpans.firstOrNull { o >= it.start && o < it.end } }
+                                        when {
+                                            // A coloured letter explains its tajweed rule.
+                                            rule != null -> onTajweedRule(rule.rule, ayah.id)
+                                            offset != null -> scope.launch {
+                                                val word = viewModel.wordPositionAt(ayah.id, ayah.text, offset)
+                                                if (word != null) onWord(ayah.id, word) else onToggleChrome()
+                                            }
+                                            else -> onToggleChrome()
+                                        }
+                                    },
+                                    onLongPress = {
+                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        viewModel.select(ayah.id, ayah.key)
+                                    },
+                                )
+                            }
                             .padding(horizontal = 10.dp, vertical = 6.dp)
                             .testTag("list_ayah_${ayah.id}"),
                     )
-                    }
                     if (showTranslation) {
                         val translation by produceState<String?>(null, ayah.id, translationId) { value = viewModel.translation(ayah.key) }
                         translation?.let { text ->
@@ -234,6 +314,23 @@ internal fun ReaderListView(
             }
         }
     }
+    }
+    val topSurah = ayat.getOrNull(listState.firstVisibleItemIndex)?.key?.surah ?: 0
+    AutoScrollControl(
+        state = auto,
+        level = autoScrollLevel,
+        nextSurahName = state.surahs.getOrNull(topSurah - 1)?.displayName(),
+        onToggle = {
+            auto = auto.toggled()
+            runSurah = topSurah
+        },
+        onLevel = onAutoScrollLevel,
+        onContinue = {
+            runSurah = topSurah
+            auto = auto.continued()
+        },
+        modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 8.dp),
+    )
     }
 }
 

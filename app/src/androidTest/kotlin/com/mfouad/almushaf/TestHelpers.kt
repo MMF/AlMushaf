@@ -35,9 +35,20 @@ fun AppRule.openReader(page: Int = 1) {
 /** Makes sure the reader's bars are showing (they hide themselves shortly after opening). */
 fun AppRule.showReaderChrome(page: Int) {
     if (!exists("reader_top_bar")) {
-        onNodeWithTag("mushaf_page_$page").performTouchInput { down(center); up() }
+        tapPageMargin(page)
     }
     awaitTag("reader_top_bar")
+}
+
+/** Taps the empty lower part of the first page (above the bottom bar): a tap on a word opens the word sheet instead of toggling the bars. */
+fun AppRule.tapPageMargin(page: Int) {
+    onNodeWithTag("mushaf_page_$page").performTouchInput { val p = percentOffset(0.5f, 0.80f); down(p); up() }
+}
+
+/** Taps the empty space beside a short ayah in the list (its text starts at the right). */
+fun AppRule.tapBesideAyah(ayahId: Int) {
+    awaitTag("list_ayah_$ayahId")
+    onNodeWithTag("list_ayah_$ayahId").performTouchInput { val p = percentOffset(0.02f, 0.5f); down(p); up() }
 }
 
 fun androidx.compose.ui.test.SemanticsNodeInteraction.performTouchInputLongPress() =
@@ -45,6 +56,6 @@ fun androidx.compose.ui.test.SemanticsNodeInteraction.performTouchInputLongPress
 
 /** In the ayah list the bars are toggled by tapping an ayah. */
 fun AppRule.showListChrome() {
-    if (!exists("reader_top_bar")) clickTag("list_ayah_1")
+    if (!exists("reader_top_bar")) tapBesideAyah(1)
     awaitTag("reader_top_bar")
 }

@@ -90,3 +90,48 @@ Decisions taken while the owner was away. Each can be revisited.
 36. **Rule explanations were written for this app** in both languages, as short definitions of
     the standard rules. They should be reviewed by someone qualified in tajweed.
 37. **Backups are plain JSON** and restoring replaces the user's data in one transaction.
+
+## Settings, pinned downloads
+
+38. **Every downloaded resource is pinned.** Tafsir, translations and recitation timings are
+    served from this repository under `downloads/…/v1/`; recitation audio stays on its original
+    host. The app ships the SHA-256 (and, for audio, the size) of every file in
+    `library/catalog.json` and `audio/pins.json`. A file that does not match is discarded and the
+    feature reports an error: nothing unverified is shown or played.
+39. **Recitation is played from verified files only.** A surah is downloaded and checked before
+    its first play, so the first play of a surah waits for the download and nothing is streamed.
+    This is the cost of "fail closed"; the alternative (streaming unverified audio) was rejected.
+40. **A reciter appears only when all 114 of its files are pinned.**
+41. **The night schedule switches the theme by clock time** (default 20:00–06:00) and only
+    applies when the theme is set to follow it.
+
+## Feature round: name, page turn, Cast, auto-scroll, word sheet, share image
+
+42. **Arabic is the language of a first run**, whatever the device language. A language already
+    chosen is never overridden.
+43. **Muhammad Siddiq al-Minshawi (murattal) is the reciter of a fresh install.** An existing
+    install keeps its reciter, including the previous default.
+44. **The page curl is drawn by the app** (fold line, mirrored back of the leaf, shadows); no
+    library. It falls back to Slide when the system setting "remove animations" is on. On a
+    two-page layout the whole leaf turns and its back shows the next spread.
+45. **The page-turn sound is original:** synthesised by `tools/sounds/make_page_turn.py`, so it
+    has no licence to track. It plays through the system-sounds stream (so it follows the
+    ringer mode), is silent while recitation plays, and has its own switch.
+46. **A tap on a word opens the word sheet; a tap on empty space toggles the bars; the page
+    edges turn the page; a long press opens the ayah's actions.** The word chips that used to
+    be in the ayah actions are gone.
+47. **Thematic classification stays behind `TopicRepository`.** No dataset with a clear licence
+    was found, so the section is hidden. Nothing is generated.
+48. **Auto-scroll has 15 speeds** from 5 to 90 dp per second, evenly spaced by ratio. A touch
+    pauses it and it resumes 1.5 s after the finger lifts. It stops at the end of a surah and
+    offers to continue.
+49. **The share image is drawn from the page's glyphs**: the same glyph codes and page fonts as
+    the mushaf page, laid out again to the image's width. Words are never split and an ayah's
+    end marker never starts a line. If a page font cannot be obtained the image uses the
+    verified Unicode text with the KFGQPC font, as the page does. At most 12 ayat per image.
+50. **Sharing opens the image preview**; "As text" is in its top bar.
+51. **Cast uses a custom web receiver** (`cast-receiver/`). The receiver holds no Quran text:
+    words and glyph codes arrive from the phone. The TV downloads recitation and page fonts
+    itself and checks each against the SHA-256 the phone sent before using it.
+52. **The Cast receiver id is build configuration** (`almushaf.castAppId` in
+    `gradle.properties`). Empty means the app builds without a Cast button.

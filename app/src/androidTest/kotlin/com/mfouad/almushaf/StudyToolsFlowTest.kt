@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -34,11 +35,14 @@ class StudyToolsFlowTest {
 
     @Test fun aWordOfTheAyahOpensItsMeaningAndGrammar() {
         rule.openReader()
-        rule.onNodeWithTag("mushaf_page_1").performTouchInputLongPress()
-        rule.awaitTag("ayah_word_1")
-        rule.clickTag("ayah_word_1")
+        // A tap on a word of the page opens the sheet with its whole ayah.
+        rule.onNodeWithTag("mushaf_page_1").performTouchInput { down(center); up() }
         rule.awaitTag("word_sheet")
         rule.onNodeWithTag("word_text").assertIsDisplayed()
+        rule.awaitTag("sheet_word_1")
+        // Another word of the ayah moves the highlight without leaving the sheet.
+        rule.clickTag("sheet_word_1")
+        rule.onNodeWithTag("word_sheet").assertIsDisplayed()
         Screenshots.check(rule, "word_sheet", compare = false)
     }
 

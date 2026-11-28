@@ -4,7 +4,17 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mfouad.almushaf.core.audio.Reciter
+import com.mfouad.almushaf.core.audio.ReciterRepository
 import com.mfouad.almushaf.core.data.BackupRepository
+import com.mfouad.almushaf.core.data.LibraryRepository
+import com.mfouad.almushaf.core.data.MushafRepository
+import com.mfouad.almushaf.core.data.TextKind
+import com.mfouad.almushaf.core.data.TextPack
+import com.mfouad.almushaf.core.model.MushafDescriptor
+import com.mfouad.almushaf.core.model.MushafId
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import com.mfouad.almushaf.core.data.FontDownloadState
 import com.mfouad.almushaf.core.data.RestoreResult
 import com.mfouad.almushaf.core.reminders.ReminderRepository
@@ -14,6 +24,7 @@ import com.mfouad.almushaf.core.data.ReadingRepository
 import com.mfouad.almushaf.core.datastore.UserPreferencesStore
 import com.mfouad.almushaf.core.model.AppLanguage
 import com.mfouad.almushaf.core.model.PageBackground
+import com.mfouad.almushaf.core.model.PageTurnStyle
 import com.mfouad.almushaf.core.model.ThemeMode
 import com.mfouad.almushaf.core.model.UserPreferences
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -40,7 +51,31 @@ class SettingsViewModel @Inject constructor(
     private val reading: ReadingRepository,
     private val backup: BackupRepository,
     private val reminders: ReminderRepository,
+    private val reciterRepository: ReciterRepository,
+    private val library: LibraryRepository,
+    mushafRepository: MushafRepository,
 ) : ViewModel() {
+
+    val masahif: List<MushafDescriptor> = mushafRepository.available
+    val tafasir: List<TextPack> = library.packs(TextKind.TAFSIR)
+    val translations: List<TextPack> = library.packs(TextKind.TRANSLATION)
+
+    private val _reciters = MutableStateFlow<List<Reciter>>(emptyList())
+    val reciters: StateFlow<List<Reciter>> = _reciters.asStateFlow()
+
+    init {
+        viewModelScope.launch { _reciters.value = reciterRepository.reciters() }
+    }
+
+    fun setMushaf(id: MushafId) = viewModelScope.launch { store.setMushaf(id) }
+    fun setReciter(id: Int) = viewModelScope.launch { store.setReciter(id) }
+    fun setTafsir(id: String) = viewModelScope.launch { store.setTafsir(id) }
+    fun setTranslation(id: String) = viewModelScope.launch { store.setTranslation(id) }
+    fun setPageTurnStyle(style: PageTurnStyle) = viewModelScope.launch { store.setPageTurnStyle(style) }
+    fun setPageTurnSound(on: Boolean) = viewModelScope.launch { store.setPageTurnSound(on) }
+    fun setNightSchedule(on: Boolean) = viewModelScope.launch { store.setNightSchedule(on) }
+    fun setNightStart(minutes: Int) = viewModelScope.launch { store.setNightStart(minutes) }
+    fun setNightEnd(minutes: Int) = viewModelScope.launch { store.setNightEnd(minutes) }
 
     /** The user's data as a backup file's text. */
     suspend fun exportBackup(): String = backup.export()

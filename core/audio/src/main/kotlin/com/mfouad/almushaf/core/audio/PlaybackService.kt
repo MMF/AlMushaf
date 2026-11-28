@@ -42,6 +42,8 @@ class PlaybackService : MediaLibraryService() {
             )
         }
         session = builder.build()
+        // Casting swaps the player; the session (notification, lock screen, headset) follows it.
+        engine.onSessionPlayerChanged = { player -> session?.player = player }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
@@ -52,6 +54,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        engine.onSessionPlayerChanged = null
         session?.release()
         session = null
         engine.release()
@@ -116,11 +119,12 @@ class PlaybackService : MediaLibraryService() {
             val surah = first.mediaId.substringAfter('/').toIntOrNull()
             if (reciter == null || surah == null || surah !in 1..114) return@future emptyList()
             val surahs = quran.surahs()
-            (surah..114).map { s ->
+            // Only surahs already downloaded and verified can be played from a browser (car, watch).
+            (surah..114).takeWhile { reciters.isDownloaded(reciter.id, it) }.map { s ->
                 val local = reciters.audioFile(reciter.id, s)
                 MediaItem.Builder()
                     .setMediaId("${reciter.id}/$s")
-                    .setUri(if (local.isFile) Uri.fromFile(local) else Uri.parse(reciter.url(s)))
+                    .setUri(Uri.fromFile(local))
                     .setMediaMetadata(
                         MediaMetadata.Builder().setTitle(surahs[s - 1].nameArabic).setArtist(reciter.nameAr)
                             .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC).build(),

@@ -11,13 +11,11 @@
     <string name="reader_action_note">Note</string>
     <string name="reader_action_copy">Copy</string>
     <string name="reader_action_share">Share</string>
-    <string name="reader_action_share_image">As image</string>
     <string name="reader_highlight">Highlight</string>
     <string name="reader_highlight_color">Highlight colour %1$s</string>
     <string name="reader_highlight_clear">Clear</string>
     <string name="reader_copied">Ayah copied</string>
     <string name="reader_share">Share ayah</string>
-    <string name="reader_share_credit">AlMushaf</string>
     <string name="reader_note_title">Note</string>
     <string name="reader_note_hint">Write a reflection or reminder for this ayah</string>
     <string name="reader_page_background">Page background</string>
@@ -46,4 +44,27 @@
     <string name="reader_first_word_hint">Show the first word of each ayah</string>
     <string name="reader_tajweed">Tajweed colours</string>
     <string name="reader_tajweed_hint">Colour letters by recitation rule; tap one to learn it</string>
+    <string name="reader_auto_scroll_start">Start automatic scrolling</string>
+    <string name="reader_auto_scroll_stop">Stop automatic scrolling</string>
+    <string name="reader_auto_scroll_slower">Slower</string>
+    <string name="reader_auto_scroll_faster">Faster</string>
+    <string name="reader_auto_scroll_level">Speed %1$s of %2$s</string>
+    <string name="reader_auto_scroll_continue">Continue into %1$s</string>
+    <string name="reader_auto_scroll_continue_plain">Continue</string>
+    <string name="reader_auto_scroll_follow">Auto-scroll follows the recitation</string>
+    <string name="reader_auto_scroll_follow_hint">While audio plays, the text keeps pace with the reciter</string>
+    <string name="reader_share_ayat_range">Ayat %1$s–%2$s</string>
+    <string name="reader_share_mark" translatable="false">المصحف</string>
+    <string name="reader_share_as_text">As text</string>
+    <string name="reader_share_preview">Preview of the image</string>
+    <string name="reader_share_fewer">One ayah fewer</string>
+    <string name="reader_share_more">One more ayah</string>
+    <string name="reader_share_bg_paper">Paper</string>
+    <string name="reader_share_size_square">Square</string>
+    <string name="reader_share_size_story">Story</string>
+    <string name="reader_share_size_landscape">Landscape</string>
+    <string name="reader_share_translation">Translation line</string>
+    <string name="reader_share_save">Save to gallery</string>
+    <string name="reader_share_saved">Image saved</string>
+    <string name="reader_share_save_failed">Could not save the image</string>
 </resources>

@@ -32,7 +32,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -69,9 +68,10 @@ sealed interface TextResult {
 data class TextSearchHit(val pack: TextPack, val key: AyahKey, val ayahId: Int, val snippet: String)
 
 /**
- * Tafasir and translations. Text is fetched from the Quran.com API one surah at a time, the
- * first time it is needed, and kept in the library database; a pack can also be downloaded
- * whole. Nothing here is written by the app's makers: see docs/content-status.md for sources.
+ * Tafasir and translations. Each surah of each work is a pinned file (originally from the
+ * Quran.com API, stored in the project's downloads/ folder); it is fetched the first time it is
+ * needed, verified against the SHA-256 compiled into the app, and kept in the library database.
+ * A work can also be downloaded whole. Nothing here is written by the app's makers: see docs/content-status.md for sources.
  */
 @Singleton
 class LibraryRepository @Inject constructor(
@@ -79,8 +79,14 @@ class LibraryRepository @Inject constructor(
     private val dao: LibraryDao,
     private val quran: QuranRepository,
     private val client: OkHttpClient,
+    private val pinSource: LibraryPinSource,
     @IoDispatcher private val io: CoroutineDispatcher,
 ) {
+    @Volatile
+    private var pins: LibraryPins? = null
+
+    private suspend fun pins(): LibraryPins = pins ?: pinSource.load().also { pins = it }
+
     val catalogue: List<TextPack> = CATALOGUE
 
     fun pack(id: String): TextPack? = CATALOGUE.firstOrNull { it.id == id }
@@ -132,16 +138,15 @@ class LibraryRepository @Inject constructor(
         }
     }
 
-    /** @return ayah number -> cleaned text, or null when the response is unusable */
-    private fun fetch(pack: TextPack, surah: Int): Map<Int, String>? {
-        val url = when (pack.kind) {
-            TextKind.TAFSIR -> "$API/tafsirs/${pack.sourceId}/by_chapter/$surah?per_page=300"
-            TextKind.TRANSLATION -> "$API/quran/translations/${pack.sourceId}?chapter_number=$surah"
-        }
-        val body = client.newCall(Request.Builder().url(url).build()).execute().use { response ->
-            if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-            response.body?.string() ?: throw IOException("empty body")
-        }
+    /**
+     * Fetches the pinned file of a surah and verifies its SHA-256 before reading it.
+     * @return ayah number -> cleaned text, or null when the file is unusable
+     */
+    private suspend fun fetch(pack: TextPack, surah: Int): Map<Int, String>? {
+        val pins = pins()
+        // A work or surah without a pinned checksum cannot be verified, so it is not fetched at all.
+        val expected = pins.sha256(pack.id, surah) ?: return null
+        val body = Checksums.fetchVerifiedGzip(client, pins.url(pack.id, surah), expected)
         val root = runCatching { Json.parseToJsonElement(body).jsonObject }.getOrNull() ?: return null
         return when (pack.kind) {
             TextKind.TAFSIR -> {
@@ -240,8 +245,6 @@ class LibraryRepository @Inject constructor(
     }
 
     companion object {
-        private const val API = "https://api.quran.com/api/v4"
-
         /** The works offered. Names and ids are those of the Quran.com resource list. */
         val CATALOGUE: List<TextPack> = listOf(
             TextPack("tafsir-16", TextKind.TAFSIR, 16, "التفسير الميسر", "Tafsir al-Muyassar", "King Fahd Complex", "ar"),

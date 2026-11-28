@@ -6,6 +6,12 @@ plugins {
 
 android {
     namespace = "com.mfouad.almushaf.core.audio"
+    buildFeatures { buildConfig = true }
+    defaultConfig {
+        // The Cast receiver id is configuration, not code: set almushaf.castAppId in gradle.properties.
+        val castAppId = (project.findProperty("almushaf.castAppId") as String?).orEmpty().trim()
+        buildConfigField("String", "CAST_APP_ID", "\"$castAppId\"")
+    }
 }
 
 dependencies {
@@ -18,6 +24,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.session)
+    implementation(libs.media3.cast)
     implementation(libs.okhttp)
     implementation(libs.work.runtime)
     implementation(libs.androidx.hilt.work)

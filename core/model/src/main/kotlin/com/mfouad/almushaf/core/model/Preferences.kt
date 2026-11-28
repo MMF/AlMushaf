@@ -2,12 +2,26 @@ package com.mfouad.almushaf.core.model
 
 enum class AppLanguage(val tag: String) { ARABIC("ar"), ENGLISH("en") }
 
+object Defaults {
+    /** The app opens in Arabic on first run, whatever the device language. */
+    val LANGUAGE = AppLanguage.ARABIC
+
+    /** Muhammad Siddiq al-Minshawi, murattal. */
+    const val RECITER = 9
+
+    /** Mishari al-Afasy: the default before version 0.2, kept for people who installed then. */
+    const val LEGACY_RECITER = 7
+}
+
 enum class ThemeMode { SYSTEM, LIGHT, SEPIA, DARK }
 
 /** Background of the mushaf page; independent of the app theme. */
 enum class PageBackground { SYSTEM, WHITE, CREAM, SEPIA, GREEN, DARK, BLACK }
 
 enum class ReaderMode { PAGE, LIST }
+
+/** How a mushaf page turns: like paper, sliding sideways, or changing at once. */
+enum class PageTurnStyle { CURL, SLIDE, NONE }
 
 data class UserPreferences(
     val onboardingDone: Boolean = false,
@@ -22,8 +36,8 @@ data class UserPreferences(
     /** Scale for translation and tafsir text. */
     val secondaryFontScale: Float = 1f,
     val downloadOverWifiOnly: Boolean = false,
-    /** Default reciter (id in the bundled catalogue). 7 = Mishari al-Afasy. */
-    val reciterId: Int = 7,
+    /** Default reciter (id in the bundled catalogue). */
+    val reciterId: Int = Defaults.RECITER,
     val playbackSpeed: Float = 1f,
     /** Turn the page automatically to follow the recitation. */
     val followAudio: Boolean = true,
@@ -38,7 +52,43 @@ data class UserPreferences(
     val firstWordHint: Boolean = true,
     /** Colour the letters by tajweed rule in the ayah list. */
     val tajweedColors: Boolean = false,
-)
+    /** Speed level of the automatic scroll in the ayah list. */
+    val autoScrollLevel: Int = AutoScrollSpeed.DEFAULT_LEVEL,
+    /** While a recitation plays, let the automatic scroll keep pace with it. */
+    val autoScrollFollowsAudio: Boolean = true,
+    val pageTurnStyle: PageTurnStyle = PageTurnStyle.CURL,
+    /** A soft paper sound on a completed page turn. */
+    val pageTurnSound: Boolean = true,
+    /** Switch to the dark theme by the clock, between [nightStartMinutes] and [nightEndMinutes]. */
+    val nightSchedule: Boolean = false,
+    /** Minutes after midnight. */
+    val nightStartMinutes: Int = 20 * 60,
+    val nightEndMinutes: Int = 6 * 60,
+) {
+    /** The theme to show at [minuteOfDay], taking the night schedule into account. */
+    fun themeAt(minuteOfDay: Int): ThemeMode = when {
+        !nightSchedule -> themeMode
+        NightSchedule.isNight(minuteOfDay, nightStartMinutes, nightEndMinutes) -> ThemeMode.DARK
+        // By day the schedule shows the chosen light theme (sepia stays sepia).
+        themeMode == ThemeMode.SEPIA -> ThemeMode.SEPIA
+        else -> ThemeMode.LIGHT
+    }
+}
+
+object NightSchedule {
+    /** True when [minuteOfDay] falls in the night period, which usually wraps past midnight. */
+    fun isNight(minuteOfDay: Int, start: Int, end: Int): Boolean = when {
+        start == end -> false
+        start < end -> minuteOfDay in start until end
+        else -> minuteOfDay >= start || minuteOfDay < end
+    }
+
+    /** Minutes from [minuteOfDay] until the theme next changes (at least 1). */
+    fun minutesToNextChange(minuteOfDay: Int, start: Int, end: Int): Int {
+        fun until(target: Int) = ((target - minuteOfDay) % 1440 + 1440) % 1440
+        return listOf(until(start), until(end)).filter { it > 0 }.minOrNull() ?: 1440
+    }
+}
 
 data class LastRead(
     val mushaf: MushafId,

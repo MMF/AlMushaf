@@ -1,6 +1,16 @@
 package com.mfouad.almushaf.feature.settings
 
 import android.net.Uri
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
+import com.mfouad.almushaf.core.audio.RecitationStyle
+import com.mfouad.almushaf.core.designsystem.currentLocale
+import com.mfouad.almushaf.core.designsystem.numberLocale
+import com.mfouad.almushaf.core.model.MushafId
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -62,6 +72,7 @@ import com.mfouad.almushaf.core.designsystem.isArabicUi
 import com.mfouad.almushaf.core.designsystem.localizedNumber
 import com.mfouad.almushaf.core.model.AppLanguage
 import com.mfouad.almushaf.core.model.PageBackground
+import com.mfouad.almushaf.core.model.PageTurnStyle
 import com.mfouad.almushaf.core.model.ThemeMode
 import com.mfouad.almushaf.core.designsystem.R as DesignR
 
@@ -78,6 +89,11 @@ fun SettingsScreen(
     val prefs by viewModel.preferences.collectAsStateWithLifecycle()
     val offline by viewModel.offline.collectAsStateWithLifecycle()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    val reciters by viewModel.reciters.collectAsStateWithLifecycle()
+    // Which default is being chosen: 1 mushaf, 2 reciter, 3 tafsir, 4 translation; 0 = none.
+    var picker by rememberSaveable { mutableStateOf(0) }
+    // Which end of the night period is being set: 1 start, 2 end; 0 = none.
+    var timeFor by rememberSaveable { mutableStateOf(0) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val saved = stringResource(R.string.settings_backup_saved)
@@ -140,6 +156,41 @@ fun SettingsScreen(
                     }
                 }
             }
+            Group(stringResource(R.string.settings_night)) {
+                SwitchRow(
+                    title = stringResource(R.string.settings_night_schedule),
+                    checked = prefs.nightSchedule,
+                    onChange = viewModel::setNightSchedule,
+                    tag = "night_schedule",
+                )
+                if (prefs.nightSchedule) {
+                    ValueRow(stringResource(R.string.settings_night_from), formatMinutes(prefs.nightStartMinutes), "night_start") { timeFor = 1 }
+                    ValueRow(stringResource(R.string.settings_night_until), formatMinutes(prefs.nightEndMinutes), "night_end") { timeFor = 2 }
+                }
+            }
+            Group(stringResource(R.string.settings_defaults)) {
+                val arabic = isArabicUi()
+                ValueRow(
+                    stringResource(R.string.settings_default_mushaf),
+                    stringResource(mushafName(prefs.mushaf)),
+                    "default_mushaf",
+                ) { picker = 1 }
+                ValueRow(
+                    stringResource(R.string.settings_default_reciter),
+                    reciters.firstOrNull { it.id == prefs.reciterId }?.let { if (arabic) it.nameAr else it.nameEn }.orEmpty(),
+                    "default_reciter",
+                ) { picker = 2 }
+                ValueRow(
+                    stringResource(R.string.settings_default_tafsir),
+                    viewModel.tafasir.firstOrNull { it.id == prefs.tafsirId }?.let { if (arabic) it.nameAr else it.nameEn }.orEmpty(),
+                    "default_tafsir",
+                ) { picker = 3 }
+                ValueRow(
+                    stringResource(R.string.settings_default_translation),
+                    viewModel.translations.firstOrNull { it.id == prefs.translationId }?.let { if (arabic) it.nameAr else it.nameEn }.orEmpty(),
+                    "default_translation",
+                ) { picker = 4 }
+            }
             Group(stringResource(R.string.settings_page_background)) {
                 ChipRow {
                     PageBackground.entries.forEach { bg ->
@@ -151,6 +202,34 @@ fun SettingsScreen(
                         )
                     }
                 }
+            }
+            Group(stringResource(R.string.settings_page_turn)) {
+                ChipRow {
+                    PageTurnStyle.entries.forEach { style ->
+                        FilterChip(
+                            selected = prefs.pageTurnStyle == style,
+                            onClick = { viewModel.setPageTurnStyle(style) },
+                            label = {
+                                Text(
+                                    stringResource(
+                                        when (style) {
+                                            PageTurnStyle.CURL -> R.string.settings_page_turn_curl
+                                            PageTurnStyle.SLIDE -> R.string.settings_page_turn_slide
+                                            PageTurnStyle.NONE -> R.string.settings_page_turn_none
+                                        },
+                                    ),
+                                )
+                            },
+                            modifier = Modifier.testTag("page_turn_${style.name}"),
+                        )
+                    }
+                }
+                SwitchRow(
+                    title = stringResource(R.string.settings_page_turn_sound),
+                    checked = prefs.pageTurnSound,
+                    onChange = viewModel::setPageTurnSound,
+                    tag = "page_turn_sound",
+                )
             }
             Group(stringResource(R.string.settings_reading)) {
                 SwitchRow(
@@ -239,6 +318,81 @@ fun SettingsScreen(
         }
     }
 
+    if (picker != 0) {
+        val arabic = isArabicUi()
+        val options: List<Pair<String, String>> = when (picker) {
+            1 -> viewModel.masahif.map { it.id.value to stringResource(mushafName(it.id)) }
+            2 -> reciters.map { it.id.toString() to (if (arabic) it.nameAr else it.nameEn) + "  ·  " + stringResource(styleName(it.style)) }
+            3 -> viewModel.tafasir.map { it.id to if (arabic) it.nameAr else it.nameEn }
+            else -> viewModel.translations.map { it.id to if (arabic) it.nameAr else it.nameEn }
+        }
+        val current = when (picker) {
+            1 -> prefs.mushaf.value
+            2 -> prefs.reciterId.toString()
+            3 -> prefs.tafsirId
+            else -> prefs.translationId
+        }
+        AlertDialog(
+            onDismissRequest = { picker = 0 },
+            title = {
+                Text(
+                    stringResource(
+                        when (picker) {
+                            1 -> R.string.settings_default_mushaf
+                            2 -> R.string.settings_default_reciter
+                            3 -> R.string.settings_default_tafsir
+                            else -> R.string.settings_default_translation
+                        },
+                    ),
+                )
+            },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()).testTag("default_picker")) {
+                    options.forEach { (id, label) ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable(role = Role.RadioButton) {
+                                    when (picker) {
+                                        1 -> viewModel.setMushaf(MushafId(id))
+                                        2 -> viewModel.setReciter(id.toInt())
+                                        3 -> viewModel.setTafsir(id)
+                                        else -> viewModel.setTranslation(id)
+                                    }
+                                    picker = 0
+                                }
+                                .heightIn(min = 52.dp)
+                                .testTag("pick_$id"),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = id == current, onClick = null)
+                            Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { picker = 0 }) { Text(stringResource(DesignR.string.common_cancel)) } },
+        )
+    }
+    if (timeFor != 0) {
+        val initial = if (timeFor == 1) prefs.nightStartMinutes else prefs.nightEndMinutes
+        val state = rememberTimePickerState(initialHour = initial / 60, initialMinute = initial % 60)
+        AlertDialog(
+            onDismissRequest = { timeFor = 0 },
+            title = { Text(stringResource(if (timeFor == 1) R.string.settings_night_from else R.string.settings_night_until)) },
+            text = { TimePicker(state = state) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val minutes = state.hour * 60 + state.minute
+                    if (timeFor == 1) viewModel.setNightStart(minutes) else viewModel.setNightEnd(minutes)
+                    timeFor = 0
+                }) { Text(stringResource(DesignR.string.common_save)) }
+            },
+            dismissButton = { TextButton(onClick = { timeFor = 0 }) { Text(stringResource(DesignR.string.common_cancel)) } },
+        )
+    }
+
     pendingRestore?.let { uri ->
         AlertDialog(
             onDismissRequest = { pendingRestore = null },
@@ -316,6 +470,46 @@ private fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Un
         Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = null)
     }
+}
+
+/** A setting shown as its name with the current choice beneath; tapping opens the choices. */
+@Composable
+private fun ValueRow(title: String, value: String, tag: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 60.dp)
+            .padding(horizontal = AppTheme.spacing.gutter, vertical = 6.dp)
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        }
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun formatMinutes(minutes: Int): String {
+    val locale = numberLocale(currentLocale())
+    return remember(minutes, locale) {
+        LocalTime.of(minutes / 60, minutes % 60).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale))
+    }
+}
+
+private fun mushafName(id: MushafId): Int = when (id) {
+    else -> R.string.settings_mushaf_madinah_hafs
+}
+
+private fun styleName(style: RecitationStyle): Int = when (style) {
+    RecitationStyle.MURATTAL -> R.string.settings_style_murattal
+    RecitationStyle.MUJAWWAD -> R.string.settings_style_mujawwad
+    RecitationStyle.MUALLIM -> R.string.settings_style_muallim
+    RecitationStyle.KIDS_REPEAT -> R.string.settings_style_kids
+    RecitationStyle.OTHER -> R.string.settings_style_murattal
 }
 
 @Composable

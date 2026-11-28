@@ -45,6 +45,12 @@ class AppStateRule(
             prefs.setPageBackground(pageBackground)
             if (onboardingDone) prefs.setOnboardingDone()
         }
+        // Before any activity exists AppCompat cannot reach the system's per-app language, so a
+        // language left by an earlier run would win. Set it on the system service directly.
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            ApplicationProvider.getApplicationContext<Context>().getSystemService(android.app.LocaleManager::class.java)
+                .applicationLocales = android.os.LocaleList.forLanguageTags(language.tag)
+        }
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language.tag))
         }

@@ -110,6 +110,8 @@ The source places these words one line off (the line is wider than the page's li
 - `core/database/src/main/assets/content/mushaf-hafs_madinah_1422.db`: `1f763651a0acdd553654d75d376e4d1851ee4a1fe2692d9fb0231115b4820f2b`
 - `core/data/src/main/assets/mushaf/hafs_madinah_1422/fonts.json`: `b6409caf556931d8dea0dc18e4cf3b1f95bc4f5a2f0268eeae3dfc7b6d6590ab`
 - `core/audio/src/main/assets/audio/reciters.json`: `51f165bb4844beb42ccd8abffbf90229156d294aee617376513316079f9b88ec`
+- `core/data/src/main/assets/library/catalog.json`: `d8ad6e4c8bd9f937f664ab4556d88e489aac93a3677a8f5711625e5c6c4f5dd1`
+- `core/audio/src/main/assets/audio/pins.json`: `e61d3c9a5a3fc78e2fea93335477d020d2faf6069bbde18611d368d00ec6888d`
 
 ## Verification performed on every build
 
@@ -121,6 +123,7 @@ The source places these words one line off (the line is wider than the page's li
 - Every glyph code used on a page exists in that page's font.
 - The morphology has an entry for each of the 77,429 words and none besides.
 - Tajweed: 83,873 of 83,873 annotated letters were aligned with the display text and carried over as colour spans; the rest were dropped rather than guessed.
+- Pinned downloads: every tafsir, translation and timing file in `downloads/` and every recitation file whose hash has been recorded is listed with its SHA-256 in the catalogues bundled in the app (`library/catalog.json`, `audio/pins.json`); the app refuses anything that does not match.
 - No ayah spans two pages, and pages are in ayah order. (The page each ayah is filed under by `verses/by_page` is wrong for 56 ayat; the per-word `v2_page` is used instead.)
 
 ## Not yet sourced

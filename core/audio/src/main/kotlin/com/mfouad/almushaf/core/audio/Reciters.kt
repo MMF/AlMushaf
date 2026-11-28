@@ -51,6 +51,7 @@ internal data class ReciterDto(
 @Singleton
 class ReciterRepository @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val pinSource: AudioPinSource,
     @IoDispatcher private val io: CoroutineDispatcher,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
@@ -72,6 +73,12 @@ class ReciterRepository @Inject constructor(
                     },
                     riwayah = it.riwayah, urls = it.urls, sizes = it.sizes, durationsMs = it.durationsMs,
                 )
+            }.let { all ->
+                // Only reciters whose every file has a pinned checksum are offered.
+                val pins = pinSource.load()
+                all.filter { pins.covers(it.id) }.map { r ->
+                    r.copy(sizes = (1..114).map { s -> pins.audio(r.id, s)?.size ?: r.size(s) })
+                }
             }
         }.also { cache = it }
     }
@@ -83,8 +90,11 @@ class ReciterRepository @Inject constructor(
 
     fun reciterDir(reciterId: Int): File = File(context.filesDir, "audio/$reciterId")
 
-    /** Where a downloaded surah is stored. */
-    fun audioFile(reciterId: Int, surah: Int): File = File(reciterDir(reciterId), "$surah.mp3")
+    /**
+     * Where a downloaded surah is stored. A file only ever gets this name after its SHA-256 has
+     * been checked against the pinned one, so its existence means "verified".
+     */
+    fun audioFile(reciterId: Int, surah: Int): File = File(reciterDir(reciterId), "verified/$surah.mp3")
 
     fun isDownloaded(reciterId: Int, surah: Int): Boolean = audioFile(reciterId, surah).isFile
 }

@@ -41,3 +41,53 @@ Schemas are exported to `core/database/schemas` and added to the test assets. Ev
 the user database adds a `Migration` to `UserMigrations` (generated from Room's own create
 statements) and a `MigrationTestHelper` test. The content and library databases have no
 migrations: they are replaced, not migrated.
+
+## Manual checklist: things automated tests cannot judge
+
+Run these on a real phone (and a real TV for Cast) before a release.
+
+### Page curl
+- [ ] Drag a page slowly: the paper bends under the finger, the back is darker, a soft shadow follows the fold.
+- [ ] The next page is reached by dragging from the left edge towards the right (right-to-left book).
+- [ ] A fast fling completes the turn; a slow drag released before halfway falls back; past halfway it completes.
+- [ ] Tap the left edge: next page with the same animation. Tap the right edge: previous page.
+- [ ] No dropped frames while dragging on a mid-range phone (Developer options → Profile HWUI rendering).
+- [ ] Settings → Page turn: Slide and None behave as named.
+- [ ] System setting "Remove animations" on: the reader uses Slide.
+- [ ] Tablet or unfolded phone in landscape: two pages show, the whole leaf turns, and its back shows the next pages.
+- [ ] Dark page background: the back of the leaf and shadows still look like paper.
+
+### Page-turn sound
+- [ ] A short soft sound plays once per completed turn, never on a cancelled drag.
+- [ ] Phone on silent or vibrate: no sound.
+- [ ] Recitation playing: no sound.
+- [ ] Settings switch off: no sound.
+
+### Word sheet and taps
+- [ ] Tap a word on the page: the sheet opens on the whole ayah with that word highlighted.
+- [ ] Tap another word in the sheet: highlight and details move, the sheet stays open.
+- [ ] Tap between lines or in the margins: bars toggle. Long press: ayah actions.
+- [ ] The same in the ayah list, including with tajweed colours on.
+
+### Auto-scroll (ayah list)
+- [ ] Scrolling is smooth at the slowest and fastest of the 15 levels; the level shows and is remembered.
+- [ ] Touch pauses; lifting resumes after a moment; scrolling by hand works while paused.
+- [ ] The screen stays on while scrolling and may sleep again when paused or stopped.
+- [ ] It stops at the end of the surah and offers to continue.
+- [ ] "Follow recitation" keeps the recited ayah in view.
+- [ ] Leave and return: the last-read position is where scrolling had reached.
+
+### Share as image
+- [ ] The image matches the mushaf page's script for several ayat, including a long one (2:282 is limited by the 12-ayah cap; try 2:255).
+- [ ] Each background and size; the translation line; a range crossing a page boundary.
+- [ ] Share to a messaging app; Save to gallery shows the image in Pictures/AlMushaf.
+
+### Cast (needs the registration in `cast-receiver/README.md`)
+- [ ] The Cast button appears in the reader and the player once an id is configured.
+- [ ] Ayah mode: large ayah, surah and number, reciter, progress; the word highlight follows the audio.
+- [ ] Page mode: the page matches the phone; highlight follows; turning pages on the phone turns the TV.
+- [ ] Phone remote: play/pause, next/previous ayah, reciter, mode, translation on/off.
+- [ ] Notification and lock-screen controls act on the TV.
+- [ ] Reading with no audio: the page shows on the TV.
+- [ ] Wi-Fi drop and return; app in background; ending the session returns audio to the phone at the same ayah.
+- [ ] A long surah (al-Baqarah) plays: the receiver verifies the file in memory and may fail on small devices.

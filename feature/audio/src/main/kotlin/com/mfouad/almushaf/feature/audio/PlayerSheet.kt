@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mfouad.almushaf.core.audio.RecitationStyle
 import com.mfouad.almushaf.core.audio.RepeatSettings
+import com.mfouad.almushaf.core.audio.cast.TvMode
 import com.mfouad.almushaf.core.designsystem.AppTheme
 import com.mfouad.almushaf.core.designsystem.isArabicUi
 import com.mfouad.almushaf.core.designsystem.localizedNumber
@@ -57,6 +58,40 @@ fun PlayerSheet(viewModel: PlayerViewModel, onDismiss: () -> Unit) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp).testTag("player_sheet"),
         ) {
+            val cast by viewModel.cast.collectAsStateWithLifecycle()
+            if (cast.available) {
+                Row(Modifier.padding(start = AppTheme.spacing.gutter, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.audio_cast_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(
+                            cast.deviceName?.let { stringResource(R.string.audio_cast_connected, it) } ?: stringResource(R.string.audio_cast_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    CastButton(viewModel = viewModel)
+                }
+                if (cast.connected) {
+                    // The phone is the remote for what the TV shows.
+                    Chips {
+                        TvMode.entries.forEach { mode ->
+                            FilterChip(
+                                selected = cast.mode == mode,
+                                onClick = { viewModel.setTvMode(mode) },
+                                label = { Text(stringResource(if (mode == TvMode.AYAH) R.string.audio_cast_mode_ayah else R.string.audio_cast_mode_page)) },
+                                modifier = Modifier.testTag("tv_mode_${mode.name}"),
+                            )
+                        }
+                    }
+                    SwitchRow(
+                        title = stringResource(R.string.audio_cast_translation),
+                        subtitle = stringResource(R.string.audio_cast_translation_hint),
+                        checked = cast.showTranslation,
+                        tag = "tv_translation",
+                        onChange = viewModel::setTvTranslation,
+                    )
+                }
+            }
             Label(stringResource(R.string.audio_reciter))
             var menu by remember { mutableStateOf(false) }
             Box(Modifier.padding(horizontal = AppTheme.spacing.gutter)) {

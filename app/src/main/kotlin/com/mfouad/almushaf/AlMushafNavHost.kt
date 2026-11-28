@@ -50,6 +50,7 @@ import com.mfouad.almushaf.core.designsystem.Hairline
 import com.mfouad.almushaf.core.designsystem.LocalIsDark
 import com.mfouad.almushaf.core.designsystem.Motion
 import com.mfouad.almushaf.feature.audio.AudioRoute
+import com.mfouad.almushaf.feature.audio.CastButton
 import com.mfouad.almushaf.feature.audio.DownloadsRoute
 import com.mfouad.almushaf.feature.audio.DownloadsScreen
 import com.mfouad.almushaf.feature.audio.MiniPlayer
@@ -243,6 +244,7 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                     onBack = { navController.popBackStack() },
                     onOpenIndex = { navController.navigate(IndexRoute()) },
                     miniPlayer = { MiniPlayer() },
+                    castButton = { CastButton() },
                     tafsir = { key, asPane, onClose, onAyahChanged ->
                         val manage = { navController.navigate(LibraryRoute) }
                         if (asPane) {

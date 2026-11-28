@@ -7,6 +7,9 @@ import com.mfouad.almushaf.core.audio.PlaybackState
 import com.mfouad.almushaf.core.audio.Reciter
 import com.mfouad.almushaf.core.audio.ReciterRepository
 import com.mfouad.almushaf.core.audio.RepeatSettings
+import com.mfouad.almushaf.core.audio.cast.CastController
+import com.mfouad.almushaf.core.audio.cast.CastUiState
+import com.mfouad.almushaf.core.audio.cast.TvMode
 import com.mfouad.almushaf.core.data.QuranRepository
 import com.mfouad.almushaf.core.datastore.UserPreferencesStore
 import com.mfouad.almushaf.core.model.Surah
@@ -27,7 +30,15 @@ class PlayerViewModel @Inject constructor(
     private val reciterRepository: ReciterRepository,
     private val quran: QuranRepository,
     private val preferences: UserPreferencesStore,
+    private val castController: CastController,
 ) : ViewModel() {
+
+    /** Cast availability, connection and what the TV is showing. */
+    val cast: StateFlow<CastUiState> = castController.state
+
+    fun setTvMode(mode: TvMode) = castController.setMode(mode)
+    fun setTvTranslation(show: Boolean) = castController.setShowTranslation(show)
+    fun stopCasting() = castController.endSession()
 
     val playback: StateFlow<PlaybackState> = engine.state
 

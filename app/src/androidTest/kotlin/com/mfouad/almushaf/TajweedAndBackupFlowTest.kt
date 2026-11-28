@@ -30,7 +30,7 @@ class TajweedAndBackupFlowTest {
         rule.onNodeWithTag("list_ayah_1").assertIsDisplayed()
         // The colour spans of the whole Quran load once, off the main thread; then hide the bars.
         Thread.sleep(5000)
-        if (rule.exists("reader_top_bar")) rule.clickTag("list_ayah_3")
+        if (rule.exists("reader_top_bar")) rule.tapBesideAyah(3)
         rule.awaitNoTag("reader_top_bar")
         Screenshots.check(rule, "reader_tajweed", compare = false)
     }

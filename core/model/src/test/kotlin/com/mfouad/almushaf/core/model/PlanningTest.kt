@@ -171,3 +171,96 @@ class ReminderScheduleTest {
         assertThat(ReminderSchedule.fromMask(0)).isEmpty()
     }
 }
+
+class NightScheduleTest {
+    private val evening = 20 * 60
+    private val morning = 6 * 60
+
+    @Test fun nightWrapsPastMidnight() {
+        assertThat(NightSchedule.isNight(22 * 60, evening, morning)).isTrue()
+        assertThat(NightSchedule.isNight(2 * 60, evening, morning)).isTrue()
+        assertThat(NightSchedule.isNight(evening, evening, morning)).isTrue()
+        assertThat(NightSchedule.isNight(morning, evening, morning)).isFalse()
+        assertThat(NightSchedule.isNight(12 * 60, evening, morning)).isFalse()
+    }
+
+    @Test fun periodWithinOneDayAndEmptyPeriod() {
+        assertThat(NightSchedule.isNight(3 * 60, 60, 5 * 60)).isTrue()
+        assertThat(NightSchedule.isNight(6 * 60, 60, 5 * 60)).isFalse()
+        assertThat(NightSchedule.isNight(100, 300, 300)).isFalse()
+    }
+
+    @Test fun knowsWhenTheThemeNextChanges() {
+        assertThat(NightSchedule.minutesToNextChange(19 * 60 + 30, evening, morning)).isEqualTo(30)
+        assertThat(NightSchedule.minutesToNextChange(23 * 60, evening, morning)).isEqualTo(7 * 60)
+        assertThat(NightSchedule.minutesToNextChange(evening, evening, morning)).isEqualTo(10 * 60)
+    }
+
+    @Test fun scheduleOverridesTheThemeOnlyWhenOn() {
+        val off = UserPreferences(themeMode = ThemeMode.SEPIA)
+        assertThat(off.themeAt(23 * 60)).isEqualTo(ThemeMode.SEPIA)
+        val on = off.copy(nightSchedule = true)
+        assertThat(on.themeAt(23 * 60)).isEqualTo(ThemeMode.DARK)
+        assertThat(on.themeAt(12 * 60)).isEqualTo(ThemeMode.SEPIA)
+        assertThat(UserPreferences(themeMode = ThemeMode.SYSTEM, nightSchedule = true).themeAt(12 * 60)).isEqualTo(ThemeMode.LIGHT)
+    }
+}
+
+class AutoScrollTest {
+    @Test fun hasAtLeastTenEvenlySpacedLevels() {
+        assertThat(AutoScrollSpeed.MAX_LEVEL - AutoScrollSpeed.MIN_LEVEL + 1).isAtLeast(10)
+        val speeds = (AutoScrollSpeed.MIN_LEVEL..AutoScrollSpeed.MAX_LEVEL).map(AutoScrollSpeed::dpPerSecond)
+        assertThat(speeds).isInStrictOrder()
+        assertThat(speeds.first()).isWithin(0.01f).of(5f)
+        assertThat(speeds.last()).isWithin(0.5f).of(90f)
+        // Each step is the same proportion faster.
+        val ratios = speeds.zipWithNext { a, b -> b / a }
+        assertThat(ratios.max() - ratios.min()).isLessThan(0.001f)
+        // Fine control where it matters: the slowest steps differ by little more than a dp per second.
+        assertThat(speeds[1] - speeds[0]).isLessThan(1.5f)
+    }
+
+    @Test fun speedStaysWithinRange() {
+        assertThat(AutoScrollSpeed.faster(AutoScrollSpeed.MAX_LEVEL)).isEqualTo(AutoScrollSpeed.MAX_LEVEL)
+        assertThat(AutoScrollSpeed.slower(AutoScrollSpeed.MIN_LEVEL)).isEqualTo(AutoScrollSpeed.MIN_LEVEL)
+        assertThat(AutoScrollSpeed.faster(4)).isEqualTo(5)
+        assertThat(AutoScrollSpeed.dpPerSecond(99)).isEqualTo(AutoScrollSpeed.dpPerSecond(AutoScrollSpeed.MAX_LEVEL))
+        assertThat(AutoScrollSpeed.DEFAULT_LEVEL).isIn(AutoScrollSpeed.MIN_LEVEL..AutoScrollSpeed.MAX_LEVEL)
+    }
+
+    @Test fun touchHoldsAndLiftingResumesAfterADelay() {
+        var s = AutoScrollState().toggled()
+        assertThat(s.isMoving(0)).isTrue()
+        s = s.touchDown()
+        assertThat(s.isMoving(500)).isFalse()
+        s = s.touchUp(now = 1000)
+        assertThat(s.isMoving(1000 + AutoScrollState.RESUME_DELAY_MS - 1)).isFalse()
+        assertThat(s.isMoving(1000 + AutoScrollState.RESUME_DELAY_MS)).isTrue()
+    }
+
+    @Test fun stopsAtSurahEndUntilContinuedAndTogglesOffCleanly() {
+        var s = AutoScrollState().toggled().reachedSurahEnd()
+        assertThat(s.isMoving(0)).isFalse()
+        s = s.continued()
+        assertThat(s.isMoving(0)).isTrue()
+        s = s.toggled()
+        assertThat(s).isEqualTo(AutoScrollState())
+        // Touches while off change nothing.
+        assertThat(AutoScrollState().touchDown().touchUp(5)).isEqualTo(AutoScrollState())
+    }
+
+    @Test fun frameStepScalesWithSpeedDensityAndTime() {
+        val slow = AutoScrollMath.step(1, density = 2f, frameMs = 16)
+        assertThat(slow).isWithin(0.001f).of(5f * 2f * 0.016f)
+        assertThat(AutoScrollMath.step(10, 2f, 16)).isGreaterThan(slow)
+        // A long stall (e.g. app paused) must not make the text jump.
+        assertThat(AutoScrollMath.step(1, 2f, 5000)).isEqualTo(AutoScrollMath.step(1, 2f, 100))
+    }
+
+    @Test fun followingARecitationTracksItsProgressThroughTheAyah() {
+        assertThat(AutoScrollMath.followOffset(400, positionMs = 1000, fromMs = 1000, toMs = 5000)).isEqualTo(0f)
+        assertThat(AutoScrollMath.followOffset(400, 3000, 1000, 5000)).isEqualTo(200f)
+        assertThat(AutoScrollMath.followOffset(400, 9000, 1000, 5000)).isEqualTo(400f)
+        assertThat(AutoScrollMath.followOffset(400, 3000, 5000, 5000)).isEqualTo(0f)
+    }
+}

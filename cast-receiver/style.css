@@ -1,0 +1,74 @@
+/* AlMushaf Cast receiver: designed for a 10-foot view. Dark and calm, with a thin gold frame. */
+@font-face { font-family: "Hafs"; src: url("fonts/UthmanicHafs1Ver18.ttf"); }
+@font-face { font-family: "SurahNames"; src: url("fonts/sura_names_v1.ttf"); }
+
+:root {
+  --bg: #0f1411;
+  --bg-2: #16201a;
+  --ink: #ece8dd;
+  --muted: #8f9a92;
+  --gold: #d9bc7f;
+  --green: #8fd3b5;
+  --highlight: rgba(143, 211, 181, 0.16);
+  --word: rgba(217, 188, 127, 0.30);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
+body { font-family: "Hafs", serif; }
+cast-media-player { display: none; }
+
+#stage {
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at 50% 35%, var(--bg-2), var(--bg) 70%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 6vh 7vw 15vh;
+}
+
+/* Ornamental frame: a double gold rule with diamonds at the middle of each side. */
+.frame { position: absolute; inset: 3vh 2.4vw; border: 0.22vh solid var(--gold); border-radius: 1.8vh; opacity: 0.85; pointer-events: none; }
+.frame::before { content: ""; position: absolute; inset: 1.1vh; border: 0.1vh solid var(--gold); border-radius: 1.1vh; opacity: 0.6; }
+.frame::after {
+  content: ""; position: absolute; top: -0.9vh; left: 50%; width: 1.6vh; height: 1.6vh;
+  background: var(--gold); transform: translateX(-50%) rotate(45deg); box-shadow: 0 calc(94vh - 0.2vh) 0 0 var(--gold);
+}
+
+section { display: none; width: 100%; }
+.mode-ayah:not(.idle) #ayah-view { display: block; }
+.mode-page:not(.idle) #page-view { display: block; }
+.idle #idle-view { display: block; }
+
+/* One ayah at a time, large and centred. The size is set from the script to fit the ayah. */
+#ayah-text { text-align: center; line-height: 2.05; direction: rtl; }
+#ayah-text .w { display: inline-block; padding: 0 0.16em; border-radius: 0.2em; transition: background-color 180ms ease; }
+#ayah-text .w.now { background: var(--word); }
+#ayah-text .marker { color: var(--gold); padding: 0 0.16em; }
+#translation { margin-top: 3vh; text-align: center; direction: ltr; font-family: system-ui, sans-serif; font-size: 3.1vh; line-height: 1.5; color: var(--muted); max-height: 14vh; overflow: hidden; }
+#translation:empty { display: none; }
+
+/* The whole mushaf page: every line on its own row, full lines flush with both edges. */
+#page-view { height: 100%; display: flex; align-items: center; justify-content: center; }
+.mode-page:not(.idle) #page-view { display: flex; }
+#page-lines { direction: rtl; display: flex; flex-direction: column; justify-content: space-between; height: 76vh; }
+#page-lines .line { display: flex; flex-direction: row; justify-content: space-between; align-items: center; white-space: nowrap; }
+#page-lines .line.center { justify-content: center; }
+#page-lines .g { border-radius: 0.2em; transition: background-color 180ms ease; }
+#page-lines .g.ayah-now { background: var(--highlight); }
+#page-lines .g.word-now { background: var(--word); }
+#page-lines .g.end { color: var(--gold); }
+#page-lines .header { font-family: "SurahNames"; direction: ltr; justify-content: center; color: var(--ink); border: 0.15vh solid var(--gold); border-radius: 0.8vh; background: rgba(217, 188, 127, 0.08); }
+#page-lines .basmala { font-family: "Hafs"; justify-content: center; }
+
+#idle-mark { text-align: center; font-size: 16vh; color: var(--gold); opacity: 0.9; }
+
+footer { position: absolute; left: 7vw; right: 7vw; bottom: 6.5vh; text-align: center; }
+#reference { font-size: 3.6vh; color: var(--gold); }
+#surah-name { margin: 0 0.5em; }
+#ayah-number { font-family: system-ui, sans-serif; font-size: 2.8vh; color: var(--muted); }
+#reciter { font-family: system-ui, sans-serif; font-size: 2.3vh; color: var(--muted); margin-top: 0.6vh; min-height: 2.8vh; }
+#progress { margin: 1.4vh auto 0; width: 46vw; height: 0.35vh; background: rgba(255, 255, 255, 0.10); border-radius: 1vh; overflow: hidden; direction: rtl; }
+#progress-bar { height: 100%; width: 0; background: var(--gold); transition: width 300ms linear; }
+.idle #progress, .idle #reciter { visibility: hidden; }
+
+#notice { position: absolute; top: 7vh; left: 0; right: 0; text-align: center; font-family: system-ui, sans-serif; font-size: 2.4vh; color: #f0a4a0; direction: ltr; }
+#notice:empty { display: none; }

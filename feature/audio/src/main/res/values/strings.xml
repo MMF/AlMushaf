@@ -8,7 +8,6 @@
     <string name="audio_stop">Stop and close</string>
     <string name="audio_next_ayah">Next ayah</string>
     <string name="audio_previous_ayah">Previous ayah</string>
-    <string name="audio_error">Cannot play. Check your connection.</string>
     <string name="audio_your_turn">Your turn to recite…</string>
     <string name="audio_now_playing">Now playing</string>
     <string name="audio_reciter">Reciter</string>
@@ -58,4 +57,13 @@
     <string name="audio_state_paused">Paused</string>
     <string name="audio_state_done">Downloaded</string>
     <string name="audio_state_failed">Failed</string>
+    <string name="audio_preparing">Downloading and verifying… %1$s%%</string>
+    <string name="audio_error">Could not download or verify this recitation. Check your connection.</string>
+    <string name="audio_cast_title">Cast to TV</string>
+    <string name="audio_cast_hint">Show the ayah or the page on a Chromecast or Google TV</string>
+    <string name="audio_cast_connected">Connected to %1$s</string>
+    <string name="audio_cast_mode_ayah">One ayah</string>
+    <string name="audio_cast_mode_page">Mushaf page</string>
+    <string name="audio_cast_translation">Translation on TV</string>
+    <string name="audio_cast_translation_hint">A line of translation under the ayah</string>
 </resources>

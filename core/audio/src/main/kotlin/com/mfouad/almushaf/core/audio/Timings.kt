@@ -1,5 +1,6 @@
 package com.mfouad.almushaf.core.audio
 
+import com.mfouad.almushaf.core.data.Checksums
 import com.mfouad.almushaf.core.data.IoDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -11,7 +12,6 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import java.io.File
 import java.io.IOException
 import javax.inject.Inject
@@ -88,22 +88,24 @@ class SurahTiming(val surah: Int, val ayat: List<AyahTiming>) {
 }
 
 /**
- * Verse and word timings for a reciter's surah file. Fetched once from the Quran.com audio API
- * and kept on disk next to the audio, so highlighting also works offline afterwards.
+ * Verse and word timings for a reciter's surah file. Each is a pinned file in the project's
+ * downloads/ folder: fetched once, verified against the SHA-256 compiled into the app, and
+ * kept on disk next to the audio, so highlighting also works offline afterwards.
  */
 @Singleton
 class TimingRepository @Inject constructor(
     private val reciters: ReciterRepository,
     private val client: OkHttpClient,
+    private val pinSource: AudioPinSource,
     @IoDispatcher private val io: CoroutineDispatcher,
 ) {
     private val memory = object : LinkedHashMap<String, SurahTiming>(8, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, SurahTiming>?) = size > 6
     }
 
-    private fun file(reciterId: Int, surah: Int) = File(reciters.reciterDir(reciterId), "timings/$surah.json")
+    private fun file(reciterId: Int, surah: Int) = File(reciters.reciterDir(reciterId), "verified/timings/$surah.json")
 
-    /** Null when the timings are neither cached nor reachable; playback still works without them. */
+    /** Null when the timings are neither stored nor obtainable in verified form; playback still works without them. */
     suspend fun get(reciterId: Int, surah: Int): SurahTiming? {
         val key = "$reciterId/$surah"
         synchronized(memory) { memory[key] }?.let { return it }
@@ -121,16 +123,13 @@ class TimingRepository @Inject constructor(
         }
     }
 
-    private fun fetch(reciterId: Int, surah: Int): String? = try {
-        val request = Request.Builder().url("$BASE_URL/reciters/$reciterId/audio_files?chapter=$surah&segments=true").build()
-        client.newCall(request).execute().use { response ->
-            if (response.isSuccessful) response.body?.string() else null
+    private suspend fun fetch(reciterId: Int, surah: Int): String? {
+        val pins = pinSource.load()
+        val expected = pins.timingSha(reciterId, surah) ?: return null
+        return try {
+            Checksums.fetchVerifiedGzip(client, pins.timingUrl(reciterId, surah), expected)
+        } catch (_: IOException) {
+            null // unreachable, or not the pinned file: never used
         }
-    } catch (_: IOException) {
-        null
-    }
-
-    companion object {
-        const val BASE_URL = "https://api.qurancdn.com/api/qdc/audio"
     }
 }

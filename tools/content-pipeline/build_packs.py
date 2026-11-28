@@ -548,6 +548,53 @@ def build_reciters() -> pathlib.Path:
     return out
 
 
+# ---------------------------------------------------------------- pinned downloads
+
+PIN_VERSION = "v1"
+REPO_RAW = "https://raw.githubusercontent.com/MMF/AlMushaf/main/downloads"
+
+
+def build_pins(reciter_ids: list) -> list:
+    """Checksum catalogues for everything the app downloads besides page fonts.
+
+    Tafsir, translation and timing files are served from downloads/ in the repository; the
+    recitation audio stays on its own host. The app refuses any file whose SHA-256 is not the
+    one recorded here.
+    """
+    outputs = []
+    library_dir = ROOT / f"downloads/library/{PIN_VERSION}"
+    works = {}
+    for work in sorted(p.name for p in library_dir.iterdir() if p.is_dir()):
+        files = [library_dir / work / f"{s:03d}.json.gz" for s in range(1, 115)]
+        if not all(f.exists() for f in files):
+            fail(f"library work {work} is incomplete; run fetch_pins.py library")
+        works[work] = [sha256(f) for f in files]
+    out = ROOT / "core/data/src/main/assets/library/catalog.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"version": PIN_VERSION, "baseUrl": f"{REPO_RAW}/library/{PIN_VERSION}", "works": works},
+                              separators=(",", ":")))
+    outputs.append(out)
+    print(f"library pins: {len(works)} works")
+
+    timings_dir = ROOT / f"downloads/audio/timings/{PIN_VERSION}"
+    timings, audio = {}, {}
+    for rid in reciter_ids:
+        files = [timings_dir / str(rid) / f"{s:03d}.json.gz" for s in range(1, 115)]
+        if not all(f.exists() for f in files):
+            fail(f"timings of reciter {rid} are incomplete; run fetch_pins.py timings")
+        timings[str(rid)] = [sha256(f) for f in files]
+        hashes_file = CACHE / f"audio_hashes/{rid}.json"
+        hashes = json.loads(hashes_file.read_text()) if hashes_file.exists() else {}
+        if len(hashes) == 114:
+            audio[str(rid)] = [{"sha256": hashes[str(s)]["sha256"], "size": hashes[str(s)]["size"]} for s in range(1, 115)]
+    out = AUDIO_ASSETS / "pins.json"
+    out.write_text(json.dumps({"version": PIN_VERSION, "timingsBaseUrl": f"{REPO_RAW}/audio/timings/{PIN_VERSION}",
+                               "timings": timings, "audio": audio}, separators=(",", ":")))
+    outputs.append(out)
+    print(f"audio pins: timings for {len(timings)} reciters, audio hashes for {len(audio)} reciters")
+    return outputs
+
+
 # ---------------------------------------------------------------- provenance
 
 def manifest(name: str, files: list) -> str:
@@ -658,6 +705,9 @@ def write_sources(outputs: list) -> None:
             "- The morphology has an entry for each of the 77,429 words and none besides.",
             f"- Tajweed: {TAJWEED_STATS.get('carried', 0):,} of {TAJWEED_STATS.get('found', 0):,} annotated letters were aligned with "
             "the display text and carried over as colour spans; the rest were dropped rather than guessed.",
+            "- Pinned downloads: every tafsir, translation and timing file in `downloads/` and every recitation "
+            "file whose hash has been recorded is listed with its SHA-256 in the catalogues bundled in the app "
+            "(`library/catalog.json`, `audio/pins.json`); the app refuses anything that does not match.",
             "- No ayah spans two pages, and pages are in ayah order. (The page each ayah is filed "
             "under by `verses/by_page` is wrong for 56 ayat; the per-word `v2_page` is used instead.)",
             "", "## Not yet sourced", "",
@@ -675,7 +725,9 @@ def main() -> None:
     mushaf, reference_em = build_mushaf_db(pages)
     build_fonts(reference_em)
     reciters = build_reciters()
-    write_sources([quran, mushaf, MUSHAF_ASSETS / MUSHAF_ID / "fonts.json", reciters])
+    reciter_ids = [r["id"] for r in json.loads(reciters.read_text(encoding="utf-8"))["reciters"]]
+    pins = build_pins(reciter_ids)
+    write_sources([quran, mushaf, MUSHAF_ASSETS / MUSHAF_ID / "fonts.json", reciters] + pins)
     print("done")
 
 

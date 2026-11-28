@@ -10,8 +10,11 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.mfouad.almushaf.core.model.AppLanguage
+import com.mfouad.almushaf.core.model.AutoScrollSpeed
+import com.mfouad.almushaf.core.model.Defaults
 import com.mfouad.almushaf.core.model.MushafId
 import com.mfouad.almushaf.core.model.PageBackground
+import com.mfouad.almushaf.core.model.PageTurnStyle
 import com.mfouad.almushaf.core.model.ReaderMode
 import com.mfouad.almushaf.core.model.ThemeMode
 import com.mfouad.almushaf.core.model.UserPreferences
@@ -42,7 +45,9 @@ class UserPreferencesStore @Inject constructor(
             listFontScale = p[Keys.LIST_FONT_SCALE] ?: 1f,
             secondaryFontScale = p[Keys.SECONDARY_FONT_SCALE] ?: 1f,
             downloadOverWifiOnly = p[Keys.WIFI_ONLY] ?: false,
-            reciterId = p[Keys.RECITER] ?: 7,
+            // No stored choice: a finished onboarding without one means an install from before the
+            // default changed, which keeps the reciter it has been hearing.
+            reciterId = p[Keys.RECITER] ?: if (p[Keys.ONBOARDING_DONE] == true) Defaults.LEGACY_RECITER else Defaults.RECITER,
             playbackSpeed = p[Keys.SPEED] ?: 1f,
             followAudio = p[Keys.FOLLOW_AUDIO] ?: true,
             tafsirId = p[Keys.TAFSIR] ?: "tafsir-16",
@@ -51,10 +56,21 @@ class UserPreferencesStore @Inject constructor(
             hideText = p[Keys.HIDE_TEXT] ?: false,
             firstWordHint = p[Keys.FIRST_WORD_HINT] ?: true,
             tajweedColors = p[Keys.TAJWEED] ?: false,
+            autoScrollLevel = AutoScrollSpeed.clamp(p[Keys.AUTO_SCROLL_LEVEL] ?: AutoScrollSpeed.DEFAULT_LEVEL),
+            autoScrollFollowsAudio = p[Keys.AUTO_SCROLL_FOLLOW] ?: true,
+            pageTurnStyle = enumOr(p[Keys.PAGE_TURN_STYLE], PageTurnStyle.CURL),
+            pageTurnSound = p[Keys.PAGE_TURN_SOUND] ?: true,
+            nightSchedule = p[Keys.NIGHT_SCHEDULE] ?: false,
+            nightStartMinutes = p[Keys.NIGHT_START] ?: (20 * 60),
+            nightEndMinutes = p[Keys.NIGHT_END] ?: (6 * 60),
         )
     }.distinctUntilChanged()
 
-    suspend fun setOnboardingDone() = store.edit { it[Keys.ONBOARDING_DONE] = true }
+    /** Ends first run. A fresh install gets the current default reciter written down; an existing choice is kept. */
+    suspend fun setOnboardingDone() = store.edit {
+        if (it[Keys.ONBOARDING_DONE] != true && it[Keys.RECITER] == null) it[Keys.RECITER] = Defaults.RECITER
+        it[Keys.ONBOARDING_DONE] = true
+    }
     suspend fun setLanguage(language: AppLanguage) = store.edit { it[Keys.LANGUAGE] = language.tag }
     suspend fun setThemeMode(mode: ThemeMode) = store.edit { it[Keys.THEME] = mode.name }
     suspend fun setPageBackground(bg: PageBackground) = store.edit { it[Keys.PAGE_BACKGROUND] = bg.name }
@@ -74,6 +90,13 @@ class UserPreferencesStore @Inject constructor(
     suspend fun setHideText(on: Boolean) = store.edit { it[Keys.HIDE_TEXT] = on }
     suspend fun setFirstWordHint(on: Boolean) = store.edit { it[Keys.FIRST_WORD_HINT] = on }
     suspend fun setTajweedColors(on: Boolean) = store.edit { it[Keys.TAJWEED] = on }
+    suspend fun setAutoScrollLevel(level: Int) = store.edit { it[Keys.AUTO_SCROLL_LEVEL] = AutoScrollSpeed.clamp(level) }
+    suspend fun setAutoScrollFollowsAudio(on: Boolean) = store.edit { it[Keys.AUTO_SCROLL_FOLLOW] = on }
+    suspend fun setPageTurnStyle(style: PageTurnStyle) = store.edit { it[Keys.PAGE_TURN_STYLE] = style.name }
+    suspend fun setPageTurnSound(on: Boolean) = store.edit { it[Keys.PAGE_TURN_SOUND] = on }
+    suspend fun setNightSchedule(on: Boolean) = store.edit { it[Keys.NIGHT_SCHEDULE] = on }
+    suspend fun setNightStart(minutes: Int) = store.edit { it[Keys.NIGHT_START] = minutes.coerceIn(0, 1439) }
+    suspend fun setNightEnd(minutes: Int) = store.edit { it[Keys.NIGHT_END] = minutes.coerceIn(0, 1439) }
 
     /** Back to defaults, including the first-run flag. */
     suspend fun reset() = store.edit { it.clear() }
@@ -101,5 +124,12 @@ class UserPreferencesStore @Inject constructor(
         val HIDE_TEXT = booleanPreferencesKey("hide_text")
         val FIRST_WORD_HINT = booleanPreferencesKey("first_word_hint")
         val TAJWEED = booleanPreferencesKey("tajweed_colors")
+        val AUTO_SCROLL_LEVEL = intPreferencesKey("auto_scroll_level")
+        val AUTO_SCROLL_FOLLOW = booleanPreferencesKey("auto_scroll_follow_audio")
+        val PAGE_TURN_STYLE = stringPreferencesKey("page_turn_style")
+        val PAGE_TURN_SOUND = booleanPreferencesKey("page_turn_sound")
+        val NIGHT_SCHEDULE = booleanPreferencesKey("night_schedule")
+        val NIGHT_START = intPreferencesKey("night_start_minutes")
+        val NIGHT_END = intPreferencesKey("night_end_minutes")
     }
 }

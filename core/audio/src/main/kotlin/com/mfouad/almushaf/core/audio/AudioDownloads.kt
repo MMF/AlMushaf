@@ -15,6 +15,8 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.mfouad.almushaf.core.data.ChecksumMismatchException
+import com.mfouad.almushaf.core.data.Checksums
 import com.mfouad.almushaf.core.data.IoDispatcher
 import com.mfouad.almushaf.core.database.user.AudioDownloadDao
 import com.mfouad.almushaf.core.database.user.AudioDownloadEntity
@@ -61,17 +63,36 @@ class AudioDownloadRepository @Inject constructor(
     fun forReciter(reciterId: Int): Flow<Map<Int, AudioDownload>> =
         dao.observeReciter(reciterId).map { list -> list.associate { it.surah to it.toModel() } }
 
-    /** Queues the surahs that are not already downloaded or queued. */
-    suspend fun enqueue(reciterId: Int, surahs: Collection<Int>) {
+    /**
+     * Makes sure a surah is on the device in verified form, downloading it ahead of everything
+     * else in the queue if needed. Recitation plays only from verified files.
+     *
+     * @param onProgress fraction downloaded so far
+     * @return false when it could not be downloaded or failed verification
+     */
+    suspend fun ensureDownloaded(reciterId: Int, surah: Int, onProgress: (Float) -> Unit = {}): Boolean {
+        if (reciters.isDownloaded(reciterId, surah)) return true
+        enqueue(reciterId, listOf(surah), urgent = true)
+        val final = dao.observeReciter(reciterId).map { rows -> rows.firstOrNull { it.surah == surah } }.first { row ->
+            if (row != null && row.totalBytes > 0) onProgress(row.bytesDownloaded.toFloat() / row.totalBytes)
+            row == null || row.state == DownloadState.DONE.ordinal || row.state == DownloadState.FAILED.ordinal ||
+                row.state == DownloadState.PAUSED.ordinal
+        }
+        return final?.state == DownloadState.DONE.ordinal && reciters.isDownloaded(reciterId, surah)
+    }
+
+    /** Queues the surahs that are not already downloaded or queued. [urgent] puts them at the front. */
+    suspend fun enqueue(reciterId: Int, surahs: Collection<Int>, urgent: Boolean = false) {
         val reciter = reciters.reciter(reciterId) ?: return
-        val now = System.currentTimeMillis()
+        val now = if (urgent) 0L else System.currentTimeMillis()
         val rows = surahs.filter { it in 1..114 }.mapNotNull { surah ->
             val existing = dao.get(reciterId, surah)
             when (existing?.state) {
                 DownloadState.DONE.ordinal -> if (reciters.isDownloaded(reciterId, surah)) null else existing.copy(state = 0, bytesDownloaded = 0)
-                DownloadState.QUEUED.ordinal, DownloadState.DOWNLOADING.ordinal -> null
+                DownloadState.QUEUED.ordinal -> if (urgent) existing.copy(queuedAt = now) else null
+                DownloadState.DOWNLOADING.ordinal -> null
                 null -> AudioDownloadEntity(reciterId, surah, DownloadState.QUEUED.ordinal, 0, reciter.size(surah), now + surah)
-                else -> existing.copy(state = DownloadState.QUEUED.ordinal)
+                else -> existing.copy(state = DownloadState.QUEUED.ordinal, queuedAt = if (urgent) now else existing.queuedAt)
             }
         }
         if (rows.isNotEmpty()) dao.upsertAll(rows)
@@ -97,7 +118,7 @@ class AudioDownloadRepository @Inject constructor(
 
     suspend fun deleteReciter(reciterId: Int) = withContext(io) {
         dao.deleteReciter(reciterId)
-        reciters.reciterDir(reciterId).listFiles { f -> f.name.endsWith(".mp3") || f.name.endsWith(".part") }?.forEach { it.delete() }
+        File(reciters.reciterDir(reciterId), "verified").listFiles { f -> f.name.endsWith(".mp3") || f.name.endsWith(".part") }?.forEach { it.delete() }
     }
 
     /** Clears everything that has not finished downloading. */
@@ -111,7 +132,7 @@ class AudioDownloadRepository @Inject constructor(
     suspend fun storageByReciter(): Map<Int, Long> = withContext(io) {
         File(context.filesDir, "audio").listFiles().orEmpty().mapNotNull { dir ->
             val id = dir.name.toIntOrNull() ?: return@mapNotNull null
-            val size = dir.listFiles { f -> f.name.endsWith(".mp3") }.orEmpty().sumOf { it.length() }
+            val size = File(dir, "verified").listFiles { f -> f.name.endsWith(".mp3") }.orEmpty().sumOf { it.length() }
             if (size > 0) id to size else null
         }.toMap()
     }
@@ -150,6 +171,7 @@ class AudioDownloadWorker @AssistedInject constructor(
     private val reciters: ReciterRepository,
     private val timings: TimingRepository,
     private val client: OkHttpClient,
+    private val pins: AudioPinSource,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result = withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -235,6 +257,13 @@ class AudioDownloadWorker @AssistedInject constructor(
             part.delete() // deleted by the user meanwhile
             return
         }
+        // Fail closed: the file is kept only when it is byte-identical to the pinned recording.
+        val pin = pins.load().audio(row.reciterId, row.surah)
+        if (pin == null || Checksums.sha256(part) != pin.sha256) {
+            part.delete()
+            throw ChecksumMismatchException("reciter ${row.reciterId} surah ${row.surah}")
+        }
+        target.parentFile?.mkdirs()
         if (!part.renameTo(target)) throw IOException("cannot store ${target.name}")
         dao.update(row.reciterId, row.surah, DownloadState.DONE.ordinal, size, size)
     }

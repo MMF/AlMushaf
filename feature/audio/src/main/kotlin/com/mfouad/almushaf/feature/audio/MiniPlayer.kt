@@ -101,6 +101,7 @@ fun MiniPlayer(
                     Text(
                         text = when {
                             state.error -> stringResource(R.string.audio_error)
+                            state.preparing -> stringResource(R.string.audio_preparing, localizedNumber((state.prepareProgress * 100).toInt()))
                             state.waitingForRepeat -> stringResource(R.string.audio_your_turn)
                             else -> state.reciter?.let { if (arabic) it.nameAr else it.nameEn }.orEmpty()
                         },
@@ -116,7 +117,7 @@ fun MiniPlayer(
                 }
                 IconButton(onClick = viewModel::togglePlayPause, modifier = Modifier.testTag("mini_play_pause")) {
                     when {
-                        state.buffering && !state.playing -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+                        (state.buffering || state.preparing) && !state.playing -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
                         state.playing -> Icon(Icons.Filled.Pause, stringResource(R.string.audio_pause), Modifier.size(30.dp))
                         else -> Icon(Icons.Filled.PlayArrow, stringResource(R.string.audio_play), Modifier.size(30.dp))
                     }

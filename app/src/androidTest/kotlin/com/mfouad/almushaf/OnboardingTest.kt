@@ -24,6 +24,11 @@ class OnboardingTest {
         rule.clickTag("onboarding_next")
         rule.awaitTag("mushaf_page_1")
         assertThat(runBlocking { state.entryPoint.userDatabase().reminderDao().all() }).isEmpty()
-        assertThat(runBlocking { state.entryPoint.preferences().preferences.first() }.onboardingDone).isTrue()
+        val prefs = runBlocking { state.entryPoint.preferences().preferences.first() }
+        assertThat(prefs.onboardingDone).isTrue()
+        // A fresh install starts with al-Minshawi (murattal), the curl page turn and its sound.
+        assertThat(prefs.reciterId).isEqualTo(com.mfouad.almushaf.core.model.Defaults.RECITER)
+        assertThat(prefs.pageTurnStyle).isEqualTo(com.mfouad.almushaf.core.model.PageTurnStyle.CURL)
+        assertThat(prefs.pageTurnSound).isTrue()
     }
 }

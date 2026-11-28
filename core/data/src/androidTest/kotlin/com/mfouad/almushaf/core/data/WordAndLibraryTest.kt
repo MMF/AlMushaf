@@ -65,6 +65,27 @@ class LibraryTest {
     private lateinit var library: LibraryRepository
     private var online = true
 
+    private fun gzip(text: String): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        java.util.zip.GZIPOutputStream(out).use { it.write(text.toByteArray()) }
+        return out.toByteArray()
+    }
+
+    // A commentary that explains ayat 6 and 7 together under ayah 6.
+    private val tafsirFile = gzip(
+        """{"tafsirs":[""" + (1..7).joinToString(",") { a ->
+            val text = if (a == 7) "" else "<p>شرح الآية $a <span class='green'>(كلمة)</span></p>"
+            """{"verse_key":"1:$a","text":"$text"}"""
+        } + "]}",
+    )
+    private val translationFile = gzip(
+        """{"translations":[""" + (1..7).joinToString(",") { a ->
+            """{"resource_id":20,"text":"Translation of ayah $a<sup foot_note=1>1</sup> mercy"}"""
+        } + "]}",
+    )
+    /** What the server sends for the tafsir; a test can swap it to simulate tampering. */
+    private var served = tafsirFile
+
     @Before fun setUp() {
         db = Room.inMemoryDatabaseBuilder(TestDatabases.context, LibraryDatabase::class.java).build()
         server.dispatcher = object : Dispatcher() {
@@ -72,28 +93,23 @@ class LibraryTest {
                 if (!online) return MockResponse().setResponseCode(503)
                 val path = request.path!!
                 return when {
-                    path.contains("/tafsirs/16/by_chapter/1") -> MockResponse().setBody(
-                        // A commentary that explains ayat 6 and 7 together under ayah 6.
-                        """{"tafsirs":[""" + (1..7).joinToString(",") { a ->
-                            val text = if (a == 7) "" else "<p>شرح الآية $a <span class='green'>(كلمة)</span></p>"
-                            """{"verse_key":"1:$a","text":"$text"}"""
-                        } + "]}",
-                    )
-                    path.contains("/quran/translations/20") -> MockResponse().setBody(
-                        """{"translations":[""" + (1..7).joinToString(",") { a ->
-                            """{"resource_id":20,"text":"Translation of ayah $a<sup foot_note=1>1</sup> mercy"}"""
-                        } + "]}",
-                    )
+                    path.endsWith("/tafsir-16/001.json.gz") -> MockResponse().setBody(okio.Buffer().write(served))
+                    path.endsWith("/translation-20/001.json.gz") -> MockResponse().setBody(okio.Buffer().write(translationFile))
                     else -> MockResponse().setResponseCode(404)
                 }
             }
         }
         server.start()
-        val client = OkHttpClient.Builder().addInterceptor { chain ->
-            val o = chain.request()
-            chain.proceed(o.newBuilder().url(server.url("/").newBuilder().encodedPath(o.url.encodedPath).encodedQuery(o.url.encodedQuery).build()).build())
-        }.build()
-        library = LibraryRepository(TestDatabases.context, db.libraryDao(), TestDatabases.quranRepository, client, Dispatchers.IO)
+        // Pins as the content pipeline would record them: the hash of each published file.
+        val pins = LibraryPins(
+            version = "test",
+            baseUrl = server.url("/library/test").toString().trimEnd('/'),
+            works = mapOf(
+                "tafsir-16" to listOf(Checksums.sha256(tafsirFile)),
+                "translation-20" to listOf(Checksums.sha256(translationFile)),
+            ),
+        )
+        library = LibraryRepository(TestDatabases.context, db.libraryDao(), TestDatabases.quranRepository, OkHttpClient(), { pins }, Dispatchers.IO)
     }
 
     @After fun tearDown() {
@@ -123,6 +139,24 @@ class LibraryTest {
         val result = library.text("translation-20", AyahKey(1, 3)) as TextResult.Found
         assertThat(result.text).isEqualTo("Translation of ayah 3 mercy")
         assertThat(library.storedTexts("translation-20", 1, 7)).hasSize(7)
+    }
+
+    @Test fun aFileThatDoesNotMatchItsPinnedChecksumIsRefused() = runTest {
+        // One byte differs from the pinned file.
+        served = gzip("""{"tafsirs":[{"verse_key":"1:1","text":"tampered"}]}""")
+        assertThat(library.text("tafsir-16", AyahKey(1, 1))).isEqualTo(TextResult.Offline)
+        // Nothing was stored: the surah is still missing and the text is not searchable.
+        assertThat(library.missingSurahs("tafsir-16")).contains(1)
+        assertThat(library.search("tampered", TextKind.TAFSIR)).isEmpty()
+        // The genuine file is accepted afterwards.
+        served = tafsirFile
+        assertThat(library.text("tafsir-16", AyahKey(1, 1))).isInstanceOf(TextResult.Found::class.java)
+    }
+
+    @Test fun aSurahWithoutAPinnedChecksumIsNeverFetched() = runTest {
+        assertThat(library.text("tafsir-16", AyahKey(2, 1))).isEqualTo(TextResult.Offline)
+        assertThat(library.text("tafsir-91", AyahKey(1, 1))).isEqualTo(TextResult.Offline)
+        assertThat(server.requestCount).isEqualTo(0)
     }
 
     @Test fun reportsOfflineWhenNothingIsStored() = runTest {

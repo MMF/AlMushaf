@@ -89,7 +89,7 @@ internal fun AyahActionsSheet(
     viewModel: ReaderViewModel,
     palette: PagePalette,
     onTafsir: () -> Unit,
-    onWord: (position: Int) -> Unit,
+    onShare: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -98,8 +98,6 @@ internal fun AyahActionsSheet(
     val reference = stringResource(DesignR.string.common_surah_ayah, surahName, localizedNumber(selected.key.ayah))
     val text by produceState<String?>(null, selected.key) { value = viewModel.displayText(selected.key) }
     val copied = stringResource(R.string.reader_copied)
-    val shareTitle = stringResource(R.string.reader_share)
-    val appName = stringResource(R.string.reader_share_credit)
     var showRepeat by rememberSaveable { mutableStateOf(false) }
 
     if (showRepeat) {
@@ -122,32 +120,21 @@ internal fun AyahActionsSheet(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = AppTheme.spacing.gutter),
             )
-            // The ayah, word by word: tap a word for its meaning and grammar.
-            if (selected.words.isNotEmpty()) {
-                val quranFont = remember { FontFamily(viewModel.listTypeface) }
-                Text(
-                    stringResource(R.string.reader_tap_word),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = AppTheme.spacing.gutter),
-                )
+            text?.let {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        selected.words.forEach { word ->
-                            Text(
-                                text = word.text,
-                                style = TextStyle(fontFamily = quranFont, fontSize = 24.sp, lineHeight = 44.sp, color = MaterialTheme.colorScheme.onSurface),
-                                modifier = Modifier
-                                    .clip(MaterialTheme.shapes.small)
-                                    .clickable(role = Role.Button) { onWord(word.position) }
-                                    .padding(horizontal = 8.dp, vertical = 2.dp)
-                                    .testTag("ayah_word_${word.position}"),
-                            )
-                        }
-                    }
+                    Text(
+                        text = it,
+                        style = TextStyle(
+                            fontFamily = remember { FontFamily(viewModel.listTypeface) },
+                            fontSize = 22.sp,
+                            lineHeight = 42.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Start,
+                        ),
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.gutter, vertical = 8.dp),
+                    )
                 }
             }
             selected.note?.let {
@@ -167,6 +154,8 @@ internal fun AyahActionsSheet(
                 ActionButton(Icons.Outlined.PlayArrow, stringResource(R.string.reader_action_play), tag = "action_play") {
                     viewModel.playFrom(selected.key)
                 }
+                // Sharing is used often: it stays in view without scrolling the row.
+                ActionButton(Icons.Outlined.Share, stringResource(R.string.reader_action_share), tag = "action_share", onClick = onShare)
                 ActionButton(Icons.Outlined.Repeat, stringResource(R.string.reader_action_repeat), tag = "action_repeat") {
                     showRepeat = true
                 }
@@ -186,30 +175,6 @@ internal fun AyahActionsSheet(
                         viewModel.shareText(selected.key)?.let { ayah ->
                             ShareUtils.copy(context, ShareUtils.format(ayah, selected.surahName?.nameArabic.orEmpty(), selected.key.ayah))
                             Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
-                        }
-                        onDismiss()
-                    }
-                }
-                ActionButton(Icons.Outlined.Share, stringResource(R.string.reader_action_share), tag = "action_share") {
-                    scope.launch {
-                        viewModel.shareText(selected.key)?.let { ayah ->
-                            ShareUtils.shareText(context, ShareUtils.format(ayah, selected.surahName?.nameArabic.orEmpty(), selected.key.ayah), shareTitle)
-                        }
-                        onDismiss()
-                    }
-                }
-                ActionButton(Icons.Outlined.Image, stringResource(R.string.reader_action_share_image), tag = "action_share_image") {
-                    scope.launch {
-                        val display = viewModel.displayText(selected.key)
-                        if (display != null) {
-                            ShareUtils.shareImage(
-                                context = context,
-                                ayahText = display,
-                                reference = "${selected.surahName?.nameArabic.orEmpty()} · ${selected.key.ayah}",
-                                credit = appName,
-                                typeface = viewModel.listTypeface,
-                                chooserTitle = shareTitle,
-                            )
                         }
                         onDismiss()
                     }
@@ -350,6 +315,8 @@ internal fun AppearanceSheet(
     onListFontScale: (Float) -> Unit,
     tajweedColors: Boolean,
     onTajweedColors: (Boolean) -> Unit,
+    autoScrollFollowsAudio: Boolean,
+    onAutoScrollFollowsAudio: (Boolean) -> Unit,
     hideText: Boolean,
     firstWordHint: Boolean,
     onHideText: (Boolean) -> Unit,
@@ -408,6 +375,10 @@ internal fun AppearanceSheet(
             }
             if (readerMode == ReaderMode.LIST) {
                 SheetSwitch(stringResource(R.string.reader_tajweed), stringResource(R.string.reader_tajweed_hint), tajweedColors, "tajweed_colors", onTajweedColors)
+                SheetSwitch(
+                    stringResource(R.string.reader_auto_scroll_follow), stringResource(R.string.reader_auto_scroll_follow_hint),
+                    autoScrollFollowsAudio, "auto_scroll_follow", onAutoScrollFollowsAudio,
+                )
                 Text(
                     stringResource(R.string.reader_font_size),
                     style = MaterialTheme.typography.titleMedium,

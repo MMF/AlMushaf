@@ -59,4 +59,23 @@
     <string name="settings_backup_restored">تمت الاستعادة</string>
     <string name="settings_backup_invalid">هذا الملف ليس نسخة احتياطية من «المصحف»</string>
     <string name="settings_backup_too_new">أُنشئت هذه النسخة بإصدار أحدث من التطبيق</string>
+    <string name="settings_night">الوضع الليلي</string>
+    <string name="settings_night_schedule">التحويل إلى الداكن حسب الوقت</string>
+    <string name="settings_night_from">داكن ابتداءً من</string>
+    <string name="settings_night_until">فاتح ابتداءً من</string>
+    <string name="settings_defaults">الافتراضيات</string>
+    <string name="settings_default_mushaf">المصحف</string>
+    <string name="settings_default_reciter">القارئ</string>
+    <string name="settings_default_tafsir">التفسير</string>
+    <string name="settings_default_translation">الترجمة</string>
+    <string name="settings_mushaf_madinah_hafs">مصحف المدينة، رواية حفص</string>
+    <string name="settings_style_murattal">مرتّل</string>
+    <string name="settings_style_mujawwad">مجوّد</string>
+    <string name="settings_style_muallim">المصحف المعلّم</string>
+    <string name="settings_style_kids">ترديد الأطفال</string>
+    <string name="settings_page_turn">تقليب الصفحة</string>
+    <string name="settings_page_turn_curl">طيّ الورق</string>
+    <string name="settings_page_turn_slide">انزلاق</string>
+    <string name="settings_page_turn_none">بدون</string>
+    <string name="settings_page_turn_sound">صوت تقليب الصفحة</string>
 </resources>

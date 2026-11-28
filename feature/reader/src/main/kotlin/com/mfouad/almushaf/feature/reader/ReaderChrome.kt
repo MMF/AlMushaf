@@ -57,6 +57,7 @@ internal fun ReaderTopBar(
     onBack: () -> Unit,
     onToggleBookmark: () -> Unit,
     onAppearance: () -> Unit,
+    castButton: @Composable () -> Unit = {},
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.97f), modifier = Modifier.testTag("reader_top_bar")) {
         Column {
@@ -80,6 +81,7 @@ internal fun ReaderTopBar(
                         maxLines = 1,
                     )
                 }
+                castButton()
                 IconButton(onClick = onToggleBookmark, modifier = Modifier.testTag("reader_bookmark_page")) {
                     if (bookmarked) {
                         Icon(Icons.Filled.Bookmark, stringResource(R.string.reader_remove_page_bookmark), tint = AppTheme.extra.gold)
