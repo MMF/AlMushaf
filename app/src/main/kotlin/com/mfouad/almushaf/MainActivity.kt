@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
 import com.mfouad.almushaf.core.model.Defaults
@@ -38,6 +39,11 @@ class MainActivity : AppCompatActivity() {
     private var askedNotifications = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The splash screen hands over to the app's theme; it leaves with a short fade.
+        val splash = installSplashScreen()
+        splash.setOnExitAnimationListener { provider ->
+            provider.view.animate().alpha(0f).setDuration(220L).withEndAction { provider.remove() }.start()
+        }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // One small read so the first frame already has the right theme and start destination.

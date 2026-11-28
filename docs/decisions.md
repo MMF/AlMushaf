@@ -239,3 +239,6 @@ Decisions taken while the owner was away. Each can be revisited.
     end of the surah.
 89. **Opening the reader from a plan is done directly in the tap handler.** Doing it from a
     coroutine left a navigation entry half-created and crashed when the activity closed.
+90. **Splash screen:** the app's emblem on its green, through the platform splash screen API
+    (androidx core-splashscreen), leaving with a short fade. No name is drawn under the emblem:
+    the platform allows only an image there, and none has been designed.
