@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -393,6 +394,9 @@ private fun PagedMushaf(
     val sound = rememberPageTurnSound()
     val scope = rememberCoroutineScope()
     val soundOn by rememberUpdatedState(turnSound)
+    val view = androidx.compose.ui.platform.LocalView.current
+    /** The lightest tick the device offers, felt when the reader turns a page by hand. */
+    val tick = { view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK); Unit }
     val reciting by rememberUpdatedState(recitationPlaying)
     // With system animations removed, a curl would only flash: slide instead.
     val style = if (turnStyle == PageTurnStyle.CURL && remember { animationsRemoved(context) }) PageTurnStyle.SLIDE else turnStyle
@@ -451,10 +455,16 @@ private fun PagedMushaf(
     key(perScreen, style == PageTurnStyle.SLIDE) {
         if (style == PageTurnStyle.SLIDE) {
             val pagerState = rememberPagerState(initialPage = (startPage - 1) / perScreen) { screens }
+            // Only a turn made with the finger is felt, not one that follows the recitation or a jump.
+            val dragged by pagerState.interactionSource.collectIsDraggedAsState()
+            var byHand by remember { mutableStateOf(false) }
+            if (dragged) byHand = true
             LaunchedEffect(pagerState) {
                 var first = true
                 snapshotFlow { pagerState.settledPage }.distinctUntilChanged().collect { index ->
                     if (!first) sound.play(soundOn, reciting)
+                    if (!first && byHand) tick()
+                    byHand = false
                     first = false
                     onPageChanged(pageOfScreen(index))
                 }
@@ -505,11 +515,19 @@ private fun PagedMushaf(
                 curl = curl,
                 paper = palette.background,
                 darkPage = palette.isDark,
-                onTurned = { sound.play(soundOn, reciting) },
+                onTurned = {
+                    sound.play(soundOn, reciting)
+                    tick()
+                },
                 modifier = modifier.testTag("mushaf_pager"),
             ) { index ->
                 Screen(index) { dir ->
-                    scope.launch { if (turnState.animateTurn(dir, animate = curl)) sound.play(soundOn, reciting) }
+                    scope.launch {
+                        if (turnState.animateTurn(dir, animate = curl)) {
+                            sound.play(soundOn, reciting)
+                            tick()
+                        }
+                    }
                 }
             }
         }

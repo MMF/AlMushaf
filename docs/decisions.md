@@ -154,3 +154,8 @@ Decisions taken while the owner was away. Each can be revisited.
     page in view lifts from its right edge and folds to the left over the previous page. The
     two-page layout still brings the turned leaf back over the spine.
 59. **The Home item always pops back to the home screen** at the bottom of the stack.
+60. **The page-turn sound was replaced** (owner's request) with a shorter, drier flick ending in
+    a soft pat. Still original: synthesised by `tools/sounds/make_page_turn.py`.
+61. **A page turned by hand gives the lightest haptic tick** (`CLOCK_TICK`), on a completed
+    drag or an edge tap. Turns that follow the recitation or a jump do not vibrate. It follows
+    the system's touch-feedback setting and needs no permission.
