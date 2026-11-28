@@ -158,3 +158,5 @@ Decisions taken while the owner was away. Each can be revisited.
     at the owner's request (commit 50ee0ca). The first swish sound stays, with no vibration.
 61. **The mirrored backward page turn (decision 58) was withdrawn** at the owner's request.
     Turning back plays the forward turn in reverse again: the previous leaf comes back over.
+62. **Comparing two tafsirs side by side was removed from the tafsir panel** at the owner's
+    request. One work is shown at a time; the picker still switches between works.

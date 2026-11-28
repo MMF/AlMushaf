@@ -26,8 +26,6 @@ class StudyToolsFlowTest {
         rule.onNodeWithTag("tafsir_reference").assertIsDisplayed()
         rule.onNodeWithTag("tafsir_pick_primary").assertIsDisplayed()
         rule.clickTag("tafsir_next")
-        rule.clickTag("tafsir_compare")
-        rule.awaitTag("tafsir_pick_secondary")
         // The text itself comes from the network on first use; record it when it arrives.
         runCatching { rule.awaitTag("tafsir_text") }
         Screenshots.check(rule, "tafsir_sheet", compare = false)

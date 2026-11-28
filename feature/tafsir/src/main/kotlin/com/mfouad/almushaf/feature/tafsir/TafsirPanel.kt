@@ -172,20 +172,6 @@ fun TafsirPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             state.primary?.let { PackPicker(it.pack, viewModel.packs, "tafsir_pick_primary", onPick = { p -> p?.let(viewModel::selectPrimary) }) }
-            if (state.secondary == null) {
-                TextButton(
-                    onClick = {
-                        val other = viewModel.packs.firstOrNull { it.kind == TextKind.TAFSIR && it != state.primary?.pack }
-                        viewModel.selectSecondary(other)
-                    },
-                    modifier = Modifier.testTag("tafsir_compare"),
-                ) {
-                    Icon(Icons.Outlined.CompareArrows, null, Modifier.size(18.dp))
-                    Text(stringResource(R.string.tafsir_compare), Modifier.padding(start = 6.dp))
-                }
-            } else {
-                PackPicker(state.secondary!!.pack, viewModel.packs, "tafsir_pick_secondary", allowNone = true, onPick = viewModel::selectSecondary)
-            }
             IconButton(onClick = { viewModel.setFontScale(state.fontScale - 0.1f) }) {
                 Icon(Icons.Outlined.TextDecrease, stringResource(R.string.tafsir_smaller_text))
             }
