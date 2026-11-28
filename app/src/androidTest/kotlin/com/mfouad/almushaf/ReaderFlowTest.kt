@@ -6,6 +6,7 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -66,6 +67,46 @@ class ReaderFlowTest {
         // The check at five seconds shows they do not leave early; on a slow emulator the moment
         // they appeared is noticed late, so only the upper bound is asserted on the total.
         assertThat(waited).isLessThan(25_000L)
+    }
+
+    @Test fun autoScrollControlSitsAboveTheBarInTheAyahViewAndLeavesWithIt() {
+        rule.openReader()
+        rule.showReaderChrome(1)
+        // The mushaf page does not scroll, so the control is not offered there.
+        org.junit.Assert.assertFalse(rule.exists("auto_scroll_toggle"))
+        rule.clickTag("reader_toggle_mode")
+        rule.awaitTag("reader_list")
+        rule.showListChrome()
+        rule.awaitTag("auto_scroll_toggle")
+        // The speed can be set here, before or while scrolling, and the choice is kept.
+        rule.awaitTag("auto_scroll_level")
+        val before = runBlocking { state.entryPoint.preferences().preferences.first() }.autoScrollLevel
+        rule.clickTag("auto_scroll_faster")
+        rule.waitUntil(TIMEOUT) { runBlocking { state.entryPoint.preferences().preferences.first() }.autoScrollLevel == before + 1 }
+        Screenshots.check(rule, "auto_scroll", compare = false)
+        // Hiding the bars hides the control with them.
+        rule.tapBesideAyah(1)
+        rule.awaitNoTag("reader_top_bar")
+        org.junit.Assert.assertFalse(rule.exists("auto_scroll_toggle"))
+    }
+
+    @Test fun pinchingWithTwoFingersChangesTheTextSizeOfTheAyahView() {
+        rule.openReader()
+        rule.showReaderChrome(1)
+        rule.clickTag("reader_toggle_mode")
+        rule.awaitTag("reader_list")
+        val before = runBlocking { state.entryPoint.preferences().preferences.first() }.listFontScale
+        rule.onNodeWithTag("reader_list").performTouchInput {
+            pinch(center - androidx.compose.ui.geometry.Offset(60f, 0f), center - androidx.compose.ui.geometry.Offset(260f, 0f), center + androidx.compose.ui.geometry.Offset(60f, 0f), center + androidx.compose.ui.geometry.Offset(260f, 0f))
+        }
+        rule.waitUntil(TIMEOUT) { runBlocking { state.entryPoint.preferences().preferences.first() }.listFontScale > before + 0.2f }
+        val larger = runBlocking { state.entryPoint.preferences().preferences.first() }.listFontScale
+        assertThat(larger).isAtMost(2f)
+        // Pinching in makes it smaller again.
+        rule.onNodeWithTag("reader_list").performTouchInput {
+            pinch(center - androidx.compose.ui.geometry.Offset(260f, 0f), center - androidx.compose.ui.geometry.Offset(60f, 0f), center + androidx.compose.ui.geometry.Offset(260f, 0f), center + androidx.compose.ui.geometry.Offset(60f, 0f))
+        }
+        rule.waitUntil(TIMEOUT) { runBlocking { state.entryPoint.preferences().preferences.first() }.listFontScale < larger - 0.2f }
     }
 
     @Test fun tappingThePageTogglesTheChrome() {

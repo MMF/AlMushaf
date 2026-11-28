@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -87,6 +88,8 @@ internal fun ReaderListView(
     translationId: String,
     secondaryFontScale: Float,
     fontScale: Float,
+    /** Saves the text size chosen by pinching. */
+    onFontScale: (Float) -> Unit = {},
     startAyahId: Int,
     jumpToPage: Int,
     onJumped: () -> Unit,
@@ -97,6 +100,9 @@ internal fun ReaderListView(
     keepScreenOn: Boolean,
     onAutoScrollLevel: (Int) -> Unit,
     onToggleChrome: () -> Unit,
+    /** Hands the auto-scroll control to the screen, which shows it above the bottom bar; null when this view leaves. */
+    onControl: ((@Composable () -> Unit)?) -> Unit = {},
+    onShowChrome: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val ayat by produceState<List<Ayah>>(emptyList()) { value = viewModel.allAyat() }
@@ -134,10 +140,16 @@ internal fun ReaderListView(
         }
     }
 
+    // While pinching, the size follows the fingers; the saved size takes over once it arrives.
+    var pinchScale by remember { mutableStateOf<Float?>(null) }
+    val latestScale by rememberUpdatedState(fontScale)
+    val onSaveScale by rememberUpdatedState(onFontScale)
+    LaunchedEffect(fontScale) { pinchScale = null }
+    val shownScale = pinchScale ?: fontScale
     val textStyle = TextStyle(
         fontFamily = quranFont,
-        fontSize = (26 * fontScale).sp,
-        lineHeight = (52 * fontScale).sp,
+        fontSize = (26 * shownScale).sp,
+        lineHeight = (52 * shownScale).sp,
         color = palette.ink,
         textAlign = TextAlign.Start,
     )
@@ -213,7 +225,26 @@ internal fun ReaderListView(
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         LazyColumn(
             state = listState,
-            modifier = Modifier.weight(1f).testTag("reader_list"),
+            modifier = Modifier.weight(1f).testTag("reader_list")
+                // Two fingers: pinch to make the text smaller or larger. One finger still scrolls.
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        var changed = false
+                        do {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            if (event.changes.count { it.pressed } >= 2) {
+                                val zoom = event.calculateZoom()
+                                if (zoom != 1f) {
+                                    pinchScale = ((pinchScale ?: latestScale) * zoom).coerceIn(MIN_FONT_SCALE, MAX_FONT_SCALE)
+                                    changed = true
+                                }
+                                event.changes.forEach { it.consume() }
+                            }
+                        } while (event.changes.any { it.pressed })
+                        // Saved once, when the fingers lift.
+                        if (changed) pinchScale?.let(onSaveScale)
+                    }
+                },
             contentPadding = PaddingValues(top = if (tajweedColors) 8.dp else 72.dp, bottom = 120.dp),
         ) {
             itemsIndexed(ayat, key = { _, a -> a.id }, contentType = { _, _ -> 0 }) { _, ayah ->
@@ -320,22 +351,37 @@ internal fun ReaderListView(
         }
     }
     }
-    val topSurah = ayat.getOrNull(listState.firstVisibleItemIndex)?.key?.surah ?: 0
-    AutoScrollControl(
-        state = auto,
-        level = autoScrollLevel,
-        nextSurahName = state.surahs.getOrNull(topSurah - 1)?.displayName(),
-        onToggle = {
-            auto = auto.toggled()
-            runSurah = topSurah
-        },
-        onLevel = onAutoScrollLevel,
-        onContinue = {
-            runSurah = topSurah
-            auto = auto.continued()
-        },
-        modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 8.dp),
-    )
+    // The control is drawn by the reader screen, above its bottom bar, and comes and goes with
+    // the bars. It is handed up once; what it shows is read from state each time it is drawn.
+    val surahsNow by rememberUpdatedState(state.surahs)
+    val ayatNow by rememberUpdatedState(ayat)
+    val control: @Composable () -> Unit = remember {
+        {
+            val topSurah = ayatNow.getOrNull(listState.firstVisibleItemIndex)?.key?.surah ?: 0
+            AutoScrollControl(
+                state = auto,
+                level = level,
+                nextSurahName = surahsNow.getOrNull(topSurah - 1)?.displayName(),
+                onToggle = {
+                    auto = auto.toggled()
+                    runSurah = topSurah
+                },
+                onLevel = onAutoScrollLevel,
+                onContinue = {
+                    runSurah = topSurah
+                    auto = auto.continued()
+                },
+            )
+        }
+    }
+    DisposableEffect(Unit) {
+        onControl(control)
+        onDispose { onControl(null) }
+    }
+    // Stopped at the end of a surah: bring the bars back so "continue" can be seen.
+    LaunchedEffect(auto.enabled && auto.atSurahEnd) {
+        if (auto.enabled && auto.atSurahEnd) onShowChrome()
+    }
     }
 }
 
@@ -356,3 +402,6 @@ private fun SurahBanner(glyphs: String, font: FontFamily, palette: PagePalette) 
         }
     }
 }
+
+private const val MIN_FONT_SCALE = 0.7f
+private const val MAX_FONT_SCALE = 2f

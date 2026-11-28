@@ -115,6 +115,8 @@ fun ReaderScreen(
     val palette = PagePalette.of(prefs.pageBackground, appDark)
 
     var chromeVisible by rememberSaveable { mutableStateOf(true) }
+    // The ayah list's auto-scroll control, drawn above the bottom bar while the bars are showing.
+    var listControl by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
     var showAppearance by rememberSaveable { mutableStateOf(false) }
     var currentPage by rememberSaveable { mutableIntStateOf(0) }
     // Page the pager / list should jump to (slider, mode switch); 0 = none pending.
@@ -220,6 +222,7 @@ fun ReaderScreen(
                     translationId = prefs.translationId,
                     secondaryFontScale = prefs.secondaryFontScale,
                     fontScale = prefs.listFontScale,
+                    onFontScale = viewModel::setListFontScale,
                     startAyahId = state.targetAyahId ?: state.pages[currentPage - 1].firstAyahId,
                     jumpToPage = jumpToPage,
                     onJumped = { jumpToPage = 0 },
@@ -228,6 +231,8 @@ fun ReaderScreen(
                     followAudio = prefs.autoScrollFollowsAudio,
                     keepScreenOn = prefs.keepScreenOn,
                     onAutoScrollLevel = viewModel::setAutoScrollLevel,
+                    onControl = { listControl = it },
+                    onShowChrome = { chromeVisible = true },
                     onAyahVisible = { ayahId, key ->
                         currentPage = pageOfAyah(state.pages, ayahId)
                         viewModel.onAyahSettled(key)
@@ -274,6 +279,13 @@ fun ReaderScreen(
                     enter = fadeIn(tween(Motion.STANDARD)) + expandVertically(tween(Motion.STANDARD)),
                     exit = fadeOut(tween(Motion.QUICK)) + shrinkVertically(tween(Motion.STANDARD)),
                 ) {
+                  Column {
+                    // Auto-scroll (ayah list only): start, pause and speed, just above the bar.
+                    if (prefs.readerMode == ReaderMode.LIST) {
+                        listControl?.let { control ->
+                            Box(Modifier.fillMaxWidth().testTag("auto_scroll_bar"), contentAlignment = Alignment.CenterEnd) { control() }
+                        }
+                    }
                     ReaderBottomBar(
                         page = currentPage,
                         pageCount = state.mushaf.pageCount,
@@ -281,6 +293,7 @@ fun ReaderScreen(
                         onPageSelected = { jumpToPage = it },
                         navBar = navBar,
                     )
+                  }
                 }
             }
         }

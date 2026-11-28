@@ -60,7 +60,8 @@ internal fun AutoScrollControl(
             shadowElevation = 2.dp,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                AnimatedVisibility(visible = state.enabled, enter = expandHorizontally(), exit = shrinkHorizontally()) {
+                // The speed is always in reach, so it can be set before starting as well as while scrolling.
+                run {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { onLevel(AutoScrollSpeed.slower(level)) }, enabled = level > AutoScrollSpeed.MIN_LEVEL, modifier = Modifier.testTag("auto_scroll_slower")) {
                             Icon(Icons.Filled.Remove, stringResource(R.string.reader_auto_scroll_slower))

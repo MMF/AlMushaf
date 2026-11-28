@@ -295,3 +295,9 @@ Decisions taken while the owner was away. Each can be revisited.
 104. **Owner's decisions, continued:** memorisation, Warsh and thematic classification are set
      aside for now; the long-press sheet keeps the menu first; the two-page leaf turn is right as
      it is; the `content` branch question is closed (the default branch is now `main`).
+105. **The auto-scroll control sits just above the reader's bottom bar** in the ayah view and
+     shows and hides with the bars. When scrolling stops at the end of a surah the bars return
+     so "continue" can be seen. The mushaf page does not scroll, so it has no such control.
+106. **Pinching with two fingers changes the text size in the ayah view** (0.7 to 2 times), saved
+     when the fingers lift; it is the same setting as the font-size slider. The mushaf page keeps
+     its fixed layout and does not zoom.
