@@ -144,7 +144,7 @@ class PageDrawer {
             // Private-use glyphs lay out left to right, so the name comes first to sit left of "surah".
             val name = MushafTypefaces.surahNameGlyph(line.line.surah) + MushafTypefaces.SURAH_WORD_GLYPH
             textPaint.typeface = fonts.surahNames
-            textPaint.textSize = height * 0.5f
+            textPaint.textSize = height * 0.64f
             textPaint.color = colors.ink
             val nameWidth = textPaint.measureText(name)
             val metrics = textPaint.fontMetrics

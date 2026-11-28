@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 and later can show a small image under the splash emblem: the app's name. -->
+    <style name="Theme.AlMushaf.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand_green</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_photo</item>
+        <item name="android:windowSplashScreenBrandingImage">@drawable/splash_wordmark</item>
+        <item name="postSplashScreenTheme">@style/Theme.AlMushaf</item>
+    </style>
+</resources>

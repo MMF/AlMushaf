@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -180,7 +181,7 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                     androidx.compose.material3.NavigationRailItem(
                         selected = selected,
                         onClick = { openTopLevel(item) },
-                        icon = { Icon(if (selected) item.selectedIcon else item.icon, null) },
+                        icon = { TopLevelIcon(item, selected) },
                         label = { Text(stringResource(item.label), maxLines = 1) },
                         colors = androidx.compose.material3.NavigationRailItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),
                         modifier = Modifier.padding(vertical = 6.dp).testTag(item.tag),
@@ -360,6 +361,20 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
     }
 }
 
+/** A section's symbol; the mushaf is shown as the photograph of the open book. */
+@Composable
+private fun TopLevelIcon(item: TopLevel, selected: Boolean) {
+    if (item.route is ReaderRoute) {
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_mushaf_photo),
+            contentDescription = null,
+            modifier = Modifier.size(30.dp),
+        )
+    } else {
+        Icon(if (selected) item.selectedIcon else item.icon, null)
+    }
+}
+
 private fun isTopLevel(destination: androidx.navigation.NavDestination): Boolean =
     topLevel.any { it.route !is ReaderRoute && destination.hasRoute(it.route::class) }
 
@@ -373,7 +388,7 @@ private fun MainNavBar(destination: androidx.navigation.NavDestination?, onOpen:
                 selected = selected,
                 // Already in the mushaf: its own item does nothing there.
                 onClick = { if (!(selected && item.route is ReaderRoute)) onOpen(item) },
-                icon = { Icon(if (selected) item.selectedIcon else item.icon, null) },
+                icon = { TopLevelIcon(item, selected) },
                 // Labels stay on one line.
                 label = { Text(stringResource(item.label), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                 colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),

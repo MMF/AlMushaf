@@ -281,3 +281,17 @@ Decisions taken while the owner was away. Each can be revisited.
     itself, so **cast audio is not checksum-verified** (the default receiver cannot do it); on
     the phone audio is still verified. The custom receiver in `cast-receiver/` stays available:
     setting `almushaf.castAppId` switches to it. Replaces decisions 51 and 52.
+100. **Recitation streams at once** (owner's decision, replacing decision 39): a surah already
+     downloaded plays from the device; anything else is streamed from its host without waiting.
+     A streamed surah is not checksum-verified; downloads still are. Nothing is downloaded in the
+     background while listening.
+101. **The splash shows "المصحف" under the emblem** on Android 12 and later (the platform has no
+     place for it on older versions). The word is set in the app's own typeface.
+102. **The Mushaf item of the navigation bar shows the book photograph** instead of a symbol.
+103. **Release signing key created** (`secrets/almushaf-release.jks`, RSA 4096, valid to 2056) with
+     `keystore.properties` in the project root; both are ignored by git. Release builds are signed
+     with it from now on. Losing the key or its password means no update can ever be installed
+     over a released build, so it must be backed up outside this computer.
+104. **Owner's decisions, continued:** memorisation, Warsh and thematic classification are set
+     aside for now; the long-press sheet keeps the menu first; the two-page leaf turn is right as
+     it is; the `content` branch question is closed (the default branch is now `main`).

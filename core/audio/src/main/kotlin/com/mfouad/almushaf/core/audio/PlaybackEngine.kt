@@ -202,25 +202,19 @@ class PlaybackEngine @Inject constructor(
                 PlaybackState(
                     active = true, buffering = true, reciter = r, surah = from.surah, ayah = from.ayah,
                     speed = prefs.playbackSpeed, repeat = repeat ?: it.repeat, sleepAt = it.sleepAt,
-                    preparing = !reciters.isDownloaded(r.id, from.surah),
+                    preparing = false,
                 )
             }
             val casting = remote != null
-            // Recitation is played only from files whose checksum has been verified, so a surah
-            // that is not on the device yet is downloaded and checked first. When casting, the
-            // receiver fetches the file itself and does the same check there.
-            val ready = casting || downloads.ensureDownloaded(r.id, from.surah) { fraction ->
-                _state.update { it.copy(prepareProgress = fraction) }
-            }
-            if (!ready) {
-                _state.update { it.copy(preparing = false, buffering = false, playing = false, error = true) }
-                return@launch
-            }
+            // A surah already downloaded (and verified then) plays from the device. Anything else
+            // is streamed straight from its host so recitation starts at once (owner's decision):
+            // a streamed surah is not checksum-verified.
             _state.update { it.copy(preparing = false, prepareProgress = 0f) }
             firstSurah = from.surah
             // Queue this surah and those after it that are already verified on the device.
             var last = from.surah
-            if (casting) last = 114 else while (last < 114 && reciters.isDownloaded(r.id, last + 1)) last++
+            // The next surahs are queued so one runs into the other; the rest follow when these end.
+            last = if (casting) 114 else minOf(114, from.surah + 2)
             lastQueuedSurah = last
             // Shown under the surah's name in the car and the notification when a passage is set.
             val range = repeat ?: _state.value.repeat
@@ -235,7 +229,7 @@ class PlaybackEngine @Inject constructor(
             val items = (from.surah..last).map { s ->
                 MediaItem.Builder()
                     .setMediaId("${r.id}/$s")
-                    .setUri(if (casting) Uri.parse(r.url(s)) else Uri.fromFile(reciters.audioFile(r.id, s)))
+                    .setUri(if (!casting && reciters.isDownloaded(r.id, s)) Uri.fromFile(reciters.audioFile(r.id, s)) else Uri.parse(r.url(s)))
                     .setMimeType("audio/mpeg")
                     .setMediaMetadata(
                         MediaMetadata.Builder()
@@ -263,7 +257,7 @@ class PlaybackEngine @Inject constructor(
             }
             p.play()
             // Have the following surah ready by the time this one ends.
-            if (!casting && last < 114) downloads.enqueue(r.id, listOf(last + 1))
+            // Nothing is downloaded behind the listener's back; downloads are chosen in the recitations screen.
         }
     }
 
