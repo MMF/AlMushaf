@@ -150,3 +150,7 @@ Decisions taken while the owner was away. Each can be revisited.
     landscape).
 57. **Device tests run on the emulator only** (`ANDROID_SERIAL=emulator-5554`). They erase the
     app's data and Gradle uninstalls the app afterwards, so they must never run on a phone in use.
+58. **Turning back on a single page is the mirror of turning forward** (owner's request): the
+    page in view lifts from its right edge and folds to the left over the previous page. The
+    two-page layout still brings the turned leaf back over the spine.
+59. **The Home item always pops back to the home screen** at the bottom of the stack.
