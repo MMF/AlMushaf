@@ -93,6 +93,8 @@ fun HomeScreen(
     onOpenMemorize: () -> Unit,
     onOpenRecitations: () -> Unit = {},
     onOpenAyah: (surah: Int, ayah: Int) -> Unit = { _, _ -> },
+    /** The ready-made plans section, supplied by the app. */
+    plansSection: @Composable () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -174,6 +176,9 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+        item(key = "ready_plans") {
+            Column(Modifier.padding(bottom = spacing.lg)) { plansSection() }
         }
         item(key = "plans") {
             Column(Modifier.padding(horizontal = spacing.gutter).padding(bottom = spacing.lg), verticalArrangement = Arrangement.spacedBy(spacing.md)) {

@@ -86,3 +86,47 @@ Run these on a real phone (and a real TV for Cast) before a release.
 - [ ] Wi-Fi drop and return; app in background; ending the session returns audio to the phone at the same ayah.
 - [ ] A long surah (al-Baqarah) plays: the receiver verifies the file in memory and may fail on small devices.
 
+
+## Android Auto
+
+**Not tested with the Desktop Head Unit.** The DHU is not installed in this SDK
+(`extras/google/auto` is missing) and running it needs Android Auto's developer mode enabled by
+hand on a phone. What was tested instead: `CarLibraryTest` connects a media browser to the
+playback service, exactly as Android Auto does, and walks the tree, searches, asks for a surah
+by id and by spoken request, starts a plan, and sends the custom actions.
+
+To run the DHU yourself:
+1. Android Studio → SDK Manager → SDK Tools → "Android Auto Desktop Head Unit Emulator".
+2. On the phone: Android Auto settings → tap "Version" ten times → developer settings →
+   "Unknown sources" on; then the ⋮ menu → "Start head unit server".
+3. `adb forward tcp:5277 tcp:5277`, then run `~/Library/Android/sdk/extras/google/auto/desktop-head-unit`.
+
+### Checklist for a real car (or the DHU)
+- [ ] The app appears in the car's media sources with its icon.
+- [ ] Root shows, in order: Continue listening (after something was played), Ready-made plans,
+      Surahs, Juz, Reciters, Downloads. No list is cut short by the car.
+- [ ] Surahs → a group → a surah: it starts within a few seconds on a connection, at once when downloaded.
+- [ ] Now playing: surah name, reciter, ayah range for a plan or juz, and a picture.
+- [ ] Next / previous move by one ayah. The extra buttons: repeat (icon changes), previous surah,
+      next surah, change reciter, stop.
+- [ ] Voice: "Play Surah al-Kahf", "شغّل سورة الكهف", "Play Surah Yaseen by Sudais", "Play Juz 30".
+- [ ] "Continue listening" resumes the ayah where it stopped, also after the car was switched off.
+- [ ] A phone call: recitation pauses and resumes. A navigation prompt: it ducks or pauses and comes back.
+- [ ] Unplug and plug in again: playback state is right and nothing plays from the phone speaker by surprise.
+- [ ] No connection: the "No internet connection" entry shows at the top; Downloads still plays.
+- [ ] A plan (Ayat al-Kursi and the three surahs): each short surah repeats three times, then it stops.
+- [ ] Nothing on the car screen needs reading while driving: titles are short and not truncated.
+
+## Car mode on the phone
+- [ ] Opens from the player sheet ("Car mode"); play/pause, previous and next are easy to hit without looking.
+- [ ] Swipe left/right changes surah. "Choose" shows the same lists as the car. "Exit" leaves.
+- [ ] Portrait and landscape both lay out well; the screen stays on.
+- [ ] Settings → Car: choose your car's Bluetooth device; when it connects, a notification offers car mode.
+- [ ] Sleep mode (al-Mulk plan → Listen): screen is dim, recitation stops at the end of the surah.
+
+## Ready-made plans
+- [ ] Each plan starts with one tap from the home screen; Read opens the right page; Listen plays the right ayat.
+- [ ] Reminders ring at the chosen times, after a reboot too, and not when the plan was already done that day.
+- [ ] al-Kahf: marked done after reading all its pages on a Friday, or after listening to the end.
+- [ ] Pause and remove keep the history; starting again continues it.
+- [ ] Ramadan: the dates shown match your calendar; the one-day adjustment moves them.

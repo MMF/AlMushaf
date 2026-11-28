@@ -102,4 +102,7 @@
     <string name="privacy_changes_body">If the app ever changes what it stores or sends, this page will be updated in the same release and the date above will change.</string>
     <string name="privacy_contact_title">Contact</string>
     <string name="privacy_contact_body">Questions and reports: github.com/MMF/AlMushaf (Issues).</string>
+    <string name="settings_car">Car</string>
+    <string name="privacy_bluetooth_title">Bluetooth (optional)</string>
+    <string name="privacy_bluetooth_body">Only if you choose a Bluetooth device as your car in Settings: the app asks for the Bluetooth permission to list your paired devices, and remembers the one you pick so it can offer car mode when that device connects. The device\'s name and address stay on your phone. Listening in a car through Android Auto is handled by the Android Auto app on your phone.</string>
 </resources>

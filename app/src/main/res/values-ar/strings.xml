@@ -23,4 +23,7 @@
     <string name="widget_quick_description">افتح المصحف أو الفهرس أو البحث أو التلاوات</string>
     <string name="widget_hijri_title">التاريخ الهجري</string>
     <string name="widget_hijri_description">تاريخ اليوم بالتقويم الهجري</string>
+    <string name="car_notification_title">سيارتك متصلة</string>
+    <string name="car_notification_text">اضغط لفتح وضع السيارة</string>
+    <string name="car_channel">السيارة</string>
 </resources>

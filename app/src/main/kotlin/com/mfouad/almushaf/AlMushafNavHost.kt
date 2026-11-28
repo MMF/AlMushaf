@@ -54,6 +54,12 @@ import com.mfouad.almushaf.core.designsystem.Hairline
 import com.mfouad.almushaf.core.designsystem.LocalIsDark
 import com.mfouad.almushaf.core.designsystem.Motion
 import com.mfouad.almushaf.feature.audio.AudioRoute
+import com.mfouad.almushaf.feature.plans.CarModeRoute
+import com.mfouad.almushaf.feature.plans.CarModeScreen
+import com.mfouad.almushaf.feature.plans.PlanRoute
+import com.mfouad.almushaf.feature.plans.PlanScreen
+import com.mfouad.almushaf.feature.plans.PlansHomeSection
+import androidx.navigation.toRoute
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import com.mfouad.almushaf.feature.audio.CastButton
@@ -125,6 +131,8 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                 AppLink.Index -> navController.navigateTopLevel(IndexRoute())
                 AppLink.Search -> navController.navigateTopLevel(SearchRoute())
                 AppLink.Recitations -> navController.navigateTopLevel(AudioRoute)
+                is AppLink.Plan -> navController.navigate(PlanRoute(link.planId)) { launchSingleTop = true }
+                AppLink.CarMode -> navController.navigate(CarModeRoute()) { launchSingleTop = true }
             }
             onLinkHandled()
         }
@@ -144,6 +152,9 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
         if (item.route is ReaderRoute) navController.navigate(ReaderRoute()) else navController.navigateTopLevel(item.route)
     }
 
+    androidx.compose.runtime.CompositionLocalProvider(
+        com.mfouad.almushaf.feature.audio.LocalOpenCarMode provides { navController.navigate(CarModeRoute()) { launchSingleTop = true } },
+    ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
@@ -208,6 +219,13 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                     onOpenMemorize = { navController.navigate(MemorizeRoute) },
                     onOpenRecitations = { navController.navigateTopLevel(AudioRoute) },
                     onOpenAyah = { surah, ayah -> navController.navigate(ReaderRoute(surah = surah, ayah = ayah)) },
+                    plansSection = {
+                        PlansHomeSection(
+                            onOpenPlan = { navController.navigate(PlanRoute(it)) },
+                            onRead = { page -> navController.navigate(ReaderRoute(page = page)) { launchSingleTop = true } },
+                            onListen = { sleep -> if (sleep) navController.navigate(CarModeRoute(sleep = true)) },
+                        )
+                    },
                     modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                 )
             }
@@ -224,6 +242,7 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
             composable<SettingsRoute> {
                 SettingsScreen(
                     reciterAvatar = { com.mfouad.almushaf.feature.audio.ReciterAvatar(it, size = 40.dp) },
+                    carSettings = { com.mfouad.almushaf.feature.plans.CarBluetoothSetting() },
                     onOpenAbout = { navController.navigate(AboutRoute) },
                     onOpenPrivacy = { navController.navigate(com.mfouad.almushaf.feature.settings.PrivacyRoute) },
                     onOpenLibrary = { navController.navigate(LibraryRoute) },
@@ -235,7 +254,7 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
             composable<KhatmahRoute> {
                 KhatmahScreen(
                     onBack = { navController.popBackStack() },
-                    onRead = { page -> navController.openReader(ReaderRoute(page = page)) },
+                    onRead = { page -> navController.navigate(ReaderRoute(page = page)) { launchSingleTop = true } },
                     onOpenReminders = { navController.navigate(RemindersRoute) },
                 )
             }
@@ -249,6 +268,17 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
             }
             composable<ReviewRoute> { ReviewScreen(onBack = { navController.popBackStack() }) }
             composable<QuizRoute> { QuizScreen(onBack = { navController.popBackStack() }) }
+            composable<PlanRoute> { entry ->
+                PlanScreen(
+                    planId = entry.toRoute<PlanRoute>().planId,
+                    onBack = { navController.popBackStack() },
+                    onRead = { page -> navController.navigate(ReaderRoute(page = page)) { launchSingleTop = true } },
+                    onListen = { sleep -> if (sleep) navController.navigate(CarModeRoute(sleep = true)) },
+                )
+            }
+            composable<CarModeRoute> { entry ->
+                CarModeScreen(sleep = entry.toRoute<CarModeRoute>().sleep, onExit = { navController.popBackStack() })
+            }
             composable<TajweedRoute> { TajweedScreen(onBack = { navController.popBackStack() }) }
             composable<RemindersRoute> { RemindersScreen(onBack = { navController.popBackStack() }) }
             composable<LibraryRoute> { LibraryScreen(onBack = { navController.popBackStack() }) }
@@ -318,6 +348,7 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
         }
         }
       }
+    }
     }
 }
 

@@ -66,4 +66,5 @@
     <string name="audio_cast_mode_page">Mushaf page</string>
     <string name="audio_cast_translation">Translation on TV</string>
     <string name="audio_cast_translation_hint">A line of translation under the ayah</string>
+    <string name="audio_car_mode">Car mode</string>
 </resources>

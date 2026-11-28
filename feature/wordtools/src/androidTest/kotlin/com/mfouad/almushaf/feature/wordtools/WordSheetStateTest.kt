@@ -35,6 +35,9 @@ class WordSheetStateTest {
         assertThat(s.key).isEqualTo(AyahKey(1, 1))
         assertThat(s.words).hasSize(4)
         assertThat(s.words).isEqualTo(quran.words(1))
+        // Each word carries its meaning for the line under it.
+        assertThat(s.meanings).hasSize(4)
+        assertThat(s.meanings.all { it.isNotBlank() }).isTrue()
         assertThat(s.marker).isNotEmpty()
         assertThat(s.selected).isEqualTo(3)
         assertThat(s.loading).isFalse()

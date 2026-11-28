@@ -18,6 +18,8 @@ sealed interface AppLink {
     data object Index : AppLink
     data object Search : AppLink
     data object Recitations : AppLink
+    data class Plan(val planId: String) : AppLink
+    data object CarMode : AppLink
 
     companion object {
         fun from(intent: Intent?): AppLink? = when (intent?.getStringExtra(ReminderLinks.EXTRA_DESTINATION)) {
@@ -29,6 +31,8 @@ sealed interface AppLink {
             com.mfouad.almushaf.widget.DESTINATION_INDEX -> Index
             com.mfouad.almushaf.widget.DESTINATION_SEARCH -> Search
             com.mfouad.almushaf.widget.DESTINATION_AUDIO -> Recitations
+            ReminderLinks.DESTINATION_PLAN -> intent.getStringExtra(ReminderLinks.EXTRA_PLAN)?.let { Plan(it) }
+            com.mfouad.almushaf.widget.DESTINATION_CAR -> CarMode
             else -> null
         }
     }

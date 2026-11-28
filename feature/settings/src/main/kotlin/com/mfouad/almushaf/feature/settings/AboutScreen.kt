@@ -98,6 +98,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
             Source(R.string.privacy_device_title, R.string.privacy_device_body)
             Source(R.string.privacy_network_title, R.string.privacy_network_body)
             Source(R.string.privacy_permissions_title, R.string.privacy_permissions_body)
+            Source(R.string.privacy_bluetooth_title, R.string.privacy_bluetooth_body)
             Source(R.string.privacy_children_title, R.string.privacy_children_body)
             Source(R.string.privacy_changes_title, R.string.privacy_changes_body)
             Source(R.string.privacy_contact_title, R.string.privacy_contact_body)

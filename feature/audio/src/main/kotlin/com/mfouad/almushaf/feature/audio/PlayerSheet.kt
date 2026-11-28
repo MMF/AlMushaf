@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -44,6 +45,9 @@ import com.mfouad.almushaf.core.audio.cast.TvMode
 import com.mfouad.almushaf.core.designsystem.AppTheme
 import com.mfouad.almushaf.core.designsystem.isArabicUi
 import com.mfouad.almushaf.core.designsystem.localizedNumber
+
+/** Opens car mode; supplied by the app, null where car mode is not offered. */
+val LocalOpenCarMode = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
 
 /** Full playback controls: reciter, speed, repetition, sleep timer, follow-along. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -90,6 +94,19 @@ fun PlayerSheet(viewModel: PlayerViewModel, onDismiss: () -> Unit) {
                         tag = "tv_translation",
                         onChange = viewModel::setTvTranslation,
                     )
+                }
+            }
+            // For the road: a full-screen player with very large controls.
+            LocalOpenCarMode.current?.let { openCarMode ->
+                androidx.compose.material3.FilledTonalButton(
+                    onClick = {
+                        onDismiss()
+                        openCarMode()
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.gutter, vertical = 8.dp).testTag("player_car_mode"),
+                ) {
+                    Icon(androidx.compose.material.icons.Icons.Outlined.DirectionsCar, null)
+                    Text(stringResource(R.string.audio_car_mode), Modifier.padding(start = 8.dp))
                 }
             }
             Label(stringResource(R.string.audio_reciter))

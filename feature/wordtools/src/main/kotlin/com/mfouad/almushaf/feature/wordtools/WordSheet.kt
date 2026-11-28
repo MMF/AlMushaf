@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -165,27 +166,53 @@ private fun AyahWords(state: WordUiState, quranFont: FontFamily, onSelect: (Int)
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 8.dp).testTag("word_reference"),
         )
+        // The ayah on one line that scrolls sideways, each word with its meaning beneath it.
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        LaunchedEffect(state.ayahId, state.selected) {
+            if (state.selected > 0) listState.animateScrollToItem((state.selected - 2).coerceAtLeast(0))
+        }
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            FlowRow(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                state.words.forEachIndexed { i, text ->
+            androidx.compose.foundation.lazy.LazyRow(
+                state = listState,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("sheet_words"),
+                verticalAlignment = Alignment.Top,
+            ) {
+                items(state.words.size, key = { it }) { i ->
                     val position = i + 1
                     val chosen = position == state.selected
-                    Text(
-                        text = text,
-                        style = TextStyle(
-                            fontFamily = quranFont, fontSize = 25.sp, lineHeight = 46.sp,
-                            color = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
-                        ),
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
-                            .clip(MaterialTheme.shapes.small)
+                            .clip(MaterialTheme.shapes.medium)
                             .then(if (chosen) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
                             .clickable(role = Role.Button) { onSelect(position) }
                             .semantics { selected = chosen }
-                            .padding(horizontal = 5.dp)
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
                             .testTag("sheet_word_$position"),
-                    )
+                    ) {
+                        Text(
+                            text = state.words[i],
+                            style = TextStyle(
+                                fontFamily = quranFont, fontSize = 27.sp, lineHeight = 48.sp,
+                                color = if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            ),
+                        )
+                        val meaning = state.meanings.getOrNull(i).orEmpty()
+                        if (meaning.isNotBlank()) {
+                            Text(
+                                text = meaning,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                modifier = Modifier.widthIn(max = 120.dp),
+                            )
+                        }
+                    }
                 }
-                Text(state.marker, style = TextStyle(fontFamily = quranFont, fontSize = 25.sp, lineHeight = 46.sp, color = AppTheme.extra.gold), modifier = Modifier.padding(horizontal = 5.dp))
+                item(key = "marker") {
+                    Text(state.marker, style = TextStyle(fontFamily = quranFont, fontSize = 27.sp, lineHeight = 48.sp, color = AppTheme.extra.gold), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                }
             }
         }
         Hairline()

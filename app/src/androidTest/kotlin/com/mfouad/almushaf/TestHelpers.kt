@@ -5,6 +5,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 
@@ -58,4 +59,19 @@ fun androidx.compose.ui.test.SemanticsNodeInteraction.performTouchInputLongPress
 fun AppRule.showListChrome() {
     if (!exists("reader_top_bar")) tapBesideAyah(1)
     awaitTag("reader_top_bar")
+}
+
+/** Scrolls the home list to a card, waiting for sections whose data arrives a moment after the screen. */
+fun AppRule.scrollHomeTo(tag: String) {
+    awaitTag("home")
+    val end = System.currentTimeMillis() + TIMEOUT
+    while (true) {
+        try {
+            onNodeWithTag("home").performScrollToNode(hasTestTag(tag))
+            return
+        } catch (e: AssertionError) {
+            if (System.currentTimeMillis() > end) throw e
+            Thread.sleep(300)
+        }
+    }
 }

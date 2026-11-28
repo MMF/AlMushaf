@@ -25,4 +25,7 @@
     <string name="widget_quick_description">Open the mushaf, the index, search or recitations</string>
     <string name="widget_hijri_title">Hijri date</string>
     <string name="widget_hijri_description">Today in the Hijri calendar</string>
+    <string name="car_notification_title">Your car is connected</string>
+    <string name="car_notification_text">Tap to open car mode</string>
+    <string name="car_channel">Car</string>
 </resources>

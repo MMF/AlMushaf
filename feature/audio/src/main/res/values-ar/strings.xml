@@ -66,4 +66,5 @@
     <string name="audio_cast_mode_page">صفحة المصحف</string>
     <string name="audio_cast_translation">الترجمة على التلفاز</string>
     <string name="audio_cast_translation_hint">سطر ترجمة تحت الآية</string>
+    <string name="audio_car_mode">وضع السيارة</string>
 </resources>

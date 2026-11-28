@@ -46,3 +46,38 @@ dependence on those APIs staying as they are.
 - The tajweed colour overlay: spot-check against a printed tajweed mushaf.
 - The 40 ayah-of-the-day references (`DailyAyah`).
 - Arabic interface wording throughout.
+
+## Ruqyah plan: proposed list, waiting for confirmation
+
+The plan exists in the catalog (`plans/catalog.json`, id `ruqyah`) with **no ayat and
+`approved: false`**, so it is not shown anywhere. I did not compose a list. The proposal below
+is taken from Sheikh Abdul-Aziz Ibn Baz's fatwas on his official site (read 28 November 2026).
+Both fatwas are about treating sihr, not a general-purpose list.
+
+Source 1: "العلاج لمن به صرف أو عطف أو سحر", Majmu' Fatawa 8/144,
+https://binbaz.org.sa/fatwas/2096 . The page lists, in this order:
+
+1. al-Fatihah (surah 1)
+2. Ayat al-Kursi (2:255)
+3. al-A'raf 7:106–122
+4. Yunus 10:79–82
+5. Ta-Ha 20:65–69
+6. al-Kafirun (surah 109)
+7. al-Ikhlas, al-Falaq, an-Nas (112, 113, 114), three times each
+
+followed by two supplications that are not Quran (not included: the plan is recitation only).
+
+Source 2: "الدواء الشرعي للسحر", Majmu' Fatawa 6/368, https://binbaz.org.sa/fatwas/1694 .
+The same list, except that the ayat of al-A'raf are **7:117–119**.
+
+Surah numbers for the named surahs were identified by me; the ayah ranges are printed on the
+pages.
+
+**Decisions needed:**
+
+1. Accept this source and list, or name another (the Permanent Committee and Ibn Uthaymeen were
+   not searched).
+2. al-A'raf 7:106–122 (source 1) or 7:117–119 (source 2).
+3. Whether a list given for sihr should be offered under the general title "الرقية الشرعية".
+
+On confirmation the segments go into the catalog and `approved` becomes true; no code changes.

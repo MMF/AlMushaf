@@ -213,3 +213,29 @@ Decisions taken while the owner was away. Each can be revisited.
     downloads. A request from a car or the assistant is resolved to a library id and played by
     the app's own player, so audio is still verified before it is played (it is downloaded
     first, not streamed).
+81. **Ready-made plans are data** (`plans/catalog.json`): id, kind, rhythm, titles, description,
+    segments (surah or ayah range with a repeat count), reminder times, sleep mode, loop option,
+    approval flag. Adding a plan to the file adds it to the home screen, reminders, the car
+    library and car mode with no code.
+82. **Plan descriptions make no claims of virtue.** Hadith texts and references are kept in
+    `docs/plan-texts-review.md` and are not shown until approved.
+83. **The ruqyah plan is in the catalog without ayat and unapproved**, so it is hidden. Its list
+    is proposed from a named source in `docs/content-status.md`.
+84. **Ramadan starts on 1 Ramadan of the Umm al-Qura calendar** as the platform's calendar data
+    (ICU) gives it, shifted by -1, 0 or +1 day at the user's choice. Enabled before Ramadan, the
+    khatmah starts on the first day; enabled during it, it starts today and the remaining days
+    are the goal (so the daily portion grows: that is the catch-up). "Two khatmat" gives each
+    half of the days; the second is started when the first is finished.
+85. **A recitation plan is done for the day** when its playlist was heard to the end, or when
+    every page holding its ayat was shown in the reader that day. Listening on a day it is not
+    due is still recorded. A streak counts consecutive due days and is not broken by today
+    still being open.
+86. **Plan reminders are ordinary reminders** (type PLAN), so they survive reboot and Doze like
+    the others; they stay silent when the plan is paused, removed, or already done that day.
+    They are left out of backups and rebuilt from the plan's state.
+87. **Car mode cannot open by itself when the car connects**: Android does not let an app start
+    a screen from the background. A notification offers it with one tap.
+88. **Sleep mode is car mode with the screen dimmed**; the plan's playlist stops by itself at the
+    end of the surah.
+89. **Opening the reader from a plan is done directly in the tap handler.** Doing it from a
+    coroutine left a navigation entry half-created and crashed when the activity closed.

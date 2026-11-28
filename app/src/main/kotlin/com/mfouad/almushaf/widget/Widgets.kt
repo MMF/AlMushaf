@@ -283,6 +283,7 @@ class HijriDateWidget : GlanceAppWidget() {
 }
 
 const val DESTINATION_HOME = "home"
+const val DESTINATION_CAR = "car"
 const val DESTINATION_INDEX = "index"
 const val DESTINATION_SEARCH = "search"
 const val DESTINATION_AUDIO = "audio"

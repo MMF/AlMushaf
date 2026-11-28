@@ -98,6 +98,8 @@ data class PlanOverview(
     val khatmah: KhatmahStatus? = null,
     /** For the Ramadan plan: the month it is set for. */
     val ramadan: RamadanPeriod? = null,
+    /** The page the plan's reading opens on now. */
+    val readingPage: Int? = null,
 ) {
     val enabled: Boolean get() = state?.enabled == true
     val paused: Boolean get() = state?.paused == true
@@ -157,6 +159,7 @@ class PlanRepository @Inject constructor(
                 history = history,
                 khatmah = khatmah,
                 ramadan = if (plan.rhythm == PlanRhythm.RAMADAN) UmmAlQura.period(today, state?.moonAdjustment ?: 0) else null,
+                readingPage = if (state?.enabled == true) readingPage(plan.id) else null,
             )
         }
     }

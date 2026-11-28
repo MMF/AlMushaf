@@ -28,6 +28,8 @@ data class WordUiState(
     val key: AyahKey? = null,
     /** The complete ayah, word by word (index 0 = position 1), and its ayah-number marker. */
     val words: List<String> = emptyList(),
+    /** The meaning shown under each word, in the same order as [words]. */
+    val meanings: List<String> = emptyList(),
     val marker: String = "",
     /** 1-based position of the highlighted word. */
     val selected: Int = 0,
@@ -78,6 +80,7 @@ class WordViewModel @Inject constructor(
                 ayahId = ayahId,
                 key = key,
                 words = ayahWords,
+                meanings = quran.wordMeanings(ayahId),
                 marker = ayah?.text?.let { com.mfouad.almushaf.core.model.QuranText.displayWords(it).lastOrNull() }.orEmpty(),
                 surahs = quran.surahs(),
                 topics = if (topics.available && key != null) topics.topicsOf(key) else emptyList(),

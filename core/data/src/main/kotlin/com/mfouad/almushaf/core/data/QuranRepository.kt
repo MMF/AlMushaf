@@ -68,6 +68,9 @@ class QuranRepository @Inject constructor(
      */
     suspend fun words(ayahId: Int): List<String> = dao.words(ayahId).map { it.textQpc }
 
+    /** The word-by-word meaning of each word of an ayah (English, from the word dataset), in order. */
+    suspend fun wordMeanings(ayahId: Int): List<String> = dao.words(ayahId).map { it.meaningEn }
+
     suspend fun quarterStarts(): List<Ayah> = dao.quarterStarts().map { it.toModel() }
 
     suspend fun sajdas(): List<Ayah> = dao.sajdas().map { it.toModel() }

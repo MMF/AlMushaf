@@ -24,6 +24,8 @@ class PlanningFlowTest {
     @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
 
     @Test fun aKhatmahGivesADailyPortionThatCanBeMarkedRead() {
+        rule.awaitTag("home")
+        rule.onNodeWithTag("home").performScrollToNode(androidx.compose.ui.test.hasTestTag("wird_card"))
         rule.clickTag("wird_card")
         rule.clickTag("khatmah_new")
         rule.awaitTag("khatmah_amount")

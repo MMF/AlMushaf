@@ -80,6 +80,7 @@ import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -103,6 +104,8 @@ import com.mfouad.almushaf.core.designsystem.R as DesignR
 fun SettingsScreen(
     /** Draws a reciter's photograph in the reciter picker; supplied by the app. */
     reciterAvatar: @Composable (com.mfouad.almushaf.core.audio.Reciter) -> Unit = {},
+    /** Car settings (the Bluetooth device that opens car mode), supplied by the app. */
+    carSettings: @Composable () -> Unit = {},
     onOpenAbout: () -> Unit,
     onOpenPrivacy: () -> Unit = {},
     onOpenLibrary: () -> Unit,
@@ -328,6 +331,7 @@ fun SettingsScreen(
                     tag = "wifi_only",
                 )
             }
+            Group(stringResource(R.string.settings_car), Icons.Outlined.DirectionsCar) { carSettings() }
             Group(stringResource(R.string.settings_library), Icons.Outlined.LibraryBooks) {
                 LinkRow(stringResource(R.string.settings_library_manage), tag = "settings_library", onClick = onOpenLibrary)
             }

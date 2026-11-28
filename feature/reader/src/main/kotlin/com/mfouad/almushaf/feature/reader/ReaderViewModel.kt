@@ -97,6 +97,7 @@ class ReaderViewModel @Inject constructor(
     private val library: LibraryRepository,
     private val tajweed: TajweedRepository,
     private val cast: CastController,
+    private val plans: com.mfouad.almushaf.core.data.PlanRepository,
 ) : ViewModel() {
 
     /** What the reciter is on right now; drives ayah and word highlighting and page following. */
@@ -216,6 +217,8 @@ class ReaderViewModel @Inject constructor(
         if (!s.ready) return
         // A connected TV turns its page with the phone.
         cast.onReaderPage(page)
+        // A running plan (al-Kahf on Friday…) counts this page towards today's reading.
+        viewModelScope.launch { plans.onPageShown(page) }
         prefetchAround(page)
         saveJob?.cancel()
         saveJob = viewModelScope.launch {
