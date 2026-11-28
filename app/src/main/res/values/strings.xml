@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AlMushaf</string>
+    <!-- The launcher name is Arabic whatever the device language. -->
+    <string name="app_name" translatable="false">المصحف</string>
     <string name="nav_home">Home</string>
     <string name="nav_index">Index</string>
     <string name="nav_settings">Settings</string>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">المصحف</string>
     <string name="nav_home">الرئيسية</string>
     <string name="nav_index">الفهرس</string>
     <string name="nav_settings">الإعدادات</string>
