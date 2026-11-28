@@ -13,4 +13,5 @@
         <item quantity="other">%1$d passages are due for review today.</item>
     </plurals>
     <string name="reminder_review_none">Nothing is due. A good time to memorise something new.</string>
+    <string name="reminder_plan_text">It is time for your plan. Tap to read or listen.</string>
 </resources>

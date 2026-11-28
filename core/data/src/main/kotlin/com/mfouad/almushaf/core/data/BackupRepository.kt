@@ -117,7 +117,7 @@ class BackupRepository @Inject constructor(
                     BackupFile.MemoCardRow(it.id, it.surah, it.fromAyah, it.toAyah, it.page, it.intervalDays, it.ease, it.reps, it.lapses, it.dueDay, it.lastReviewDay, it.createdDay)
                 },
                 memoReviews = dao.memoReviews().map { BackupFile.MemoReviewRow(it.id, it.cardId, it.day, it.grade) },
-                reminders = dao.reminders().map { BackupFile.ReminderRow(it.id, it.type, it.hour, it.minute, it.daysMask, it.enabled, it.khatmahId) },
+                reminders = dao.reminders().filter { it.planId == null }.map { BackupFile.ReminderRow(it.id, it.type, it.hour, it.minute, it.daysMask, it.enabled, it.khatmahId) },
             ),
         )
     }

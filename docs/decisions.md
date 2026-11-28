@@ -182,3 +182,8 @@ Decisions taken while the owner was away. Each can be revisited.
 70. **Five widgets:** continue reading, today's wird, ayah of the day, shortcuts, Hijri date.
 71. **The self-test no longer asks to put ayat in order** (owner's request). It asks to complete
     an ayah and what comes next.
+72. **In the tafsir panel the ayah folds away while the commentary is scrolled** and returns when
+    scrolling back, so a long tafsir gets the height.
+73. **The reader's bottom bar is the page slider above the app's main navigation bar.** The
+    list/page switch moved to the top bar beside the bookmark and appearance buttons; the
+    separate "Index" link is gone because the navigation bar has it.

@@ -155,4 +155,42 @@ data class ReminderEntity(
     @ColumnInfo(name = "days_mask") val daysMask: Int,
     val enabled: Boolean,
     @ColumnInfo(name = "khatmah_id") val khatmahId: Long?,
+    /** Ready-made plan a type-3 reminder belongs to. */
+    @ColumnInfo(name = "plan_id") val planId: String? = null,
+)
+
+/** What the user chose for a ready-made plan. Kept when the plan is removed, so its history stays meaningful. */
+@Entity(tableName = "plan_state")
+data class PlanStateEntity(
+    @PrimaryKey @ColumnInfo(name = "plan_id") val planId: String,
+    val enabled: Boolean,
+    val paused: Boolean,
+    @ColumnInfo(name = "enabled_day") val enabledDay: Long,
+    /** Comma-separated minutes after midnight. */
+    @ColumnInfo(name = "reminder_times") val reminderTimes: String,
+    @ColumnInfo(name = "repeat_override") val repeatOverride: Int?,
+    val loop: Boolean,
+    @ColumnInfo(name = "ramadan_pace") val ramadanPace: Int,
+    @ColumnInfo(name = "custom_days") val customDays: Int,
+    @ColumnInfo(name = "moon_adjustment") val moonAdjustment: Int,
+    @ColumnInfo(name = "khatmah_id") val khatmahId: Long?,
+)
+
+/** One time a plan was done. Never deleted with the plan. */
+@Entity(tableName = "plan_completion", indices = [Index(value = ["plan_id", "day"])])
+data class PlanCompletionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "plan_id") val planId: String,
+    val day: Long,
+    /** 0 read, 1 listened. */
+    val source: Int,
+    val at: Long,
+)
+
+/** Pages of a plan's reading shown on a day; the reading counts when all of them have been. */
+@Entity(tableName = "plan_reading", primaryKeys = ["plan_id", "day", "page"])
+data class PlanReadingEntity(
+    @ColumnInfo(name = "plan_id") val planId: String,
+    val day: Long,
+    val page: Int,
 )

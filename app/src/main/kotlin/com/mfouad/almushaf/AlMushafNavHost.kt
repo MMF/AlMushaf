@@ -152,20 +152,7 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                 Column {
                     MiniPlayer()
                     if (!wide) Hairline()
-                    if (!wide) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-                        topLevel.forEach { item ->
-                            val selected = destination?.hasRoute(item.route::class) == true
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { openTopLevel(item) },
-                                icon = { Icon(if (selected) item.selectedIcon else item.icon, null) },
-                                // Labels stay on one line.
-                                label = { Text(stringResource(item.label), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
-                                colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),
-                                modifier = Modifier.testTag(item.tag),
-                            )
-                        }
-                    }
+                    if (!wide) MainNavBar(destination, openTopLevel)
                 }
             }
         },
@@ -295,6 +282,8 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                     onOpenIndex = { navController.navigate(IndexRoute()) },
                     miniPlayer = { MiniPlayer() },
                     castButton = { CastButton() },
+                    // The same bar as everywhere else, so any section is one tap from the page.
+                    navBar = { MainNavBar(destination, openTopLevel) },
                     tafsir = { key, asPane, onClose, onAyahChanged ->
                         val manage = { navController.navigate(LibraryRoute) }
                         if (asPane) {
@@ -329,6 +318,26 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
         }
         }
       }
+    }
+}
+
+/** The app's main navigation bar; also shown inside the reader when its bars are visible. */
+@Composable
+private fun MainNavBar(destination: androidx.navigation.NavDestination?, onOpen: (TopLevel) -> Unit) {
+    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+        topLevel.forEach { item ->
+            val selected = destination?.hasRoute(item.route::class) == true
+            NavigationBarItem(
+                selected = selected,
+                // Already in the mushaf: its own item does nothing there.
+                onClick = { if (!(selected && item.route is ReaderRoute)) onOpen(item) },
+                icon = { Icon(if (selected) item.selectedIcon else item.icon, null) },
+                // Labels stay on one line.
+                label = { Text(stringResource(item.label), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+                colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),
+                modifier = Modifier.testTag(item.tag),
+            )
+        }
     }
 }
 

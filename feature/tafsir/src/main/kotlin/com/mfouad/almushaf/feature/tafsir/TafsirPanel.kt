@@ -43,6 +43,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -123,6 +124,28 @@ fun TafsirPanel(
     LaunchedEffect(state.key) { state.key?.let { if (it != key) onAyahChanged(it) } }
     val quranFont = remember { FontFamily(viewModel.quranTypeface) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // A long commentary gets the room: reading on (scrolling the text up) folds the ayah away,
+    // and scrolling back the other way brings it out again.
+    val scroll = rememberScrollState()
+    var showAyah by remember { mutableStateOf(true) }
+    LaunchedEffect(state.key, state.primary?.pack) {
+        scroll.scrollTo(0)
+        showAyah = true
+    }
+    LaunchedEffect(scroll) {
+        var anchor = 0
+        snapshotFlow { scroll.value }.collect { value ->
+            val threshold = 48
+            when {
+                value <= 0 -> { showAyah = true; anchor = 0 }
+                value > anchor + threshold -> { showAyah = false; anchor = value }
+                value < anchor - threshold -> { showAyah = true; anchor = value }
+                // Keep the anchor at the furthest point reached in the current direction.
+                !showAyah && value > anchor -> anchor = value
+                showAyah && value < anchor -> anchor = value
+            }
+        }
+    }
 
     Column(
         modifier
@@ -158,14 +181,16 @@ fun TafsirPanel(
                 IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, stringResource(DesignR.string.common_close)) }
             }
         }
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            Text(
-                text = state.ayahText,
-                style = TextStyle(fontFamily = quranFont, fontSize = 22.sp, lineHeight = 42.sp, color = MaterialTheme.colorScheme.onSurface),
-                maxLines = 4,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.gutter, vertical = 4.dp),
-            )
+        androidx.compose.animation.AnimatedVisibility(visible = showAyah) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Text(
+                    text = state.ayahText,
+                    style = TextStyle(fontFamily = quranFont, fontSize = 22.sp, lineHeight = 42.sp, color = MaterialTheme.colorScheme.onSurface),
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.gutter, vertical = 4.dp).testTag("tafsir_ayah"),
+                )
+            }
         }
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
@@ -186,7 +211,7 @@ fun TafsirPanel(
         if (primary != null) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 if (secondary == null) {
-                    Pane(primary, state.fontScale, viewModel::retry, Modifier.fillMaxSize(), showTitle = false)
+                    Pane(primary, state.fontScale, viewModel::retry, Modifier.fillMaxSize(), showTitle = false, scroll = scroll)
                 } else if (maxWidth >= 560.dp) {
                     // Wide enough: the two works side by side.
                     Row(Modifier.fillMaxSize()) {
@@ -262,9 +287,9 @@ private fun PackPicker(
 }
 
 @Composable
-private fun Pane(pane: PaneState, fontScale: Float, onRetry: () -> Unit, modifier: Modifier, showTitle: Boolean) {
+private fun Pane(pane: PaneState, fontScale: Float, onRetry: () -> Unit, modifier: Modifier, showTitle: Boolean, scroll: androidx.compose.foundation.ScrollState = rememberScrollState()) {
     val direction = if (pane.pack.language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
-    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = AppTheme.spacing.gutter, vertical = 12.dp)) {
+    Column(modifier.verticalScroll(scroll).padding(horizontal = AppTheme.spacing.gutter, vertical = 12.dp)) {
         if (showTitle) {
             Text(pane.pack.displayName(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = 8.dp))
         }

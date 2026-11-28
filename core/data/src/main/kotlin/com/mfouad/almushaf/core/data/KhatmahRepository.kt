@@ -50,11 +50,12 @@ class KhatmahRepository @Inject constructor(
         )
     }
 
-    suspend fun create(name: String, goalDays: Int, startPage: Int = 1, endPage: Int = 604): Long =
+    suspend fun create(name: String, goalDays: Int, startPage: Int = 1, endPage: Int = 604, startDay: Long? = null): Long =
         dao.insert(
             KhatmahEntity(
                 name = name.trim(),
-                startDay = time.today(),
+                // A plan may be set up ahead of its first day (a Ramadan khatmah enabled in Sha'ban).
+                startDay = startDay ?: time.today(),
                 goalDays = goalDays.coerceIn(1, 3650),
                 startPage = startPage,
                 endPage = endPage,

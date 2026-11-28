@@ -81,6 +81,7 @@ class ReminderRepository @Inject constructor(
             daysMask = ReminderSchedule.toMask(if (reminder.type == ReminderType.KAHF) setOf(DayOfWeek.FRIDAY) else reminder.days),
             enabled = reminder.enabled,
             khatmahId = reminder.khatmahId,
+            planId = reminder.planId,
         )
         val rowId = dao.upsert(entity)
         val id = if (reminder.id == 0L) rowId else reminder.id
@@ -122,5 +123,6 @@ class ReminderRepository @Inject constructor(
         days = ReminderSchedule.fromMask(daysMask),
         enabled = enabled,
         khatmahId = khatmahId,
+        planId = planId,
     )
 }

@@ -30,6 +30,7 @@ internal interface ReminderEntryPoint {
     fun reminders(): ReminderRepository
     fun khatmat(): KhatmahRepository
     fun memorisation(): MemorisationRepository
+    fun plans(): com.mfouad.almushaf.core.data.PlanRepository
 }
 
 private fun entryPoint(context: Context) =
@@ -81,6 +82,8 @@ object ReminderLinks {
     const val DESTINATION_WIRD = "wird"
     const val DESTINATION_KAHF = "kahf"
     const val DESTINATION_REVIEW = "review"
+    const val DESTINATION_PLAN = "plan"
+    const val EXTRA_PLAN = "almushaf.plan"
 }
 
 internal object ReminderNotifier {
@@ -130,6 +133,19 @@ internal object ReminderNotifier {
                     context.getString(R.string.reminder_review_none)
                 }
                 launch.putExtra(ReminderLinks.EXTRA_DESTINATION, ReminderLinks.DESTINATION_REVIEW)
+            }
+            ReminderType.PLAN -> {
+                val planId = reminder.planId ?: return
+                val plan = ep.plans().definition(planId) ?: return
+                // A paused or removed plan stays quiet, and so does one already done today.
+                if (ep.plans().state(planId)?.active != true || ep.plans().doneToday(planId)) return
+                val arabic = context.resources.configuration.locales[0].language == "ar"
+                title = if (arabic) plan.titleAr else plan.titleEn
+                text = context.getString(R.string.reminder_plan_text)
+                launch.putExtra(ReminderLinks.EXTRA_DESTINATION, ReminderLinks.DESTINATION_PLAN)
+                launch.putExtra(ReminderLinks.EXTRA_PLAN, planId)
+                // Distinct data so reminders of different plans do not share one pending intent.
+                launch.data = android.net.Uri.parse("almushaf://plan/$planId")
             }
         }
         val content = PendingIntent.getActivity(

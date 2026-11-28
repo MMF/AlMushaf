@@ -80,6 +80,9 @@ object DatabaseModule {
     fun reminderDao(db: UserDatabase): ReminderDao = db.reminderDao()
 
     @Provides
+    fun planDao(db: UserDatabase): com.mfouad.almushaf.core.database.user.PlanDao = db.planDao()
+
+    @Provides
     fun backupDao(db: UserDatabase): BackupDao = db.backupDao()
 }
 

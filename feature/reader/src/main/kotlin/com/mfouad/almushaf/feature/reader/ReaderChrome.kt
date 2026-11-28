@@ -58,6 +58,8 @@ internal fun ReaderTopBar(
     onToggleBookmark: () -> Unit,
     onAppearance: () -> Unit,
     castButton: @Composable () -> Unit = {},
+    readerMode: ReaderMode = ReaderMode.PAGE,
+    onToggleMode: () -> Unit = {},
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.97f), modifier = Modifier.testTag("reader_top_bar")) {
         Column {
@@ -82,6 +84,14 @@ internal fun ReaderTopBar(
                     )
                 }
                 castButton()
+                // Switches between the mushaf page and the list of ayat.
+                IconButton(onClick = onToggleMode, modifier = Modifier.testTag("reader_toggle_mode")) {
+                    if (readerMode == ReaderMode.PAGE) {
+                        Icon(Icons.AutoMirrored.Outlined.ViewList, stringResource(R.string.reader_mode_list))
+                    } else {
+                        Icon(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.reader_mode_page))
+                    }
+                }
                 IconButton(onClick = onToggleBookmark, modifier = Modifier.testTag("reader_bookmark_page")) {
                     if (bookmarked) {
                         Icon(Icons.Filled.Bookmark, stringResource(R.string.reader_remove_page_bookmark), tint = AppTheme.extra.gold)
@@ -104,8 +114,8 @@ internal fun ReaderBottomBar(
     pageCount: Int,
     readerMode: ReaderMode,
     onPageSelected: (Int) -> Unit,
-    onOpenIndex: () -> Unit,
-    onToggleMode: () -> Unit,
+    /** The app's main navigation (home, index, mushaf, search, settings), supplied by the app. */
+    navBar: @Composable () -> Unit = {},
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.97f), modifier = Modifier.testTag("reader_bottom_bar")) {
         Column {
@@ -113,8 +123,9 @@ internal fun ReaderBottomBar(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.displayCutout))
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    // The navigation bar below keeps clear of the system's own bar.
+                    .windowInsetsPadding(WindowInsets.displayCutout)
+                    .padding(horizontal = 16.dp).padding(top = 8.dp),
             ) {
                 var dragging by remember { mutableFloatStateOf(-1f) }
                 val shown = if (dragging >= 0f) dragging.roundToInt() else page
@@ -139,22 +150,8 @@ internal fun ReaderBottomBar(
                         modifier = Modifier.padding(start = 12.dp),
                     )
                 }
-                Row(Modifier.fillMaxWidth()) {
-                    TextButton(onClick = onOpenIndex, modifier = Modifier.weight(1f).testTag("reader_open_index")) {
-                        Icon(Icons.Outlined.FormatListNumbered, null)
-                        Text(stringResource(R.string.reader_index), Modifier.padding(start = 8.dp))
-                    }
-                    TextButton(onClick = onToggleMode, modifier = Modifier.weight(1f).testTag("reader_toggle_mode")) {
-                        if (readerMode == ReaderMode.PAGE) {
-                            Icon(Icons.AutoMirrored.Outlined.ViewList, null)
-                            Text(stringResource(R.string.reader_mode_list), Modifier.padding(start = 8.dp))
-                        } else {
-                            Icon(Icons.AutoMirrored.Outlined.MenuBook, null)
-                            Text(stringResource(R.string.reader_mode_page), Modifier.padding(start = 8.dp))
-                        }
-                    }
-                }
             }
+            navBar()
         }
     }
 }

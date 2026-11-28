@@ -264,3 +264,137 @@ class AutoScrollTest {
         assertThat(AutoScrollMath.followOffset(400, 3000, 5000, 5000)).isEqualTo(0f)
     }
 }
+
+class PlansTest {
+    private fun d(y: Int, m: Int, day: Int) = java.time.LocalDate.of(y, m, day)
+
+    /** Umm al-Qura dates used as fixtures: 1 Ramadan 1446 = 1 March 2025 (29 days), 1447 = 18 February 2026 (30 days). */
+    private val calendar: (Int) -> Pair<java.time.LocalDate, Int> = { year ->
+        when (year) {
+            1446 -> d(2025, 3, 1) to 29
+            1447 -> d(2026, 2, 18) to 30
+            1448 -> d(2027, 2, 8) to 30
+            else -> d(2028, 1, 28).plusDays((year - 1449) * 354L) to 30
+        }
+    }
+    private val yearOf: (java.time.LocalDate) -> Int = { date ->
+        when {
+            date.isBefore(d(2025, 6, 27)) -> 1446
+            date.isBefore(d(2026, 6, 17)) -> 1447
+            date.isBefore(d(2027, 6, 7)) -> 1448
+            else -> 1449
+        }
+    }
+    private fun period(today: java.time.LocalDate, adjust: Int = 0) = RamadanPlanner.period(today, adjust, yearOf, calendar)
+
+    @org.junit.Test fun beforeRamadanTheNextOneIsChosenAndItStartsOnItsFirstDay() {
+        val p = period(d(2026, 1, 10))
+        org.junit.Assert.assertEquals(1447, p.hijriYear)
+        org.junit.Assert.assertEquals(d(2026, 2, 18), p.firstDay)
+        org.junit.Assert.assertEquals(d(2026, 3, 19), p.lastDay)
+        org.junit.Assert.assertEquals(d(2026, 2, 18), RamadanPlanner.startDay(p, d(2026, 1, 10)))
+        org.junit.Assert.assertEquals(30, RamadanPlanner.goalDays(p, d(2026, 1, 10), RamadanPace.ONE_KHATMAH, 0))
+        org.junit.Assert.assertEquals(15, RamadanPlanner.goalDays(p, d(2026, 1, 10), RamadanPace.TWO_KHATMAT, 0))
+        org.junit.Assert.assertEquals(10, RamadanPlanner.goalDays(p, d(2026, 1, 10), RamadanPace.CUSTOM, 10))
+    }
+
+    @org.junit.Test fun duringRamadanItStartsTodayAndTheRemainingDaysAreTheGoal() {
+        val today = d(2026, 2, 27) // the 10th
+        val p = period(today)
+        org.junit.Assert.assertTrue(today in p)
+        org.junit.Assert.assertEquals(10, p.dayNumber(today))
+        org.junit.Assert.assertEquals(today, RamadanPlanner.startDay(p, today))
+        // 21 days are left including today: one khatmah must fit in them.
+        org.junit.Assert.assertEquals(21, RamadanPlanner.goalDays(p, today, RamadanPace.ONE_KHATMAH, 0))
+        org.junit.Assert.assertEquals(11, RamadanPlanner.goalDays(p, today, RamadanPace.TWO_KHATMAT, 0))
+        // The last day still gives one day.
+        org.junit.Assert.assertEquals(1, RamadanPlanner.goalDays(p, p.lastDay, RamadanPace.ONE_KHATMAH, 0))
+    }
+
+    @org.junit.Test fun afterRamadanTheFollowingYearIsChosen() {
+        org.junit.Assert.assertEquals(1448, period(d(2026, 3, 20)).hijriYear)
+        org.junit.Assert.assertEquals(1447, period(d(2026, 3, 19)).hijriYear)
+        // Shortly after the Hijri new year the coming Ramadan is that new year's.
+        org.junit.Assert.assertEquals(1448, period(d(2026, 7, 1)).hijriYear)
+    }
+
+    @org.junit.Test fun moonSightingMovesTheMonthByOneDayEitherWay() {
+        org.junit.Assert.assertEquals(d(2026, 2, 19), period(d(2026, 1, 1), +1).firstDay)
+        org.junit.Assert.assertEquals(d(2026, 2, 17), period(d(2026, 1, 1), -1).firstDay)
+        org.junit.Assert.assertEquals(d(2026, 2, 19), period(d(2026, 1, 1), +5).firstDay)
+        // With the month a day later, 18 February is still before Ramadan.
+        org.junit.Assert.assertFalse(d(2026, 2, 18) in period(d(2026, 2, 18), +1))
+        // A 29-day month keeps its length when shifted.
+        org.junit.Assert.assertEquals(29, period(d(2025, 2, 1), +1).lengthDays)
+    }
+
+    private fun plan(rhythm: PlanRhythm, weekday: java.time.DayOfWeek? = null) = PlanDefinition(
+        "p", PlanKind.RECITATION, rhythm, "", "", "", "", listOf(PlanSegment(AyahKey(18, 1), AyahKey(18, 110))), weekday, listOf(540),
+    )
+
+    @org.junit.Test fun weeklyPlanIsDueOnItsDayAndRemindedOnlyThen() {
+        val kahf = plan(PlanRhythm.WEEKLY, java.time.DayOfWeek.FRIDAY)
+        org.junit.Assert.assertTrue(PlanSchedule.isDue(kahf, d(2026, 11, 27))) // a Friday
+        org.junit.Assert.assertFalse(PlanSchedule.isDue(kahf, d(2026, 11, 28)))
+        org.junit.Assert.assertEquals(setOf(java.time.DayOfWeek.FRIDAY), PlanSchedule.reminderDays(kahf))
+        org.junit.Assert.assertEquals(d(2026, 11, 27), PlanSchedule.lastDueOnOrBefore(kahf, d(2026, 12, 3)))
+        org.junit.Assert.assertEquals(d(2026, 11, 20), PlanSchedule.previousDue(kahf, d(2026, 11, 27)))
+        // The reminder system rings it at the chosen time on the next Friday.
+        val reminder = Reminder(1, ReminderType.PLAN, 9, 0, PlanSchedule.reminderDays(kahf), true, planId = "p")
+        org.junit.Assert.assertEquals(
+            java.time.LocalDateTime.of(2026, 12, 4, 9, 0),
+            ReminderSchedule.next(reminder, java.time.LocalDateTime.of(2026, 11, 27, 9, 0)),
+        )
+    }
+
+    @org.junit.Test fun nightlyPlanIsDueEveryDayAndRingsTonightOrTomorrow() {
+        val mulk = plan(PlanRhythm.DAILY)
+        org.junit.Assert.assertEquals(7, PlanSchedule.reminderDays(mulk).size)
+        val reminder = Reminder(2, ReminderType.PLAN, 22, 0, PlanSchedule.reminderDays(mulk), true, planId = "p")
+        org.junit.Assert.assertEquals(java.time.LocalDateTime.of(2026, 11, 28, 22, 0), ReminderSchedule.next(reminder, java.time.LocalDateTime.of(2026, 11, 28, 21, 59)))
+        org.junit.Assert.assertEquals(java.time.LocalDateTime.of(2026, 11, 29, 22, 0), ReminderSchedule.next(reminder, java.time.LocalDateTime.of(2026, 11, 28, 22, 0)))
+        // Paused or removed: it does not ring.
+        org.junit.Assert.assertNull(ReminderSchedule.next(reminder.copy(enabled = false), java.time.LocalDateTime.of(2026, 11, 28, 21, 0)))
+    }
+
+    @org.junit.Test fun streakCountsConsecutiveDueDaysAndTodayStillHasTime() {
+        val daily = plan(PlanRhythm.DAILY)
+        val today = d(2026, 11, 28)
+        fun days(vararg back: Long) = back.map { today.toEpochDay() - it }.toSet()
+        org.junit.Assert.assertEquals(0, PlanProgress.streak(daily, emptySet(), today))
+        org.junit.Assert.assertEquals(3, PlanProgress.streak(daily, days(0, 1, 2), today))
+        // Not done yet today: yesterday's run still stands.
+        org.junit.Assert.assertEquals(2, PlanProgress.streak(daily, days(1, 2), today))
+        // A missed day ends it.
+        org.junit.Assert.assertEquals(0, PlanProgress.streak(daily, days(2, 3), today))
+        org.junit.Assert.assertEquals(1, PlanProgress.streak(daily, days(0, 2, 3), today))
+
+        val kahf = plan(PlanRhythm.WEEKLY, java.time.DayOfWeek.FRIDAY)
+        val saturday = d(2026, 11, 28)
+        val fridays = listOf(d(2026, 11, 27), d(2026, 11, 20), d(2026, 11, 13)).map { it.toEpochDay() }.toSet()
+        org.junit.Assert.assertEquals(3, PlanProgress.streak(kahf, fridays, saturday))
+        // Missing last Friday breaks it, even on a Saturday.
+        org.junit.Assert.assertEquals(0, PlanProgress.streak(kahf, fridays - d(2026, 11, 27).toEpochDay(), saturday))
+        // On a Friday not yet done, the earlier Fridays still count.
+        org.junit.Assert.assertEquals(2, PlanProgress.streak(kahf, fridays - d(2026, 11, 27).toEpochDay(), d(2026, 11, 27)))
+    }
+
+    @org.junit.Test fun completionRules() {
+        org.junit.Assert.assertTrue(PlanProgress.readingComplete(setOf(293, 294, 295), setOf(292, 293, 294, 295, 296)))
+        org.junit.Assert.assertFalse(PlanProgress.readingComplete(setOf(293, 294, 295), setOf(293, 295)))
+        org.junit.Assert.assertFalse(PlanProgress.readingComplete(emptySet(), setOf(1)))
+        org.junit.Assert.assertTrue(PlanProgress.listeningComplete(4, 4))
+        org.junit.Assert.assertFalse(PlanProgress.listeningComplete(3, 4))
+        org.junit.Assert.assertFalse(PlanProgress.listeningComplete(0, 0))
+    }
+
+    @org.junit.Test fun theUsersRepeatCountAppliesOnlyToSegmentsThatRepeat() {
+        val set = plan(PlanRhythm.DAILY).copy(
+            segments = listOf(PlanSegment(AyahKey(2, 255), AyahKey(2, 255), 1), PlanSegment(AyahKey(112, 1), AyahKey(112, 4), 3)),
+        )
+        val state = PlanState("p", true, false, 0, listOf(360), repeatOverride = 1)
+        org.junit.Assert.assertEquals(listOf(1, 1), PlanProgress.playlist(set, state).map { it.repeat })
+        org.junit.Assert.assertEquals(listOf(1, 3), PlanProgress.playlist(set, null).map { it.repeat })
+        org.junit.Assert.assertEquals(listOf(1, 7), PlanProgress.playlist(set, state.copy(repeatOverride = 7)).map { it.repeat })
+    }
+}

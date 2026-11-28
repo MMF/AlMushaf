@@ -17,4 +17,5 @@
         <item quantity="other">%1$d مقطع للمراجعة اليوم.</item>
     </plurals>
     <string name="reminder_review_none">لا شيء للمراجعة. وقت مناسب لحفظ جديد.</string>
+    <string name="reminder_plan_text">حان وقت خطتك. اضغط للقراءة أو الاستماع.</string>
 </resources>

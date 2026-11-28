@@ -95,6 +95,7 @@ fun ReaderScreen(
     onOpenIndex: () -> Unit,
     miniPlayer: @Composable () -> Unit = {},
     castButton: @Composable () -> Unit = {},
+    navBar: @Composable () -> Unit = {},
     tafsir: @Composable (key: AyahKey, asPane: Boolean, onClose: () -> Unit, onAyahChanged: (AyahKey) -> Unit) -> Unit = { _, _, _, _ -> },
     wordContent: @Composable (ayahId: Int, position: Int, onDismiss: () -> Unit) -> Unit = { _, _, _ -> },
     tajweedLegend: @Composable (onRule: (TajweedRule) -> Unit) -> Unit = {},
@@ -247,6 +248,10 @@ fun ReaderScreen(
                     onToggleBookmark = { viewModel.togglePageBookmark(currentPage) },
                     onAppearance = { showAppearance = true },
                     castButton = castButton,
+                    readerMode = prefs.readerMode,
+                    onToggleMode = {
+                        viewModel.setReaderMode(if (prefs.readerMode == ReaderMode.PAGE) ReaderMode.LIST else ReaderMode.PAGE)
+                    },
                 )
             }
             Column(Modifier.align(Alignment.BottomCenter)) {
@@ -264,10 +269,7 @@ fun ReaderScreen(
                         pageCount = state.mushaf.pageCount,
                         readerMode = prefs.readerMode,
                         onPageSelected = { jumpToPage = it },
-                        onOpenIndex = onOpenIndex,
-                        onToggleMode = {
-                            viewModel.setReaderMode(if (prefs.readerMode == ReaderMode.PAGE) ReaderMode.LIST else ReaderMode.PAGE)
-                        },
+                        navBar = navBar,
                     )
                 }
             }

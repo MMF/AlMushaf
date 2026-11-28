@@ -262,6 +262,46 @@ interface ReminderDao {
     suspend fun delete(id: Long)
 }
 
+@Dao
+interface PlanDao {
+    @Query("SELECT * FROM plan_state")
+    fun observeStates(): Flow<List<PlanStateEntity>>
+
+    @Query("SELECT * FROM plan_state WHERE plan_id = :planId")
+    suspend fun state(planId: String): PlanStateEntity?
+
+    @Query("SELECT * FROM plan_state")
+    suspend fun states(): List<PlanStateEntity>
+
+    @Upsert
+    suspend fun saveState(state: PlanStateEntity)
+
+    @Query("SELECT * FROM plan_completion ORDER BY at DESC")
+    fun observeCompletions(): Flow<List<PlanCompletionEntity>>
+
+    @Query("SELECT * FROM plan_completion WHERE plan_id = :planId ORDER BY at DESC")
+    suspend fun completions(planId: String): List<PlanCompletionEntity>
+
+    @Query("SELECT COUNT(*) FROM plan_completion WHERE plan_id = :planId AND day = :day")
+    suspend fun completionsOn(planId: String, day: Long): Int
+
+    @Insert
+    suspend fun addCompletion(completion: PlanCompletionEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addReading(pages: List<PlanReadingEntity>)
+
+    @Query("SELECT page FROM plan_reading WHERE plan_id = :planId AND day = :day")
+    suspend fun readingPages(planId: String, day: Long): List<Int>
+
+    /** Only today's pages matter; older rows are dropped as the days pass. */
+    @Query("DELETE FROM plan_reading WHERE day < :day")
+    suspend fun deleteReadingBefore(day: Long)
+
+    @Query("SELECT * FROM reminder WHERE plan_id = :planId")
+    suspend fun reminders(planId: String): List<ReminderEntity>
+}
+
 /** Whole-table reads and writes for backup and restore. */
 @Dao
 interface BackupDao {

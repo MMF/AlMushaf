@@ -11,6 +11,8 @@ enum class ReminderType {
     KAHF,
     /** Memorisation review. */
     REVIEW,
+    /** A ready-made plan (see [PlanDefinition]). */
+    PLAN,
 }
 
 data class Reminder(
@@ -23,6 +25,8 @@ data class Reminder(
     val enabled: Boolean,
     /** Khatmah a wird reminder belongs to, if any. */
     val khatmahId: Long? = null,
+    /** Plan a [ReminderType.PLAN] reminder belongs to. */
+    val planId: String? = null,
 )
 
 object ReminderSchedule {

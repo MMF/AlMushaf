@@ -69,6 +69,7 @@ import com.mfouad.almushaf.core.reminders.ReminderRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -89,7 +90,7 @@ class RemindersViewModel @Inject constructor(
     private val repository: ReminderRepository,
 ) : ViewModel() {
     val reminders: StateFlow<List<Reminder>> =
-        repository.reminders.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+        repository.reminders.map { list -> list.filter { it.type != ReminderType.PLAN } }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val _exactAllowed = MutableStateFlow(repository.exactAlarmsAllowed)
     val exactAllowed: StateFlow<Boolean> = _exactAllowed.asStateFlow()
@@ -108,6 +109,8 @@ class RemindersViewModel @Inject constructor(
             ReminderType.WIRD -> 20 to ReminderSchedule.EVERY_DAY
             ReminderType.KAHF -> 9 to setOf(DayOfWeek.FRIDAY)
             ReminderType.REVIEW -> 18 to ReminderSchedule.EVERY_DAY
+            // Plan reminders are set from the plan itself and are not listed here.
+            ReminderType.PLAN -> 18 to ReminderSchedule.EVERY_DAY
         }
         repository.save(Reminder(0, type, hour, 0, days, enabled = true))
     }
@@ -280,10 +283,14 @@ private fun ReminderType.labelRes(): Int = when (this) {
     ReminderType.WIRD -> R.string.reminders_wird
     ReminderType.KAHF -> R.string.reminders_kahf
     ReminderType.REVIEW -> R.string.reminders_review
+    // Plan reminders are set from the plan itself and are not listed here.
+    ReminderType.PLAN -> R.string.reminders_review
 }
 
 private fun ReminderType.shortLabelRes(): Int = when (this) {
     ReminderType.WIRD -> R.string.reminders_wird_short
     ReminderType.KAHF -> R.string.reminders_kahf_short
     ReminderType.REVIEW -> R.string.reminders_review_short
+    // Plan reminders are set from the plan itself and are not listed here.
+    ReminderType.PLAN -> R.string.reminders_review_short
 }

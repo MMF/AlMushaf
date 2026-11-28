@@ -74,11 +74,31 @@ class UserMigrationTest {
         }
     }
 
+    @Test fun migrate3To4KeepsRemindersAndAddsPlanTables() {
+        helper.createDatabase(name, 3).use { db ->
+            db.execSQL("INSERT INTO reminder (type, hour, minute, days_mask, enabled, khatmah_id) VALUES (1, 9, 30, 16, 1, NULL)")
+        }
+        helper.runMigrationsAndValidate(name, 4, true, UserMigrations.MIGRATION_3_4).use { db ->
+            db.query("SELECT hour, minute, plan_id FROM reminder").use { c ->
+                assertThat(c.moveToFirst()).isTrue()
+                assertThat(c.getInt(0)).isEqualTo(9)
+                assertThat(c.getInt(1)).isEqualTo(30)
+                assertThat(c.isNull(2)).isTrue()
+            }
+            for (table in listOf("plan_state", "plan_completion", "plan_reading")) {
+                db.query("SELECT COUNT(*) FROM $table").use { c ->
+                    c.moveToFirst()
+                    assertThat(c.getInt(0)).isEqualTo(0)
+                }
+            }
+        }
+    }
+
     @Test fun migratesFromTheFirstVersionToTheLatest() {
         helper.createDatabase(name, 1).use { db ->
             db.execSQL("INSERT INTO note (surah, ayah, text, created_at, updated_at) VALUES (2, 255, 'kept', 1, 1)")
         }
-        helper.runMigrationsAndValidate(name, 3, true, *UserMigrations.ALL).use { db ->
+        helper.runMigrationsAndValidate(name, 4, true, *UserMigrations.ALL).use { db ->
             db.query("SELECT text FROM note").use { c ->
                 c.moveToFirst()
                 assertThat(c.getString(0)).isEqualTo("kept")

@@ -39,5 +39,16 @@ object UserMigrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+    /** Ready-made plans: their state, completions and reading progress; reminders can belong to a plan. */
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `reminder` ADD COLUMN `plan_id` TEXT")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `plan_state` (`plan_id` TEXT NOT NULL, `enabled` INTEGER NOT NULL, `paused` INTEGER NOT NULL, `enabled_day` INTEGER NOT NULL, `reminder_times` TEXT NOT NULL, `repeat_override` INTEGER, `loop` INTEGER NOT NULL, `ramadan_pace` INTEGER NOT NULL, `custom_days` INTEGER NOT NULL, `moon_adjustment` INTEGER NOT NULL, `khatmah_id` INTEGER, PRIMARY KEY(`plan_id`))")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `plan_completion` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `plan_id` TEXT NOT NULL, `day` INTEGER NOT NULL, `source` INTEGER NOT NULL, `at` INTEGER NOT NULL)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_plan_completion_plan_id_day` ON `plan_completion` (`plan_id`, `day`)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `plan_reading` (`plan_id` TEXT NOT NULL, `day` INTEGER NOT NULL, `page` INTEGER NOT NULL, PRIMARY KEY(`plan_id`, `day`, `page`))")
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
 }
