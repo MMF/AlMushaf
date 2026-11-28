@@ -258,3 +258,6 @@ Decisions taken while the owner was away. Each can be revisited.
     touched the switch sees the plain page after updating.
 94. **The page slider was removed from the reader's bottom bar** (owner's request). The bar is
     now the app's navigation bar alone; a page is reached from the index or "Go to".
+95. **The reader's bars hide themselves after ten seconds without activity.** Turning the page,
+    switching between page and list, or opening a sheet restarts the count; they do not hide
+    while a sheet is open.

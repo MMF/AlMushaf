@@ -152,6 +152,14 @@ fun ReaderScreen(
                 delay(2500)
                 chromeVisible = false
             }
+            // Left showing with nothing happening, the bars step aside again: they cover the first
+            // and last lines. Turning the page, switching view or opening a sheet restarts the wait.
+            LaunchedEffect(chromeVisible, currentPage, prefs.readerMode, showAppearance, state.selected, tafsirSurah, shareSurah) {
+                if (chromeVisible && !showAppearance && state.selected == null && tafsirSurah == 0 && shareSurah == 0) {
+                    delay(CHROME_IDLE_MS)
+                    chromeVisible = false
+                }
+            }
             LaunchedEffect(state.targetAyahId) {
                 if (state.targetAyahId != null) {
                     delay(2600)
@@ -513,6 +521,9 @@ private fun PagedMushaf(
         }
     }
 }
+
+/** How long the reader's bars stay up without the reader doing anything. */
+private const val CHROME_IDLE_MS = 10_000L
 
 /** Width of the strip along a page's outer edge where a tap turns the page, as a fraction of the page. */
 private const val EDGE_ZONE = 0.09f

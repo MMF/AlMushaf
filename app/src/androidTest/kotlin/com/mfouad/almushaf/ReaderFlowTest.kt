@@ -50,6 +50,23 @@ class ReaderFlowTest {
         rule.awaitTag("mushaf_page_42")
     }
 
+    @Test fun barsLeftAloneHideThemselvesAfterTenSeconds() {
+        rule.openReader()
+        // The bars shown on entry go away by themselves first; then the reader brings them up.
+        rule.awaitNoTag("reader_top_bar")
+        rule.tapPageMargin(1)
+        rule.awaitTag("reader_top_bar")
+        val shownAt = System.currentTimeMillis()
+        rule.onNodeWithTag("reader_bottom_bar").assertIsDisplayed()
+        // Still there after a few seconds, gone soon after ten.
+        Thread.sleep(5000)
+        rule.onNodeWithTag("reader_top_bar").assertIsDisplayed()
+        rule.awaitNoTag("reader_top_bar")
+        val waited = System.currentTimeMillis() - shownAt
+        assertThat(waited).isAtLeast(9_000L)
+        assertThat(waited).isLessThan(20_000L)
+    }
+
     @Test fun tappingThePageTogglesTheChrome() {
         rule.openReader()
         rule.showReaderChrome(1)
