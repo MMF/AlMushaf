@@ -253,3 +253,6 @@ Decisions taken while the owner was away. Each can be revisited.
     app_icon_source.webp` and set on the app's green). The themed (monochrome) icon keeps the
     drawn emblem. The photograph's origin and the right to use it as an icon must be confirmed
     before a store release: an earlier copy carried a retailer's logo.
+93. **Tajweed colours are off by default** (owner's request), on the page and in the ayah list.
+    The switch is in the reader's appearance sheet and in Settings. Someone who had never
+    touched the switch sees the plain page after updating.

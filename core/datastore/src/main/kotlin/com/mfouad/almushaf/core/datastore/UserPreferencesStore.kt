@@ -55,7 +55,7 @@ class UserPreferencesStore @Inject constructor(
             translationInList = p[Keys.TRANSLATION_IN_LIST] ?: false,
             hideText = p[Keys.HIDE_TEXT] ?: false,
             firstWordHint = p[Keys.FIRST_WORD_HINT] ?: true,
-            tajweedColors = p[Keys.TAJWEED] ?: true,
+            tajweedColors = p[Keys.TAJWEED] ?: false,
             autoScrollLevel = AutoScrollSpeed.clamp(p[Keys.AUTO_SCROLL_LEVEL] ?: AutoScrollSpeed.DEFAULT_LEVEL),
             autoScrollFollowsAudio = p[Keys.AUTO_SCROLL_FOLLOW] ?: true,
             lastListenedSurah = p[Keys.LAST_AUDIO_SURAH] ?: 0,

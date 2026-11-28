@@ -51,7 +51,7 @@ data class UserPreferences(
     /** In memorisation mode, keep the first word of each ayah visible. */
     val firstWordHint: Boolean = true,
     /** Colour the letters by tajweed rule in the ayah list. */
-    val tajweedColors: Boolean = true,
+    val tajweedColors: Boolean = false,
     /** Speed level of the automatic scroll in the ayah list. */
     val autoScrollLevel: Int = AutoScrollSpeed.DEFAULT_LEVEL,
     /** While a recitation plays, let the automatic scroll keep pace with it. */

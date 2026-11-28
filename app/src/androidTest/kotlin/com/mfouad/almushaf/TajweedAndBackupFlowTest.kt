@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.flow.first
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,8 +23,10 @@ class TajweedAndBackupFlowTest {
         rule.awaitTag("reader_list")
         rule.showListChrome()
         rule.clickTag("reader_appearance")
-        // Tajweed colours are on from the start; the switch to turn them off is here.
+        // Tajweed colours are off until the reader turns them on.
+        org.junit.Assert.assertFalse(kotlinx.coroutines.runBlocking { state.entryPoint.preferences().preferences.first() }.tajweedColors)
         rule.awaitTag("tajweed_colors")
+        rule.clickTag("tajweed_colors")
         // Back closes the sheet (a system back press, so it reaches the sheet's own window).
         androidx.test.espresso.Espresso.pressBack()
         rule.awaitTag("tajweed_legend")
