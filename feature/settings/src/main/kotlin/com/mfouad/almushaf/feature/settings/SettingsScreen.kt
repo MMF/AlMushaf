@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -79,6 +80,8 @@ import com.mfouad.almushaf.core.designsystem.R as DesignR
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+    /** Draws a reciter's photograph in the reciter picker; supplied by the app. */
+    reciterAvatar: @Composable (com.mfouad.almushaf.core.audio.Reciter) -> Unit = {},
     onOpenAbout: () -> Unit,
     onOpenLibrary: () -> Unit,
     onOpenReminders: () -> Unit,
@@ -360,6 +363,11 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             RadioButton(selected = id == current, onClick = null)
+                            if (picker == 2) {
+                                reciters.firstOrNull { it.id.toString() == id }?.let { r ->
+                                    Box(Modifier.padding(start = 10.dp)) { reciterAvatar(r) }
+                                }
+                            }
                             Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
                         }
                     }

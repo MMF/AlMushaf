@@ -16,6 +16,11 @@ import com.mfouad.almushaf.core.datastore.UserPreferencesStore
 import com.mfouad.almushaf.core.model.Surah
 import com.mfouad.almushaf.core.mushaf.MushafTypefaces
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.flow
+import java.time.LocalDate
+import com.mfouad.almushaf.core.model.QuranText
+import com.mfouad.almushaf.core.model.DailyAyah
+import com.mfouad.almushaf.core.model.AyahKey
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -43,6 +48,9 @@ data class HomeUiState(
     val reviewsDue: Int? = null,
 )
 
+/** Today's ayah: one of a fixed list of references, the same one the home-screen widget shows. */
+data class DailyAyahUi(val key: AyahKey, val surah: Surah?, val text: String)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -62,6 +70,14 @@ class HomeViewModel @Inject constructor(
     }
 
     val surahNameTypeface: Typeface = typefaces.surahNames
+    val quranTypeface: Typeface = typefaces.unicodeHafs
+
+    /** The reference changes with the calendar day; the text always comes from the Quran database. */
+    val dailyAyah: StateFlow<DailyAyahUi?> = flow {
+        val key = DailyAyah.forDay(LocalDate.now().toEpochDay())
+        val ayah = quran.ayah(key)
+        emit(ayah?.let { DailyAyahUi(key, quran.surah(key.surah), QuranText.withoutMarker(it.text)) })
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val mushafId = preferences.preferences.map { it.mushaf }.distinctUntilChanged()
 

@@ -166,3 +166,8 @@ Decisions taken while the owner was away. Each can be revisited.
     previous and Stop. The service registers its own session (the app drives the player
     directly, so no controller would do it), and the notification permission is asked for the
     first time a recitation starts.
+65. **Reciter photographs are bundled only where the licence is clear** (four reciters, from
+    Wikimedia Commons; credits in the About screen and `content/SOURCES.md`). The rest show a
+    plain figure. Nothing is fetched from the network for pictures.
+66. **The home screen shows the ayah of the day**: the same reference as the widget (decision 32),
+    with the text from the Quran database. Tapping it opens the mushaf at that ayah.

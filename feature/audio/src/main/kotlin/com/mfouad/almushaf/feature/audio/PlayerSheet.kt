@@ -104,6 +104,7 @@ fun PlayerSheet(viewModel: PlayerViewModel, onDismiss: () -> Unit) {
                         .testTag("player_reciter"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    ReciterAvatar(state.reciter, Modifier.padding(end = 12.dp), size = 44.dp)
                     Column(Modifier.weight(1f)) {
                         Text(state.reciter?.let { if (arabic) it.nameAr else it.nameEn }.orEmpty(), style = MaterialTheme.typography.titleMedium)
                         state.reciter?.let { Text(stringResource(it.style.labelRes()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -113,6 +114,7 @@ fun PlayerSheet(viewModel: PlayerViewModel, onDismiss: () -> Unit) {
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     reciters.forEach { r ->
                         DropdownMenuItem(
+                            leadingIcon = { ReciterAvatar(r, size = 36.dp) },
                             text = { Text((if (arabic) r.nameAr else r.nameEn) + "  ·  " + stringResource(r.style.labelRes())) },
                             onClick = {
                                 viewModel.setReciter(r.id)

@@ -26,6 +26,8 @@ data class Reciter(
     /** Bytes; 0 when the source does not publish the size. */
     val sizes: List<Long>,
     val durationsMs: List<Long>,
+    /** Asset path of the reciter's photograph, when one with a clear licence is bundled. */
+    val image: String? = null,
 ) {
     fun url(surah: Int): String = urls[surah - 1]
     fun size(surah: Int): Long = sizes[surah - 1]
@@ -45,6 +47,7 @@ internal data class ReciterDto(
     val urls: List<String>,
     val sizes: List<Long>,
     val durationsMs: List<Long>,
+    val image: String? = null,
 )
 
 /** The bundled catalogue of reciters, and where their files live on the device. */
@@ -72,6 +75,7 @@ class ReciterRepository @Inject constructor(
                         else -> RecitationStyle.OTHER
                     },
                     riwayah = it.riwayah, urls = it.urls, sizes = it.sizes, durationsMs = it.durationsMs,
+                    image = it.image,
                 )
             }.let { all ->
                 // Only reciters whose every file has a pinned checksum are offered.

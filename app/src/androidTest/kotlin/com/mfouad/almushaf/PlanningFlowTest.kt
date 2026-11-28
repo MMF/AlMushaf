@@ -8,7 +8,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
-import com.mfouad.almushaf.widget.DailyAyah
+import com.mfouad.almushaf.core.model.DailyAyah
 import com.mfouad.almushaf.widget.WidgetEntryPoint
 import com.mfouad.almushaf.widget.updateAllWidgets
 import dagger.hilt.android.EntryPointAccessors

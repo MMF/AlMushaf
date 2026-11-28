@@ -53,6 +53,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -89,10 +92,12 @@ fun HomeScreen(
     onOpenKhatmah: () -> Unit,
     onOpenMemorize: () -> Unit,
     onOpenRecitations: () -> Unit = {},
+    onOpenAyah: (surah: Int, ayah: Int) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val daily by viewModel.dailyAyah.collectAsStateWithLifecycle()
     val spacing = AppTheme.spacing
 
     LazyColumn(
@@ -136,6 +141,38 @@ fun HomeScreen(
                 QuickAction(Icons.Outlined.BookmarkBorder, stringResource(R.string.home_quick_bookmarks), Modifier.weight(1f).testTag("quick_bookmarks")) { onOpenIndex(5) }
                 QuickAction(Icons.Outlined.Headphones, stringResource(R.string.home_quick_recitations), Modifier.weight(1f).testTag("quick_recitations"), onOpenRecitations)
                 QuickAction(Icons.Outlined.NearMe, stringResource(R.string.home_quick_jump), Modifier.weight(1f).testTag("quick_jump"), onJump)
+            }
+        }
+        daily?.let { d ->
+            item(key = "daily_ayah") {
+                AppCard(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.gutter).padding(bottom = spacing.lg).testTag("daily_ayah"),
+                    onClick = { onOpenAyah(d.key.surah, d.key.ayah) },
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(stringResource(R.string.home_daily_ayah), style = MaterialTheme.typography.labelLarge, color = AppTheme.extra.gold)
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                            Text(
+                                d.text,
+                                style = TextStyle(
+                                    fontFamily = remember { FontFamily(viewModel.quranTypeface) },
+                                    fontSize = 24.sp,
+                                    lineHeight = 46.sp,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    textAlign = TextAlign.Center,
+                                ),
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp).testTag("daily_ayah_text"),
+                            )
+                        }
+                        Text(
+                            stringResource(DesignR.string.common_surah_ayah, d.surah?.displayName().orEmpty(), localizedNumber(d.key.ayah)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
             }
         }
         item(key = "plans") {

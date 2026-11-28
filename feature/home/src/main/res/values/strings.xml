@@ -9,8 +9,8 @@
     <string name="home_start_action">Start reading</string>
     <string name="home_quick_surahs">Surahs</string>
     <string name="home_quick_juz">Juz</string>
-    <string name="home_quick_bookmarks">Bookmarks</string>
-    <string name="home_quick_recitations">Recitations</string>
+    <string name="home_quick_bookmarks">Marks</string>
+    <string name="home_quick_recitations">Audio</string>
     <string name="home_quick_jump">Go to</string>
     <string name="home_recent">Recently read</string>
     <string name="home_download_title">Read offline</string>
@@ -27,4 +27,5 @@
     <string name="home_memorize_none">Build a plan with spaced review</string>
     <string name="home_memorize_clear">Nothing due for review today</string>
     <string name="home_memorize_due">%1$s passages to review today</string>
+    <string name="home_daily_ayah">Ayah of the day</string>
 </resources>

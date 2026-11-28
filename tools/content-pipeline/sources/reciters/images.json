@@ -1,0 +1,65 @@
+{
+  "photos": [
+    {
+      "file": "abdul_basit.jpg",
+      "reciter_ids": [
+        1,
+        2
+      ],
+      "name": "Abdul Basit Abdus Samad",
+      "licence": "Public domain (PD South Africa)",
+      "author": "Unknown; Muslim News, 4 November 1966",
+      "source": "https://commons.wikimedia.org/wiki/File:Abdul_Basit_Abd_us-Samad_in_South_Africa_in_1966_(3)_(cropped).jpg"
+    },
+    {
+      "file": "sudais.jpg",
+      "reciter_ids": [
+        3
+      ],
+      "name": "Abdul Rahman Al-Sudais",
+      "licence": "Government Open Data License - India (GODL-India)",
+      "author": "Prime Minister's Office, Government of India",
+      "source": "https://commons.wikimedia.org/wiki/File:Abdul-Rahman_Al-Sudais_(Cropped,_2011).jpg"
+    },
+    {
+      "file": "minshawi.jpg",
+      "reciter_ids": [
+        9,
+        168
+      ],
+      "name": "Mohamed Siddiq El-Minshawi",
+      "licence": "Public domain (PD Egypt)",
+      "author": "Unknown",
+      "source": "https://commons.wikimedia.org/wiki/File:Elminshwey.jpg"
+    },
+    {
+      "file": "dussary.jpg",
+      "reciter_ids": [
+        97
+      ],
+      "name": "Yasser Al-Dosari",
+      "licence": "CC BY-SA 4.0",
+      "author": "MAL MALDIVE",
+      "source": "https://commons.wikimedia.org/wiki/File:Yasser_Al-Dosari_(cropped).jpg"
+    }
+  ],
+  "note": "Each photograph was cropped to a square around the face and reduced to 256 px. Fetched from Wikimedia Commons on 2026-11-28.",
+  "not_included": [
+    {
+      "name": "Mahmoud Khalil Al-Husary",
+      "reason": "The Commons file is tagged PD-self by an uploader who is unlikely to be the photographer (the reciter died in 1980)."
+    },
+    {
+      "name": "Mishari Rashid al-Afasy",
+      "reason": "Tagged 'Copyrighted free use' with a third-party website as author; the grant could not be verified."
+    },
+    {
+      "name": "Saud ash-Shuraym",
+      "reason": "Tagged CC BY-SA 4.0 as the uploader's own work, but it appears to be a frame from a broadcast."
+    },
+    {
+      "name": "Abu Bakr al-Shatri, Hani ar-Rifai, Khalifah Al Tunaiji",
+      "reason": "No photograph on Wikimedia Commons."
+    }
+  ]
+}

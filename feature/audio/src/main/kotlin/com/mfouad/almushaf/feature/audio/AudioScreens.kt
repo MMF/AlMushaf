@@ -124,6 +124,7 @@ fun RecitersScreen(
                         Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = AppTheme.spacing.gutter, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        ReciterAvatar(row.reciter, Modifier.padding(end = 14.dp), size = 52.dp)
                         Column(Modifier.weight(1f)) {
                             Text(row.reciter.displayName(), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             val details = buildList {

@@ -79,4 +79,6 @@
     <string name="settings_page_turn_curl">Paper curl</string>
     <string name="settings_page_turn_slide">Slide</string>
     <string name="settings_page_turn_none">None</string>
+    <string name="about_photos_title">Reciter photographs</string>
+    <string name="about_photos_body">From Wikimedia Commons, cropped and reduced. Abdul Basit Abdus Samad: public domain (Muslim News, 1966). Abdul Rahman Al-Sudais: Prime Minister\'s Office, Government of India, GODL-India. Mohamed Siddiq El-Minshawi: public domain. Yasser Al-Dosari: MAL MALDIVE, CC BY-SA 4.0. Other reciters have no photograph with a clear licence.</string>
 </resources>

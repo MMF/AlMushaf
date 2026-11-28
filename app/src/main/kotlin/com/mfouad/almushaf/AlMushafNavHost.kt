@@ -217,6 +217,7 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                     onOpenKhatmah = { navController.navigate(KhatmahRoute) },
                     onOpenMemorize = { navController.navigate(MemorizeRoute) },
                     onOpenRecitations = { navController.navigateTopLevel(AudioRoute) },
+                    onOpenAyah = { surah, ayah -> navController.navigate(ReaderRoute(surah = surah, ayah = ayah)) },
                     modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                 )
             }
@@ -232,6 +233,7 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
             }
             composable<SettingsRoute> {
                 SettingsScreen(
+                    reciterAvatar = { com.mfouad.almushaf.feature.audio.ReciterAvatar(it, size = 40.dp) },
                     onOpenAbout = { navController.navigate(AboutRoute) },
                     onOpenLibrary = { navController.navigate(LibraryRoute) },
                     onOpenReminders = { navController.navigate(RemindersRoute) },
