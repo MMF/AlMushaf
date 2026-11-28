@@ -309,3 +309,7 @@ Decisions taken while the owner was away. Each can be revisited.
      book explains difficult words and phrases only (about 8,400 of 77,429 words), so most words
      show the English gloss alone. Shown in the word sheet as a section, with a gold dot under
      the words that have one.
+108. **Owner's decisions, continued (29 November 2026):** downloads stay hosted in this GitHub
+     repository; rights to the recitations, tafsir and translations are confirmed by the owner;
+     the privacy policy is reviewed and published as HTML in `store_listing/` (English and
+     Arabic); the signing key has been backed up by the owner.
