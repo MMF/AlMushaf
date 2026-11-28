@@ -85,12 +85,11 @@ class SearchAndAudioFlowTest {
         rule.onNodeWithTag("audio_surah_114").assertIsDisplayed()
     }
 
-    @Test fun ayahActionsOfferPlayAndRepeat() {
+    @Test fun ayahActionsOfferPlayAndNoRepeat() {
         rule.openReader()
         rule.onNodeWithTag("mushaf_page_1").performTouchInputLongPress()
         rule.awaitTag("action_play")
-        rule.clickTag("action_repeat")
-        rule.awaitTag("repeat_dialog")
-        rule.onNodeWithTag("repeat_start").assertIsDisplayed()
+        // Repeat-for-memorising was taken out until the memorisation feature is redone.
+        org.junit.Assert.assertFalse(rule.exists("action_repeat"))
     }
 }

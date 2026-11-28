@@ -102,21 +102,6 @@ internal fun AyahActionsSheet(
     val reference = stringResource(DesignR.string.common_surah_ayah, surahName, localizedNumber(selected.key.ayah))
     val text by produceState<String?>(null, selected.key) { value = viewModel.displayText(selected.key) }
     val copied = stringResource(R.string.reader_copied)
-    var showRepeat by rememberSaveable { mutableStateOf(false) }
-
-    if (showRepeat) {
-        RepeatDialog(
-            startAyah = selected.key.ayah,
-            lastAyah = selected.surahName?.ayahCount ?: selected.key.ayah,
-            onDismiss = { showRepeat = false },
-            onStart = { end, ayahRepeats, rangeRepeats, pause ->
-                showRepeat = false
-                viewModel.playRepeating(selected.key, end, ayahRepeats, rangeRepeats, pause)
-            },
-        )
-        return
-    }
-
     var tab by rememberSaveable(selected.ayahId, selected.wordPosition) { mutableIntStateOf(0) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         if (wordContent != null) {
@@ -171,9 +156,6 @@ internal fun AyahActionsSheet(
                 }
                 // Sharing is used often: it stays in view without scrolling the row.
                 ActionButton(Icons.Outlined.Share, stringResource(R.string.reader_action_share), tag = "action_share", onClick = onShare)
-                ActionButton(Icons.Outlined.Repeat, stringResource(R.string.reader_action_repeat), tag = "action_repeat") {
-                    showRepeat = true
-                }
                 ActionButton(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.reader_action_tafsir), tag = "action_tafsir", onClick = onTafsir)
                 ActionButton(
                     icon = if (selected.bookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
@@ -442,80 +424,6 @@ internal fun PageBackground.labelRes(): Int = when (this) {
     PageBackground.GREEN -> R.string.reader_bg_green
     PageBackground.DARK -> R.string.reader_bg_dark
     PageBackground.BLACK -> R.string.reader_bg_black
-}
-
-/** Memorisation-style repetition: a passage, each ayah N times, the passage M times. */
-@Composable
-internal fun RepeatDialog(
-    startAyah: Int,
-    lastAyah: Int,
-    onDismiss: () -> Unit,
-    onStart: (endAyah: Int, ayahRepeats: Int, rangeRepeats: Int, pause: Boolean) -> Unit,
-) {
-    var end by rememberSaveable { mutableStateOf(startAyah.toString()) }
-    var ayahRepeats by rememberSaveable { mutableStateOf(3) }
-    var rangeRepeats by rememberSaveable { mutableStateOf(1) }
-    var pause by rememberSaveable { mutableStateOf(false) }
-    val endAyah = end.toIntOrNull()?.takeIf { it in startAyah..lastAyah }
-    val counts = listOf(1, 2, 3, 5, 10)
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.reader_repeat_title)) },
-        text = {
-            Column(Modifier.testTag("repeat_dialog")) {
-                OutlinedTextField(
-                    value = end,
-                    onValueChange = { input -> end = input.filter { it.isDigit() }.take(3) },
-                    label = {
-                        Text(stringResource(R.string.reader_repeat_until, localizedNumber(startAyah), localizedNumber(lastAyah)))
-                    },
-                    singleLine = true,
-                    isError = endAyah == null,
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
-                    ),
-                    modifier = Modifier.fillMaxWidth().testTag("repeat_end"),
-                )
-                Text(stringResource(R.string.reader_repeat_each), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    counts.forEach { n ->
-                        androidx.compose.material3.FilterChip(
-                            selected = ayahRepeats == n,
-                            onClick = { ayahRepeats = n },
-                            label = { Text(localizedNumber(n)) },
-                            modifier = Modifier.testTag("repeat_each_$n"),
-                        )
-                    }
-                }
-                Text(stringResource(R.string.reader_repeat_passage), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    counts.forEach { n ->
-                        androidx.compose.material3.FilterChip(
-                            selected = rangeRepeats == n,
-                            onClick = { rangeRepeats = n },
-                            label = { Text(localizedNumber(n)) },
-                        )
-                    }
-                }
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 12.dp).clickable(role = Role.Switch) { pause = !pause },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(stringResource(R.string.reader_repeat_pause), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    androidx.compose.material3.Switch(checked = pause, onCheckedChange = null)
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = endAyah != null,
-                onClick = { endAyah?.let { onStart(it, ayahRepeats, rangeRepeats, pause) } },
-                modifier = Modifier.testTag("repeat_start"),
-            ) { Text(stringResource(R.string.reader_repeat_start)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.common_cancel)) } },
-    )
 }
 
 @Composable

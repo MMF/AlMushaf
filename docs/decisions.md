@@ -187,3 +187,6 @@ Decisions taken while the owner was away. Each can be revisited.
 73. **The reader's bottom bar is the page slider above the app's main navigation bar.** The
     list/page switch moved to the top bar beside the bookmark and appearance buttons; the
     separate "Index" link is gone because the navigation bar has it.
+74. **The "repeat for memorising" dialog and its button in the ayah actions were removed** at the
+    owner's request; memorisation will be redesigned later. The player's own repeat settings and
+    the engine's repeat support remain (plans use them).
