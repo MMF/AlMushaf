@@ -58,6 +58,11 @@ class UserPreferencesStore @Inject constructor(
             tajweedColors = p[Keys.TAJWEED] ?: true,
             autoScrollLevel = AutoScrollSpeed.clamp(p[Keys.AUTO_SCROLL_LEVEL] ?: AutoScrollSpeed.DEFAULT_LEVEL),
             autoScrollFollowsAudio = p[Keys.AUTO_SCROLL_FOLLOW] ?: true,
+            lastListenedSurah = p[Keys.LAST_AUDIO_SURAH] ?: 0,
+            lastListenedAyah = p[Keys.LAST_AUDIO_AYAH] ?: 0,
+            lastListenedReciter = p[Keys.LAST_AUDIO_RECITER] ?: 0,
+            carBluetoothAddress = p[Keys.CAR_BT_ADDRESS].orEmpty(),
+            carBluetoothName = p[Keys.CAR_BT_NAME].orEmpty(),
             pageTurnStyle = enumOr(p[Keys.PAGE_TURN_STYLE], PageTurnStyle.CURL),
             nightSchedule = p[Keys.NIGHT_SCHEDULE] ?: false,
             nightStartMinutes = p[Keys.NIGHT_START] ?: (20 * 60),
@@ -91,6 +96,15 @@ class UserPreferencesStore @Inject constructor(
     suspend fun setTajweedColors(on: Boolean) = store.edit { it[Keys.TAJWEED] = on }
     suspend fun setAutoScrollLevel(level: Int) = store.edit { it[Keys.AUTO_SCROLL_LEVEL] = AutoScrollSpeed.clamp(level) }
     suspend fun setAutoScrollFollowsAudio(on: Boolean) = store.edit { it[Keys.AUTO_SCROLL_FOLLOW] = on }
+    suspend fun setLastListened(surah: Int, ayah: Int, reciterId: Int) = store.edit {
+        it[Keys.LAST_AUDIO_SURAH] = surah
+        it[Keys.LAST_AUDIO_AYAH] = ayah
+        it[Keys.LAST_AUDIO_RECITER] = reciterId
+    }
+    suspend fun setCarBluetooth(address: String, name: String) = store.edit {
+        it[Keys.CAR_BT_ADDRESS] = address
+        it[Keys.CAR_BT_NAME] = name
+    }
     suspend fun setPageTurnStyle(style: PageTurnStyle) = store.edit { it[Keys.PAGE_TURN_STYLE] = style.name }
     suspend fun setNightSchedule(on: Boolean) = store.edit { it[Keys.NIGHT_SCHEDULE] = on }
     suspend fun setNightStart(minutes: Int) = store.edit { it[Keys.NIGHT_START] = minutes.coerceIn(0, 1439) }
@@ -124,6 +138,11 @@ class UserPreferencesStore @Inject constructor(
         val TAJWEED = booleanPreferencesKey("tajweed_colors")
         val AUTO_SCROLL_LEVEL = intPreferencesKey("auto_scroll_level")
         val AUTO_SCROLL_FOLLOW = booleanPreferencesKey("auto_scroll_follow_audio")
+        val LAST_AUDIO_SURAH = intPreferencesKey("last_audio_surah")
+        val LAST_AUDIO_AYAH = intPreferencesKey("last_audio_ayah")
+        val LAST_AUDIO_RECITER = intPreferencesKey("last_audio_reciter")
+        val CAR_BT_ADDRESS = stringPreferencesKey("car_bt_address")
+        val CAR_BT_NAME = stringPreferencesKey("car_bt_name")
         val PAGE_TURN_STYLE = stringPreferencesKey("page_turn_style")
         val NIGHT_SCHEDULE = booleanPreferencesKey("night_schedule")
         val NIGHT_START = intPreferencesKey("night_start_minutes")

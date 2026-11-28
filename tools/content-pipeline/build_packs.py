@@ -512,6 +512,74 @@ def build_fonts(reference_em: float) -> dict:
     return catalog
 
 
+def build_tajweed_fonts(mushaf_db: pathlib.Path) -> None:
+    """Catalogues the colour (tajweed) page fonts as a second font set of the same mushaf.
+
+    They use the same glyph codes as the plain page fonts, so the page layout is shared. Each
+    font is checked to contain every code of its page; a page that fails is left out of the
+    catalogue and the app shows the plain page for it. The line width is measured again
+    because these fonts have different advance widths.
+    """
+    src = ROOT / "downloads/mushaf" / (MUSHAF_ID + "_tajweed")
+    out = MUSHAF_ASSETS / (MUSHAF_ID + "_tajweed")
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    db = sqlite3.connect(mushaf_db)
+    pages = []
+    widths = []
+    total = 0
+    skipped = []
+    for p in range(1, PAGES + 1):
+        f = src / f"p{p}.ttf"
+        if not f.exists():
+            skipped.append(p)
+            continue
+        font = TTFont(f)
+        cmap = font.getBestCmap()
+        hmtx = font["hmtx"]
+        upm = font["head"].unitsPerEm
+        lines = {}
+        ok = True
+        for line, glyph in db.execute("SELECT line, glyph FROM glyph WHERE page = ? ORDER BY line, seq", (p,)):
+            for ch in glyph.replace(" ", ""):
+                g = cmap.get(ord(ch))
+                if g is None:
+                    ok = False
+                    break
+                lines[line] = lines.get(line, 0) + hmtx[g][0]
+            if not ok:
+                break
+        if not ok or "COLR" not in font:
+            skipped.append(p)
+            continue
+        # Full lines only, judged page by page as for the plain set.
+        typical = max(lines.values())
+        widths += [w / upm for w in lines.values() if w >= 0.9 * typical]
+        size = f.stat().st_size
+        total += size
+        pages.append({"page": p, "size": size, "sha256": sha256(f)})
+        if p in TAJWEED_BUNDLED_PAGES:
+            shutil.copyfile(f, out / f"p{p}.ttf")
+    widths.sort()
+    reference = widths[int(len(widths) * 0.95)]
+    catalog = {
+        "mushaf": MUSHAF_ID + "_tajweed",
+        "version": 1,
+        "baseUrl": FONT_BASE_URL + "_tajweed",
+        "filePattern": "p{page}.ttf",
+        "totalSize": total,
+        "lineWidthEm": round(reference, 4),
+        "bundledPages": [p for p in TAJWEED_BUNDLED_PAGES if any(e["page"] == p for e in pages)],
+        "pages": pages,
+    }
+    (out / "fonts.json").write_text(json.dumps(catalog, separators=(",", ":")))
+    print(f"tajweed fonts: {len(pages)} pages, {total / 1e6:.1f} MB, line width {reference:.4f} em, skipped {skipped}")
+
+
+TAJWEED_BUNDLED_PAGES = [1, 2, 3]
+
+
 # ---------------------------------------------------------------- recitations
 
 def build_reciters() -> pathlib.Path:
@@ -743,6 +811,7 @@ def main() -> None:
     quran = build_quran_db(pages, tanzil, tanzil_simple)
     mushaf, reference_em = build_mushaf_db(pages)
     build_fonts(reference_em)
+    build_tajweed_fonts(mushaf)
     reciters = build_reciters()
     reciter_ids = [r["id"] for r in json.loads(reciters.read_text(encoding="utf-8"))["reciters"]]
     pins = build_pins(reciter_ids)

@@ -67,6 +67,15 @@ class PlaybackEngine @Inject constructor(
     /** True while recitation is sent to another device. */
     val isRemote: Boolean get() = remote != null
 
+    /** Asked to play a library item by id when a media controller (car, assistant) requests one. */
+    var onLibraryRequest: ((mediaId: String) -> Unit)? = null
+
+    /** Supplies the picture shown with a surah in the car and the notification (PNG or JPEG bytes). */
+    var artwork: ((surah: Int, reciter: Reciter) -> ByteArray?)? = null
+
+    /** Told when a passage set with a range has been recited to its end, with all its repeats. */
+    var onPassageEnded: (() -> Unit)? = null
+
     /** Told when the player behind the media session changes (casting starts or ends). */
     var onSessionPlayerChanged: ((Player) -> Unit)? = null
     private var tickJob: Job? = null
@@ -93,6 +102,21 @@ class PlaybackEngine @Inject constructor(
             override fun isCommandAvailable(command: Int): Boolean =
                 command == Player.COMMAND_SEEK_TO_NEXT || command == Player.COMMAND_SEEK_TO_PREVIOUS ||
                     super.isCommandAvailable(command)
+
+            // A car, a watch or the assistant asked for something from the library: the library
+            // decides what that means (a surah, a juz, a plan) instead of the raw items being queued.
+            override fun setMediaItems(mediaItems: MutableList<MediaItem>) = requested(mediaItems)
+            override fun setMediaItems(mediaItems: MutableList<MediaItem>, resetPosition: Boolean) = requested(mediaItems)
+            override fun setMediaItems(mediaItems: MutableList<MediaItem>, startIndex: Int, startPositionMs: Long) = requested(mediaItems)
+            override fun setMediaItem(mediaItem: MediaItem) = requested(listOf(mediaItem))
+            override fun setMediaItem(mediaItem: MediaItem, startPositionMs: Long) = requested(listOf(mediaItem))
+            override fun setMediaItem(mediaItem: MediaItem, resetPosition: Boolean) = requested(listOf(mediaItem))
+            override fun addMediaItems(mediaItems: MutableList<MediaItem>) = requested(mediaItems)
+            override fun addMediaItems(index: Int, mediaItems: MutableList<MediaItem>) = requested(mediaItems)
+
+            private fun requested(items: List<MediaItem>) {
+                items.firstOrNull()?.mediaId?.takeIf { it.isNotEmpty() }?.let { onLibraryRequest?.invoke(it) }
+            }
 
             override fun seekToNext() = nextAyah()
             override fun seekToPrevious() = previousAyah()
@@ -198,6 +222,16 @@ class PlaybackEngine @Inject constructor(
             var last = from.surah
             if (casting) last = 114 else while (last < 114 && reciters.isDownloaded(r.id, last + 1)) last++
             lastQueuedSurah = last
+            // Shown under the surah's name in the car and the notification when a passage is set.
+            val range = repeat ?: _state.value.repeat
+            fun rangeLabel(s: Int): String? {
+                val start = range.rangeStart ?: return null
+                val end = range.rangeEnd ?: return null
+                if (s !in start.surah..end.surah) return null
+                val first = if (s == start.surah) start.ayah else 1
+                val lastAyah = if (s == end.surah) end.ayah else surahs[s - 1].ayahCount
+                return context.getString(R.string.library_ayah_range, first, lastAyah)
+            }
             val items = (from.surah..last).map { s ->
                 MediaItem.Builder()
                     .setMediaId("${r.id}/$s")
@@ -207,8 +241,10 @@ class PlaybackEngine @Inject constructor(
                         MediaMetadata.Builder()
                             .setTitle(surahs[s - 1].nameArabic)
                             .setArtist(r.nameAr)
-                            .setAlbumTitle(r.nameEn)
+                            .setAlbumTitle(rangeLabel(s) ?: r.nameEn)
+                            .setSubtitle(rangeLabel(s))
                             .setTrackNumber(s)
+                            .apply { artwork?.invoke(s, r)?.let { setArtworkData(it, MediaMetadata.PICTURE_TYPE_FRONT_COVER) } }
                             .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
                             .build(),
                     )
@@ -530,6 +566,8 @@ class PlaybackEngine @Inject constructor(
                 if (surahEnded) p.seekTo(index, finished.fromMs)
                 resetCounters()
                 _state.update { it.copy(playing = false) }
+                // A playlist (a plan, a juz) moves on to its next passage from here.
+                onPassageEnded?.invoke()
             }
             return true
         }

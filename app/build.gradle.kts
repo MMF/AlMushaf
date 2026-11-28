@@ -70,4 +70,6 @@ dependencies {
     androidTestImplementation(libs.truth)
     androidTestImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(project(":core:datastore"))
+    androidTestImplementation(libs.media3.session)
+    androidTestImplementation(libs.kotlinx.coroutines.guava)
 }

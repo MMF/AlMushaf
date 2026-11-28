@@ -182,6 +182,8 @@ fun ReaderScreen(
                     playingAyahId = playingAyahId,
                     playingWord = playback.word,
                     concealment = concealment,
+                    // While memorising (text hidden) the plain page is used: colours would give words away.
+                    tajweedColors = prefs.tajweedColors && concealment == null,
                     turnStyle = prefs.pageTurnStyle,
                     startPage = currentPage,
                     jumpToPage = jumpToPage,
@@ -375,6 +377,7 @@ private fun PagedMushaf(
     playingAyahId: Int?,
     playingWord: Int,
     concealment: Concealment?,
+    tajweedColors: Boolean,
     turnStyle: PageTurnStyle,
     startPage: Int,
     jumpToPage: Int,
@@ -422,6 +425,7 @@ private fun PagedMushaf(
                             playingAyahId = playingAyahId,
                             playingWord = playingWord,
                             concealment = concealment,
+                            tajweedColors = tajweedColors,
                             onTap = { word, x -> handleTap(word, x, slot, turn) },
                             onLongPress = { ayahId, key, word ->
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -523,11 +527,12 @@ private fun MushafPageItem(
     playingAyahId: Int?,
     playingWord: Int,
     concealment: Concealment?,
+    tajweedColors: Boolean,
     onTap: (PageWord?, Float) -> Unit,
     onLongPress: (ayahId: Int, key: AyahKey, wordPosition: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val content by remember(page, state.mushaf.id) { viewModel.pageContent(page) }
+    val content by remember(page, state.mushaf.id, tajweedColors) { viewModel.pageContent(page, tajweedColors) }
         .collectAsStateWithLifecycle(initialValue = null)
     val info = state.pages.getOrNull(page - 1)
     val surah = info?.let { state.surahs.getOrNull(it.surah - 1) }

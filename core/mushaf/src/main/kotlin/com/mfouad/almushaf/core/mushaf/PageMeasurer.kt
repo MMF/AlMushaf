@@ -19,6 +19,8 @@ class PageFonts(
     val basmala: List<PageWord>,
     /** Width of a full line in ems of the page font. */
     val lineWidthEm: Float,
+    /** The page font carries its own colours (tajweed): ink is not applied, and dark pages invert it. */
+    val colorGlyphs: Boolean = false,
 )
 
 class WordBox(val word: PageWord, val left: Float, val right: Float)

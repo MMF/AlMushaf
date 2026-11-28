@@ -56,6 +56,13 @@ data class UserPreferences(
     val autoScrollLevel: Int = AutoScrollSpeed.DEFAULT_LEVEL,
     /** While a recitation plays, let the automatic scroll keep pace with it. */
     val autoScrollFollowsAudio: Boolean = true,
+    /** Where listening last was, for "continue listening"; surah 0 when nothing has been played. */
+    val lastListenedSurah: Int = 0,
+    val lastListenedAyah: Int = 0,
+    val lastListenedReciter: Int = 0,
+    /** Bluetooth address of the device the user marked as their car; empty when none. */
+    val carBluetoothAddress: String = "",
+    val carBluetoothName: String = "",
     val pageTurnStyle: PageTurnStyle = PageTurnStyle.CURL,
     /** A soft paper sound on a completed page turn. */
     /** Switch to the dark theme by the clock, between [nightStartMinutes] and [nightEndMinutes]. */

@@ -23,6 +23,7 @@ import com.mfouad.almushaf.core.datastore.UserPreferencesStore
 import com.mfouad.almushaf.core.model.Ayah
 import com.mfouad.almushaf.core.model.AyahKey
 import com.mfouad.almushaf.core.model.LineType
+import com.mfouad.almushaf.core.model.MushafId
 import com.mfouad.almushaf.core.model.MushafDescriptor
 import com.mfouad.almushaf.core.model.PageBackground
 import com.mfouad.almushaf.core.model.PageLayout
@@ -154,32 +155,58 @@ class ReaderViewModel @Inject constructor(
      * Emits the page immediately with whatever font is on the device, then again with the
      * page's own font once it has been downloaded and verified.
      */
-    fun pageContent(page: Int): Flow<PageContent> = flow {
+    fun pageContent(page: Int, tajweed: Boolean = false): Flow<PageContent> = flow {
         val mushaf = _state.value.mushaf
         val layout = mushafRepository.page(mushaf.id, page) ?: return@flow
-        val basmalaFont = fontStore.local(mushaf.id, 1)?.let(typefaces::load)
-        fun fonts(pageFont: android.graphics.Typeface?) = PageFonts(
+        fun fonts(pageFont: android.graphics.Typeface?, basmalaFont: android.graphics.Typeface?, width: Float, colour: Boolean) = PageFonts(
             page = pageFont,
             fallback = typefaces.unicodeHafs,
             surahNames = typefaces.surahNames,
             basmalaFont = basmalaFont,
             basmala = basmala,
-            lineWidthEm = lineWidthEm,
+            lineWidthEm = width,
+            colorGlyphs = colour,
         )
+        val plainBasmala = fontStore.local(mushaf.id, 1)?.let(typefaces::load)
         val local = fontStore.local(mushaf.id, page)?.let(typefaces::load)
-        emit(PageContent(layout, fonts(local)))
-        if (local == null) {
-            val downloaded = fontStore.ensure(mushaf.id, page)?.let(typefaces::load)
-            if (downloaded != null) emit(PageContent(layout, fonts(downloaded)))
+        if (!tajweed) {
+            emit(PageContent(layout, fonts(local, plainBasmala, lineWidthEm, false)))
+            if (local == null) {
+                val downloaded = fontStore.ensure(mushaf.id, page)?.let(typefaces::load)
+                if (downloaded != null) emit(PageContent(layout, fonts(downloaded, plainBasmala, lineWidthEm, false)))
+            }
+            return@flow
+        }
+        // Tajweed colours: the same page in the colour font set (the same glyph codes, with the
+        // rules painted in). Until that page's font is on the device the plain page is shown.
+        val set = tajweedSet(mushaf.id)
+        val width = runCatching { fontStore.catalog(set).lineWidthEm }.getOrDefault(lineWidthEm)
+        val colourBasmala = fontStore.local(set, 1)?.let(typefaces::load)
+        val colourLocal = fontStore.local(set, page)?.let(typefaces::load)
+        if (colourLocal != null) {
+            emit(PageContent(layout, fonts(colourLocal, colourBasmala ?: plainBasmala, width, true)))
+            return@flow
+        }
+        emit(PageContent(layout, fonts(local, plainBasmala, lineWidthEm, false)))
+        val downloaded = runCatching { fontStore.ensure(set, page) }.getOrNull()?.let(typefaces::load)
+        if (downloaded != null) {
+            emit(PageContent(layout, fonts(downloaded, colourBasmala ?: plainBasmala, width, true)))
+        } else if (local == null) {
+            fontStore.ensure(mushaf.id, page)?.let(typefaces::load)?.let { emit(PageContent(layout, fonts(it, plainBasmala, lineWidthEm, false))) }
         }
     }.flowOn(Dispatchers.IO)
+
+    /** The colour (tajweed) fonts of a mushaf are catalogued as a font set of their own. */
+    private fun tajweedSet(id: MushafId) = MushafId(id.value + "_tajweed")
 
     /** Fetches fonts for the pages around the one being read so swiping never waits. */
     fun prefetchAround(page: Int) {
         val mushaf = _state.value.mushaf
         viewModelScope.launch(Dispatchers.IO) {
+            val tajweed = preferencesStore.preferences.first().tajweedColors
             for (p in listOf(page + 1, page + 2, page - 1, page + 3)) {
-                if (p in 1..mushaf.pageCount) fontStore.ensure(mushaf.id, p)
+                if (p !in 1..mushaf.pageCount) continue
+                if (tajweed) runCatching { fontStore.ensure(tajweedSet(mushaf.id), p) } else fontStore.ensure(mushaf.id, p)
             }
         }
     }

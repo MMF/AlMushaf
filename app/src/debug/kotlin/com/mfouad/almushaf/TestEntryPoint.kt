@@ -20,4 +20,10 @@ interface TestEntryPoint {
     fun userDatabase(): UserDatabase
     fun annotations(): AnnotationRepository
     fun reading(): ReadingRepository
+    fun engine(): com.mfouad.almushaf.core.audio.PlaybackEngine
+    fun library(): com.mfouad.almushaf.core.audio.ListeningLibrary
+    fun playlist(): com.mfouad.almushaf.core.audio.PlaylistPlayer
+    fun plans(): com.mfouad.almushaf.core.data.PlanRepository
+    fun planManager(): com.mfouad.almushaf.core.reminders.PlanManager
+    fun reminders(): com.mfouad.almushaf.core.reminders.ReminderRepository
 }

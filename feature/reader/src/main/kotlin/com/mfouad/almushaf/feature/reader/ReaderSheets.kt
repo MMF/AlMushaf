@@ -370,8 +370,10 @@ internal fun AppearanceSheet(
                     SheetSwitch(stringResource(R.string.reader_first_word_hint), null, firstWordHint, "first_word_hint", onFirstWordHint)
                 }
             }
+            // Tajweed colours apply to the mushaf page and to the ayah list alike.
+            SheetSwitch(stringResource(R.string.reader_tajweed), stringResource(R.string.reader_tajweed_page_hint), tajweedColors, "tajweed_colors", onTajweedColors)
+            if (tajweedColors && readerMode == ReaderMode.PAGE) TajweedPageLegend()
             if (readerMode == ReaderMode.LIST) {
-                SheetSwitch(stringResource(R.string.reader_tajweed), stringResource(R.string.reader_tajweed_hint), tajweedColors, "tajweed_colors", onTajweedColors)
                 SheetSwitch(
                     stringResource(R.string.reader_auto_scroll_follow), stringResource(R.string.reader_auto_scroll_follow_hint),
                     autoScrollFollowsAudio, "auto_scroll_follow", onAutoScrollFollowsAudio,
@@ -443,5 +445,42 @@ private fun SheetSwitch(title: String, subtitle: String?, checked: Boolean, tag:
             }
         }
         androidx.compose.material3.Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/**
+ * What each colour on the mushaf page means. The colours are the ones painted into the page
+ * fonts; which rule each marks was established by comparing the fonts with the app's tajweed
+ * annotations (see docs/decisions.md), except "tafkhim", which follows the usual key of
+ * colour-coded mushafs.
+ */
+@Composable
+internal fun TajweedPageLegend(modifier: Modifier = Modifier) {
+    val entries = listOf(
+        0xFFCE9E00 to R.string.tajweed_legend_madd_2,
+        0xFFFF7B00 to R.string.tajweed_legend_madd_246,
+        0xFFF40000 to R.string.tajweed_legend_madd_45,
+        0xFFB50000 to R.string.tajweed_legend_madd_6,
+        0xFF09B000 to R.string.tajweed_legend_ghunnah,
+        0xFFA3A5A5 to R.string.tajweed_legend_silent,
+        0xFF2FADFF to R.string.tajweed_legend_qalqalah,
+        0xFF3F48E6 to R.string.tajweed_legend_tafkhim,
+    )
+    Column(
+        modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.gutter, vertical = 8.dp)
+            .clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(12.dp).testTag("tajweed_page_legend"),
+    ) {
+        Text(stringResource(R.string.reader_tajweed_legend), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        entries.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                pair.forEach { (color, label) ->
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(16.dp).clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Color(color)))
+                        Text(stringResource(label), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 8.dp, end = 6.dp))
+                    }
+                }
+            }
+        }
     }
 }

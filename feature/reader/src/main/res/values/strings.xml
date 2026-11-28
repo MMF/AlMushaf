@@ -69,4 +69,14 @@
     <string name="reader_share_save_failed">Could not save the image</string>
     <string name="reader_tab_ayah">Ayah</string>
     <string name="reader_tab_word">Word</string>
+    <string name="reader_tajweed_page_hint">Colours the mushaf page and the ayah list by tajweed rule</string>
+    <string name="reader_tajweed_legend">Colour guide</string>
+    <string name="tajweed_legend_madd_2">Natural madd (2 counts)</string>
+    <string name="tajweed_legend_madd_246">Permissible madd (2, 4 or 6)</string>
+    <string name="tajweed_legend_madd_45">Obligatory madd (4 or 5)</string>
+    <string name="tajweed_legend_madd_6">Necessary madd (6 counts)</string>
+    <string name="tajweed_legend_ghunnah">Ghunnah and ikhfa</string>
+    <string name="tajweed_legend_silent">Not pronounced (idgham, hamzat al-wasl)</string>
+    <string name="tajweed_legend_qalqalah">Qalqalah</string>
+    <string name="tajweed_legend_tafkhim">Tafkhim (heavy letters)</string>
 </resources>

@@ -5,4 +5,27 @@
     <string name="audio_download_notification_text">%1$s · Surah %2$s</string>
     <string name="audio_browse_root">Recitations</string>
     <string name="audio_notification_stop">Stop</string>
+    <string name="library_continue">Continue listening</string>
+    <string name="library_surah_ayah">%1$s, ayah %2$d</string>
+    <string name="library_plans">Ready-made plans</string>
+    <string name="library_surahs">Surahs</string>
+    <string name="library_juz">Juz</string>
+    <string name="library_reciters">Reciters</string>
+    <string name="library_downloads">Downloads</string>
+    <string name="library_surah_group">Surahs %1$d–%2$d</string>
+    <string name="library_juz_group">Juz %1$d–%2$d</string>
+    <string name="library_juz_item">Juz %1$d</string>
+    <string name="library_offline_title">No internet connection</string>
+    <string name="library_offline_body">Only downloaded surahs can be played</string>
+    <string name="library_no_downloads">Nothing downloaded yet</string>
+    <string name="library_download_count">%1$d surahs</string>
+    <string name="library_style_murattal">Murattal</string>
+    <string name="library_style_mujawwad">Mujawwad</string>
+    <string name="library_style_muallim">Teaching</string>
+    <string name="library_action_repeat">Repeat</string>
+    <string name="library_action_next_surah">Next surah</string>
+    <string name="library_action_previous_surah">Previous surah</string>
+    <string name="library_action_reciter">Change reciter</string>
+    <string name="library_ayah_range">Ayat %1$d–%2$d</string>
+    <string name="library_error_offline">No internet connection. Download surahs to listen offline.</string>
 </resources>

@@ -5,4 +5,27 @@
     <string name="audio_download_notification_text">%1$s · سورة %2$s</string>
     <string name="audio_browse_root">التلاوات</string>
     <string name="audio_notification_stop">إيقاف</string>
+    <string name="library_continue">متابعة الاستماع</string>
+    <string name="library_surah_ayah">%1$s، الآية %2$d</string>
+    <string name="library_plans">خطط جاهزة</string>
+    <string name="library_surahs">السور</string>
+    <string name="library_juz">الأجزاء</string>
+    <string name="library_reciters">القراء</string>
+    <string name="library_downloads">التنزيلات</string>
+    <string name="library_surah_group">السور %1$d–%2$d</string>
+    <string name="library_juz_group">الأجزاء %1$d–%2$d</string>
+    <string name="library_juz_item">الجزء %1$d</string>
+    <string name="library_offline_title">لا يوجد اتصال بالإنترنت</string>
+    <string name="library_offline_body">يمكن تشغيل السور المنزّلة فقط</string>
+    <string name="library_no_downloads">لا توجد تنزيلات بعد</string>
+    <string name="library_download_count">%1$d سورة</string>
+    <string name="library_style_murattal">مرتّل</string>
+    <string name="library_style_mujawwad">مجوّد</string>
+    <string name="library_style_muallim">معلِّم</string>
+    <string name="library_action_repeat">تكرار</string>
+    <string name="library_action_next_surah">السورة التالية</string>
+    <string name="library_action_previous_surah">السورة السابقة</string>
+    <string name="library_action_reciter">تغيير القارئ</string>
+    <string name="library_ayah_range">الآيات %1$d–%2$d</string>
+    <string name="library_error_offline">لا يوجد اتصال بالإنترنت. نزّل السور للاستماع دون اتصال.</string>
 </resources>

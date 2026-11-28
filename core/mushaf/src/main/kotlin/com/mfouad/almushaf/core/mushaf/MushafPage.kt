@@ -58,7 +58,7 @@ fun MushafPage(
         }
         val drawer = remember { PageDrawer() }
         val colors = remember(palette) {
-            PageColors(palette.ink.toArgb(), palette.accent.toArgb(), palette.selection.toArgb())
+            PageColors(palette.ink.toArgb(), palette.accent.toArgb(), palette.selection.toArgb(), dark = palette.isDark)
         }
         val argbFills = remember(fills) { fills.mapValues { it.value.toArgb() } }
         val currentOnTap by rememberUpdatedState(onTap)

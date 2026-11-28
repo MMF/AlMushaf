@@ -10,6 +10,22 @@ class PageColors(
     val ink: Int,
     val accent: Int,
     val selection: Int,
+    /** The page background is dark, so black glyphs of a colour font must be turned light. */
+    val dark: Boolean = false,
+)
+
+/**
+ * For colour (tajweed) page fonts on a dark page. Their letters are drawn in fixed colours with
+ * black as the base, which would vanish on a dark background. This inverts lightness and turns
+ * the hue back by half a circle, so black becomes white while red stays red and green green.
+ */
+private val DarkColorGlyphs = android.graphics.ColorMatrixColorFilter(
+    floatArrayOf(
+        0.574f, -1.430f, -0.144f, 0f, 255f,
+        -0.426f, -0.430f, -0.144f, 0f, 255f,
+        -0.426f, -1.430f, 0.856f, 0f, 255f,
+        0f, 0f, 0f, 1f, 0f,
+    ),
 )
 
 /** Draws a [MeasuredPage] onto a canvas. Holds reusable paints; one instance per page view. */
@@ -17,6 +33,7 @@ class PageDrawer {
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val path = android.graphics.Path()
     private val rect = RectF()
 
     /**
@@ -37,6 +54,7 @@ class PageDrawer {
 
         textPaint.typeface = fonts.page ?: fonts.fallback
         textPaint.textSize = page.fontSize
+        textPaint.colorFilter = if (fonts.colorGlyphs && page.usesPageFont && colors.dark) DarkColorGlyphs else null
         for (line in page.lines) {
             when (line.line.type) {
                 LineType.AYAH -> {
@@ -102,46 +120,120 @@ class PageDrawer {
         }
     }
 
+    /**
+     * The surah banner: a green band with a rosette and leaves at each end and a pale cartouche
+     * with pointed ends in the middle, holding the surah's name. Drawn here (original artwork in
+     * the manner of the printed mushaf's banner, not a copy of it).
+     */
     private fun drawSurahHeader(canvas: Canvas, page: MeasuredPage, line: MeasuredLine, fonts: PageFonts, colors: PageColors) {
+        val savedFilter = textPaint.colorFilter
+        textPaint.colorFilter = null
         val pitch = page.linePitch
-        val height = minOf(pitch * 0.82f, page.fontSize * 1.7f)
+        val height = minOf(pitch * 0.86f, page.fontSize * 1.8f)
         val centerY = (line.top + line.bottom) / 2f
         val left = page.contentLeft
         val right = page.contentRight
-        val radius = height * 0.22f
+        val top = centerY - height / 2f
+        val bottom = centerY + height / 2f
+        val dark = colors.dark
+        val green = if (dark) 0xFF2A6B45.toInt() else 0xFF46A862.toInt()
+        val deep = if (dark) 0xFF123523.toInt() else 0xFF1F6B3B.toInt()
+        val pale = if (dark) 0xFF1B241F.toInt() else 0xFFF3F8EC.toInt()
+        val pink = if (dark) 0xFFB8718C.toInt() else 0xFFE690B2.toInt()
+        val leaf = if (dark) 0xFF7FC79A.toInt() else 0xFFDFF2D8.toInt()
+        val hair = maxOf(1f, page.fontSize * 0.025f)
 
-        // Frame: a tinted band with a double gold rule, echoing the printed surah banner.
-        rect.set(left, centerY - height / 2f, right, centerY + height / 2f)
-        fillPaint.color = withAlpha(colors.accent, 0.10f)
-        canvas.drawRoundRect(rect, radius, radius, fillPaint)
-        strokePaint.color = colors.accent
-        strokePaint.strokeWidth = maxOf(1.5f, page.fontSize * 0.045f)
-        canvas.drawRoundRect(rect, radius, radius, strokePaint)
-        val innerInset = height * 0.12f
-        rect.inset(innerInset, innerInset)
-        strokePaint.strokeWidth = maxOf(1f, page.fontSize * 0.02f)
-        strokePaint.color = withAlpha(colors.accent, 0.6f)
-        canvas.drawRoundRect(rect, radius * 0.6f, radius * 0.6f, strokePaint)
-        // Diamonds at both ends.
-        fillPaint.color = colors.accent
-        val d = height * 0.12f
-        for (cx in floatArrayOf(left + height * 0.55f, right - height * 0.55f)) {
-            canvas.save()
-            canvas.rotate(45f, cx, centerY)
-            canvas.drawRect(cx - d, centerY - d, cx + d, centerY + d, fillPaint)
-            canvas.restore()
+        // The band and its double border.
+        rect.set(left, top, right, bottom)
+        fillPaint.color = green
+        canvas.drawRect(rect, fillPaint)
+        strokePaint.color = deep
+        strokePaint.strokeWidth = hair * 2.2f
+        canvas.drawRect(rect, strokePaint)
+        rect.inset(height * 0.09f, height * 0.09f)
+        strokePaint.color = leaf
+        strokePaint.strokeWidth = hair
+        canvas.drawRect(rect, strokePaint)
+
+        // The cartouche: straight along the top and bottom, drawn out to a point at each end with a shoulder.
+        val half = (right - left) * 0.30f
+        val cx = (left + right) / 2f
+        val cTop = top + height * 0.16f
+        val cBottom = bottom - height * 0.16f
+        val tip = height * 0.62f
+        path.reset()
+        path.moveTo(cx - half, cTop)
+        path.lineTo(cx + half, cTop)
+        path.quadTo(cx + half + tip * 0.35f, cTop, cx + half + tip * 0.45f, centerY - height * 0.10f)
+        path.quadTo(cx + half + tip * 0.62f, centerY - height * 0.08f, cx + half + tip, centerY)
+        path.quadTo(cx + half + tip * 0.62f, centerY + height * 0.08f, cx + half + tip * 0.45f, centerY + height * 0.10f)
+        path.quadTo(cx + half + tip * 0.35f, cBottom, cx + half, cBottom)
+        path.lineTo(cx - half, cBottom)
+        path.quadTo(cx - half - tip * 0.35f, cBottom, cx - half - tip * 0.45f, centerY + height * 0.10f)
+        path.quadTo(cx - half - tip * 0.62f, centerY + height * 0.08f, cx - half - tip, centerY)
+        path.quadTo(cx - half - tip * 0.62f, centerY - height * 0.08f, cx - half - tip * 0.45f, centerY - height * 0.10f)
+        path.quadTo(cx - half - tip * 0.35f, cTop, cx - half, cTop)
+        path.close()
+        fillPaint.color = pale
+        canvas.drawPath(path, fillPaint)
+        strokePaint.color = deep
+        strokePaint.strokeWidth = hair * 1.4f
+        canvas.drawPath(path, strokePaint)
+
+        // At each end: a rosette of eight petals, with leaves curling towards the cartouche and the corner.
+        val petal = height * 0.115f
+        for (side in intArrayOf(-1, 1)) {
+            val edge = if (side < 0) left else right
+            val rx = edge - side * height * 0.95f
+            for (i in 0 until 8) {
+                val angle = Math.PI * i / 4.0
+                val px = rx + (Math.cos(angle) * petal * 1.55f).toFloat()
+                val py = centerY + (Math.sin(angle) * petal * 1.55f).toFloat()
+                fillPaint.color = if (i % 2 == 0) pink else pale
+                canvas.drawCircle(px, py, petal, fillPaint)
+                strokePaint.color = deep
+                strokePaint.strokeWidth = hair * 0.8f
+                canvas.drawCircle(px, py, petal, strokePaint)
+            }
+            fillPaint.color = pale
+            canvas.drawCircle(rx, centerY, petal * 1.05f, fillPaint)
+            fillPaint.color = pink
+            canvas.drawCircle(rx, centerY, petal * 0.5f, fillPaint)
+            // Leaves: two towards the cartouche, two towards the outer edge.
+            for (toward in intArrayOf(-1, 1)) {
+                for (up in intArrayOf(-1, 1)) {
+                    val startX = rx + side * toward * petal * 3.0f
+                    val endX = startX + side * toward * height * 0.42f
+                    val y = centerY + up * height * 0.17f
+                    path.reset()
+                    path.moveTo(startX, centerY + up * height * 0.04f)
+                    path.quadTo((startX + endX) / 2f, y + up * height * 0.16f, endX, y)
+                    path.quadTo((startX + endX) / 2f, y - up * height * 0.02f, startX, centerY + up * height * 0.04f)
+                    path.close()
+                    fillPaint.color = leaf
+                    canvas.drawPath(path, fillPaint)
+                    strokePaint.color = deep
+                    strokePaint.strokeWidth = hair * 0.7f
+                    canvas.drawPath(path, strokePaint)
+                }
+                // A small bud where the leaves meet.
+                fillPaint.color = pink
+                canvas.drawCircle(rx + side * toward * (petal * 3.0f + height * 0.46f), centerY, petal * 0.42f, fillPaint)
+            }
         }
 
         // Private-use glyphs lay out left to right, so the name comes first to sit left of "surah".
         val text = MushafTypefaces.surahNameGlyph(line.line.surah) + MushafTypefaces.SURAH_WORD_GLYPH
         textPaint.typeface = fonts.surahNames
-        textPaint.textSize = height * 0.62f
+        textPaint.textSize = height * 0.56f
         textPaint.color = colors.ink
         val textWidth = textPaint.measureText(text)
         val fm = textPaint.fontMetrics
         canvas.drawText(text, (page.width - textWidth) / 2f, centerY - (fm.ascent + fm.descent) / 2f, textPaint)
+        // Back to the page's own font for the lines that follow.
         textPaint.typeface = fonts.page ?: fonts.fallback
         textPaint.textSize = page.fontSize
+        textPaint.colorFilter = savedFilter
     }
 
     private fun drawBasmala(canvas: Canvas, page: MeasuredPage, line: MeasuredLine, fonts: PageFonts, colors: PageColors) {

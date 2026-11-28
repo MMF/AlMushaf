@@ -68,4 +68,14 @@
     <string name="reader_share_save_failed">تعذّر حفظ الصورة</string>
     <string name="reader_tab_ayah">الآية</string>
     <string name="reader_tab_word">الكلمة</string>
+    <string name="reader_tajweed_page_hint">تلوين صفحة المصحف وعرض الآيات بحسب أحكام التجويد</string>
+    <string name="reader_tajweed_legend">دليل الألوان</string>
+    <string name="tajweed_legend_madd_2">مدّ طبيعي (حركتان)</string>
+    <string name="tajweed_legend_madd_246">مدّ جائز (٢ أو ٤ أو ٦)</string>
+    <string name="tajweed_legend_madd_45">مدّ واجب (٤ أو ٥ حركات)</string>
+    <string name="tajweed_legend_madd_6">مدّ لازم (٦ حركات)</string>
+    <string name="tajweed_legend_ghunnah">غنّة وإخفاء</string>
+    <string name="tajweed_legend_silent">ما لا يُلفظ (إدغام، همزة وصل)</string>
+    <string name="tajweed_legend_qalqalah">قلقلة</string>
+    <string name="tajweed_legend_tafkhim">تفخيم</string>
 </resources>

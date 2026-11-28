@@ -190,3 +190,26 @@ Decisions taken while the owner was away. Each can be revisited.
 74. **The "repeat for memorising" dialog and its button in the ayah actions were removed** at the
     owner's request; memorisation will be redesigned later. The player's own repeat settings and
     the engine's repeat support remain (plans use them).
+75. **Tajweed colours on the mushaf page use the KFGQPC colour page fonts (QCF V4)** as a second
+    font set of the same mushaf (`downloads/mushaf/hafs_madinah_1422_tajweed/`, 604 fonts, 167 MB,
+    SHA-256 pinned like the plain set). They use the same glyph codes, so the page layout is
+    shared; the pipeline checks that every code of a page is in its colour font. Pages 1 to 3 are
+    bundled, the rest download as they are read. If a colour font cannot be had, the plain page
+    is shown. Replaces decisions 35 and 69. The licence question of the page fonts (roadmap)
+    applies to this set as well.
+76. **On dark pages the colour fonts are drawn through a colour matrix** that inverts lightness
+    and restores hue (black becomes white, red stays red). The fonts themselves are not modified.
+    Colour layers are drawn by Android 10 and later; older versions show these fonts in one colour.
+77. **The colour guide's labels were established from data**, not assumed: on sample pages each
+    font colour was matched against the app's tajweed annotations (natural, permissible,
+    obligatory and necessary madd; qalqalah; ghunnah and ikhfa; letters not pronounced). The
+    dark-blue colour matches none of the annotated rules; it is labelled "tafkhim" after the
+    usual key of colour-coded mushafs and should be confirmed by someone qualified.
+78. **Text hidden for memorising uses the plain page**, since colours would give letters away.
+79. **The surah banner is drawn by the app**: a green band with rosettes and leaves and a pale
+    cartouche. It is original artwork in the manner of the printed banner, not a copy of it.
+80. **The listening library is one tree** (`ListeningLibrary`) used by Android Auto and by car
+    mode: continue listening, plans, surahs in groups of twenty, juz in groups of ten, reciters,
+    downloads. A request from a car or the assistant is resolved to a library id and played by
+    the app's own player, so audio is still verified before it is played (it is downloaded
+    first, not streamed).
