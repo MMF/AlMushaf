@@ -25,3 +25,15 @@
 | Night-mode schedule | Not started | Theme follows the system or a manual choice |
 | Default tafsir picker in Settings | Set from the tafsir panel instead | The last tafsir chosen becomes the default |
 | Screenshot tests for every screen | Reader, index, onboarding compared; others recorded | Screens showing dates or network text are not compared |
+
+## Waiting on the owner
+
+- **Video tafsir series:** confirm the candidates in `docs/video-sources.md`; then they go into
+  `downloads/video/catalog.json` and the bundled copy. Create the YouTube API key
+  (`docs/video-tafsir.md`).
+- **Cast:** host `cast-receiver/`, register it, set `almushaf.castAppId` (`cast-receiver/README.md`).
+- **Page fonts in a public repository:** Quran Foundation's developer terms do not allow
+  redistributing the fonts publicly. Decide: make the repository private and host the fonts
+  elsewhere, or obtain permission.
+- **Tajweed on the page and a Warsh mushaf:** options in `docs/research-tajweed-and-warsh.md`.
+- **Thematic classification:** no dataset with a clear licence; the interface is in place.

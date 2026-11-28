@@ -38,6 +38,10 @@ class AppStateRule(
         }
         runBlocking {
             entryPoint.userDatabase().clearAllTables()
+            entryPoint.videoDatabase().clearAllTables()
+            // The video catalog is read from the device only, so tests do not depend on the network.
+            java.io.File(ApplicationProvider.getApplicationContext<Context>().filesDir, "video/catalog.json").delete()
+            entryPoint.videoRepository().useLocalCatalogOnly()
             val prefs = entryPoint.preferences()
             prefs.reset()
             prefs.setLanguage(language)

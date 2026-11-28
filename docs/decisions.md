@@ -135,3 +135,18 @@ Decisions taken while the owner was away. Each can be revisited.
     itself and checks each against the SHA-256 the phone sent before using it.
 52. **The Cast receiver id is build configuration** (`almushaf.castAppId` in
     `gradle.properties`). Empty means the app builds without a Cast button.
+
+## Video tafsir
+
+53. **Playlist IDs are never guessed.** Candidates are listed in `docs/video-sources.md` and the
+    catalog stays empty until they are confirmed.
+54. **Video is played only by YouTube's IFrame player**, with its controls, branding and ads.
+    No background playback, no downloads, no picture-in-picture (see `docs/video-tafsir.md`).
+55. **Watch progress and cached lesson lists share one database** (`video.db`). Because it holds
+    progress it is never cleared on upgrade; schema changes need migrations.
+56. **The remote catalog is not checksum-pinned**, unlike Quran content: it is a list of links
+    that is meant to change without an app update. It contains no Quran text.
+57. **Video tafsir is a sixth item in the bottom bar.** Material guidance is three to five; the
+    request asked for it in the main navigation. Say if another item should give way.
+58. **Lesson search matches every word of the query against the title**; a number also finds
+    the lesson with that number.

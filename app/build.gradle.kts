@@ -48,6 +48,7 @@ dependencies {
     implementation(project(":feature:memorize"))
     implementation(project(":feature:reminders"))
     implementation(project(":feature:tajweed"))
+    implementation(project(":feature:video"))
     implementation(project(":core:reminders"))
     implementation(libs.glance.appwidget)
     implementation(libs.glance.material3)

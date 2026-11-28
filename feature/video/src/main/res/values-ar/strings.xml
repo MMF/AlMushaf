@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_title">التفسير المرئي</string>
+    <string name="video_home_subtitle">دروس في تفسير القرآن تُعرض من يوتيوب</string>
+    <string name="video_continue">متابعة المشاهدة</string>
+    <string name="video_series">السلاسل</string>
+    <string name="video_see_all">عرض الكل</string>
+    <string name="video_lesson_number">الدرس %1$s</string>
+    <string name="video_lesson_of">الدرس %1$s من %2$s</string>
+    <plurals name="video_lesson_count">
+        <item quantity="zero">لا دروس</item>
+        <item quantity="one">درس واحد</item>
+        <item quantity="two">درسان</item>
+        <item quantity="few">%1$s دروس</item>
+        <item quantity="many">%1$s درسًا</item>
+        <item quantity="other">%1$s درس</item>
+    </plurals>
+    <string name="video_watched_count">شوهد %1$s من %2$s</string>
+    <string name="video_watched">تمت المشاهدة</string>
+    <string name="video_search_hint">ابحث في هذه السلسلة</string>
+    <string name="video_search_clear">مسح البحث</string>
+    <string name="video_no_results">لا يوجد درس يطابق بحثك.</string>
+    <string name="video_refresh">تحديث</string>
+    <string name="video_empty_catalog_title">لا توجد سلاسل بعد</string>
+    <string name="video_empty_catalog_body">ستظهر السلاسل هنا عند إضافتها. اسحب للأسفل للتحقق مجددًا.</string>
+    <string name="video_empty_series_title">لا دروس في هذه السلسلة</string>
+    <string name="video_empty_series_body">لا تحتوي قائمة التشغيل على مقاطع يمكن تشغيلها.</string>
+    <string name="video_error_network_title">لا يوجد اتصال</string>
+    <string name="video_error_network_body">تعذّر تحميل قائمة الدروس. تحقق من اتصالك ثم حاول مجددًا.</string>
+    <string name="video_error_quota_title">حاول غدًا</string>
+    <string name="video_error_quota_body">أُرسلت اليوم طلبات كثيرة إلى يوتيوب. يمكن تحميل قوائم الدروس مجددًا غدًا.</string>
+    <string name="video_error_setup_title">غير مُعدّ في هذه النسخة</string>
+    <string name="video_error_setup_body">لا تحتوي هذه النسخة من التطبيق على مفتاح الوصول إلى يوتيوب، فلا يمكن تحميل قوائم الدروس.</string>
+    <string name="video_error_playlist_title">السلسلة غير متاحة</string>
+    <string name="video_error_playlist_body">تعذّر العثور على هذه السلسلة في يوتيوب.</string>
+    <string name="video_offline_note">تُعرض القائمة المحفوظة. تعذّر تحديثها.</string>
+    <string name="video_retry">إعادة المحاولة</string>
+    <string name="video_previous">الدرس السابق</string>
+    <string name="video_next">الدرس التالي</string>
+    <string name="video_autoplay_next">تشغيل الدرس التالي تلقائيًا</string>
+    <string name="video_not_embeddable">لا يمكن تشغيل هذا المقطع داخل التطبيق.</string>
+    <string name="video_player_error">تعذّر تشغيل المقطع.</string>
+    <string name="video_open_in_youtube">فتح في يوتيوب</string>
+    <string name="video_about_surah">عن %1$s</string>
+    <string name="video_thumbnail">صورة الدرس</string>
+    <string name="video_all_lessons">كل الدروس</string>
+</resources>

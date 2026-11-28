@@ -91,3 +91,14 @@ Run these on a real phone (and a real TV for Cast) before a release.
 - [ ] Reading with no audio: the page shows on the TV.
 - [ ] Wi-Fi drop and return; app in background; ending the session returns audio to the phone at the same ayah.
 - [ ] A long surah (al-Baqarah) plays: the receiver verifies the file in memory and may fail on small devices.
+
+### Video tafsir (needs an API key and confirmed series)
+- [ ] A series loads its lessons; pull to refresh works; airplane mode still shows the saved list.
+- [ ] A lesson plays in the YouTube player with YouTube's controls; speed changes from the player's menu.
+- [ ] Leave mid-lesson and return: it resumes within a few seconds of where it stopped.
+- [ ] Watch past 90%: the lesson is ticked. Let one end: the next starts (and does not when the switch is off).
+- [ ] Rotate: the video fills the screen and keeps its place. Rotate back.
+- [ ] Press home or lock the screen: the video stops. It does not play in the background.
+- [ ] Recitation playing, then open a lesson: recitation pauses.
+- [ ] A video that cannot be embedded shows the message and "Open in YouTube".
+- [ ] "Continue watching" on the home screen and in the section opens the right lesson.

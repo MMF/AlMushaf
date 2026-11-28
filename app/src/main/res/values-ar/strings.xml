@@ -5,6 +5,7 @@
     <string name="nav_index">الفهرس</string>
     <string name="nav_settings">الإعدادات</string>
     <string name="nav_audio">التلاوات</string>
+    <string name="nav_video">المرئيات</string>
     <string name="nav_search">البحث</string>
     <string name="widget_continue_title">متابعة القراءة</string>
     <string name="widget_continue_start">افتح المصحف</string>

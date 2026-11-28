@@ -50,6 +50,15 @@ import com.mfouad.almushaf.core.designsystem.Hairline
 import com.mfouad.almushaf.core.designsystem.LocalIsDark
 import com.mfouad.almushaf.core.designsystem.Motion
 import com.mfouad.almushaf.feature.audio.AudioRoute
+import com.mfouad.almushaf.feature.video.VideoHomeRoute
+import com.mfouad.almushaf.feature.video.VideoHomeScreen
+import com.mfouad.almushaf.feature.video.VideoHomeSection
+import com.mfouad.almushaf.feature.video.VideoPlayerRoute
+import com.mfouad.almushaf.feature.video.VideoPlayerScreen
+import com.mfouad.almushaf.feature.video.VideoSeriesRoute
+import com.mfouad.almushaf.feature.video.VideoSeriesScreen
+import androidx.compose.material.icons.filled.OndemandVideo
+import androidx.compose.material.icons.outlined.OndemandVideo
 import com.mfouad.almushaf.feature.audio.CastButton
 import com.mfouad.almushaf.feature.audio.DownloadsRoute
 import com.mfouad.almushaf.feature.audio.DownloadsScreen
@@ -99,6 +108,7 @@ private val topLevel = listOf(
     TopLevel(IndexRoute(), R.string.nav_index, Icons.Outlined.FormatListNumbered, Icons.Filled.FormatListNumbered, "nav_index"),
     TopLevel(SearchRoute(), R.string.nav_search, Icons.Outlined.Search, Icons.Filled.Search, "nav_search"),
     TopLevel(AudioRoute, R.string.nav_audio, Icons.Outlined.Headphones, Icons.Filled.Headphones, "nav_audio"),
+    TopLevel(VideoHomeRoute, R.string.nav_video, Icons.Outlined.OndemandVideo, Icons.Filled.OndemandVideo, "nav_video"),
     TopLevel(SettingsRoute, R.string.nav_settings, Icons.Outlined.Settings, Icons.Filled.Settings, "nav_settings"),
 )
 
@@ -140,7 +150,8 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                                 selected = selected,
                                 onClick = { navController.navigateTopLevel(item.route) },
                                 icon = { Icon(if (selected) item.selectedIcon else item.icon, null) },
-                                label = { Text(stringResource(item.label)) },
+                                // Six destinations: labels stay on one line.
+                                label = { Text(stringResource(item.label), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                                 colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),
                                 modifier = Modifier.testTag(item.tag),
                             )
@@ -176,6 +187,12 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                     onJump = { navController.navigateTopLevel(IndexRoute(jump = true)) },
                     onOpenKhatmah = { navController.navigate(KhatmahRoute) },
                     onOpenMemorize = { navController.navigate(MemorizeRoute) },
+                    videoSection = {
+                        VideoHomeSection(
+                            onOpen = { navController.navigateTopLevel(VideoHomeRoute) },
+                            onOpenLesson = { series, video -> navController.navigate(VideoPlayerRoute(series, video)) },
+                        )
+                    },
                     modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                 )
             }
@@ -215,6 +232,20 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
             }
             composable<ReviewRoute> { ReviewScreen(onBack = { navController.popBackStack() }) }
             composable<QuizRoute> { QuizScreen(onBack = { navController.popBackStack() }) }
+            composable<VideoHomeRoute> {
+                VideoHomeScreen(
+                    onOpenSeries = { navController.navigate(VideoSeriesRoute(it)) },
+                    onOpenLesson = { series, video -> navController.navigate(VideoPlayerRoute(series, video)) },
+                    modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+                )
+            }
+            composable<VideoSeriesRoute> {
+                VideoSeriesScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenLesson = { series, video -> navController.navigate(VideoPlayerRoute(series, video)) },
+                )
+            }
+            composable<VideoPlayerRoute> { VideoPlayerScreen(onBack = { navController.popBackStack() }) }
             composable<TajweedRoute> { TajweedScreen(onBack = { navController.popBackStack() }) }
             composable<RemindersRoute> { RemindersScreen(onBack = { navController.popBackStack() }) }
             composable<LibraryRoute> { LibraryScreen(onBack = { navController.popBackStack() }) }

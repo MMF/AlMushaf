@@ -20,4 +20,7 @@ interface TestEntryPoint {
     fun userDatabase(): UserDatabase
     fun annotations(): AnnotationRepository
     fun reading(): ReadingRepository
+    fun videoRepository(): com.mfouad.almushaf.core.data.video.VideoRepository
+    fun videoDao(): com.mfouad.almushaf.core.database.video.VideoDao
+    fun videoDatabase(): com.mfouad.almushaf.core.database.video.VideoDatabase
 }
