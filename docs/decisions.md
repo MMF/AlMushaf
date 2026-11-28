@@ -156,3 +156,5 @@ Decisions taken while the owner was away. Each can be revisited.
 59. **The Home item always pops back to the home screen** at the bottom of the stack.
 60. **A different page-turn sound and a haptic tick on manual turns were tried and withdrawn**
     at the owner's request (commit 50ee0ca). The first swish sound stays, with no vibration.
+61. **The mirrored backward page turn (decision 58) was withdrawn** at the owner's request.
+    Turning back plays the forward turn in reverse again: the previous leaf comes back over.

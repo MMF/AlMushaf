@@ -176,16 +176,8 @@ fun CurlPager(
         for (index in (state.current - 1)..(state.current + 1)) {
             if (index < 0 || index >= state.count) continue
             key(index) {
-                // Going back on a single page mirrors the forward turn: the page in view lifts from its
-                // right edge and folds to the left, uncovering the previous page. In the book layout
-                // the leaf that was turned comes back over the spine, as paper does.
-                val mirrored = direction < 0 && !spread
-                val leaf = if (direction > 0 || mirrored) state.current else state.current - 1
-                val beneath = when {
-                    direction > 0 -> state.current + 1
-                    mirrored -> state.current - 1
-                    else -> state.current
-                }
+                val leaf = if (direction > 0) state.current else state.current - 1
+                val beneath = if (direction > 0) state.current + 1 else state.current
                 val role = when {
                     direction == 0 -> if (index == state.current) Role.FLAT else Role.HIDDEN
                     index == leaf -> Role.LEAF
@@ -208,12 +200,7 @@ fun CurlPager(
                                     under.record { this@drawWithContent.drawContent() }
                                     drawLayer(under)
                                 }
-                                Role.LEAF -> if (curl && mirrored) {
-                                    // The same drawing, flipped left to right; the page's own content is flipped back inside.
-                                    withTransform({ scale(-1f, 1f, center) }) {
-                                        this@drawWithContent.drawLeaf(1f - state.progress.value, state.touchY, false, paper, darkPage, under, mirror = true)
-                                    }
-                                } else if (curl) {
+                                Role.LEAF -> if (curl) {
                                     drawLeaf(state.progress.value, state.touchY, spread, paper, darkPage, under)
                                 } else {
                                     drawContent()
@@ -239,7 +226,7 @@ private const val FLING_PX_PER_S = 900f
  * spine side of it stays flat; what lies on the free side is lifted and shown mirrored over
  * the fold, as the back of the paper.
  */
-private fun ContentDrawScope.drawLeaf(t: Float, touchY: Float, spread: Boolean, paper: Color, darkPage: Boolean, under: GraphicsLayer, mirror: Boolean = false) {
+private fun ContentDrawScope.drawLeaf(t: Float, touchY: Float, spread: Boolean, paper: Color, darkPage: Boolean, under: GraphicsLayer) {
     val w = size.width
     val h = size.height
     val spine = if (spread) w / 2f else w
@@ -287,9 +274,7 @@ private fun ContentDrawScope.drawLeaf(t: Float, touchY: Float, spread: Boolean, 
     val flatSide = halfPlane(1f)
     val liftedSide = halfPlane(-1f)
 
-    clipPath(flatSide) {
-        if (mirror) withTransform({ scale(-1f, 1f, center) }) { this@drawLeaf.drawContent() } else this@drawLeaf.drawContent()
-    }
+    clipPath(flatSide) { this@drawLeaf.drawContent() }
 
     // Shadow the fold throws on the page beneath, on the lifted side.
     clipPath(liftedSide) {
