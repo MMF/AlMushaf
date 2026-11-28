@@ -42,7 +42,7 @@ class PageTurnSound(private val context: Context) {
     fun play(enabled: Boolean, recitationPlaying: Boolean) {
         val ringerNormal = audio.ringerMode == AudioManager.RINGER_MODE_NORMAL
         if (loaded && PageTurnSoundRules.shouldPlay(enabled, ringerNormal, recitationPlaying)) {
-            pool.play(id, 0.6f, 0.6f, 1, 0, 1f)
+            pool.play(id, VOLUME, VOLUME, 1, 0, 1f)
         }
     }
 
@@ -60,3 +60,6 @@ internal fun rememberPageTurnSound(): PageTurnSound {
 /** True when the system "remove animations" setting is on: the curl falls back to a plain slide. */
 internal fun animationsRemoved(context: Context): Boolean =
     Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+
+/** Loudness of the page-turn sound, as a share of the system-sounds volume. Kept quiet: 30% of the first version. */
+private const val VOLUME = 0.18f
