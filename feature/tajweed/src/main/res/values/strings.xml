@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tajweed_title">Tajweed</string>
+    <string name="tajweed_legend">Colour key</string>
+    <string name="tajweed_intro">Letters are coloured by the rule that governs how they are recited. Tap a rule to learn it, see it in the mushaf and hear it.</string>
+    <string name="tajweed_examples">From the mushaf</string>
+    <string name="tajweed_listen">Listen to this ayah</string>
+    <string name="tajweed_rule_in_ayah">In this ayah</string>
+    <string name="tajweed_open_lessons">All rules</string>
+    <string name="tajweed_name_hamzat_wasl">Hamzat al-wasl</string>
+    <string name="tajweed_about_hamzat_wasl">A connecting hamza: pronounced only when you begin with the word, and dropped when you join it to what comes before.</string>
+    <string name="tajweed_name_silent">Silent letter</string>
+    <string name="tajweed_about_silent">A letter that is written but not pronounced.</string>
+    <string name="tajweed_name_lam_shamsiyyah">Lam shamsiyyah</string>
+    <string name="tajweed_about_lam_shamsiyyah">The lam of the definite article before a \"sun\" letter: it is not pronounced, and the letter after it is doubled.</string>
+    <string name="tajweed_name_madd_normal">Natural madd (2 counts)</string>
+    <string name="tajweed_about_madd_normal">The basic lengthening of alif, waw or ya for two counts, when no hamza or sukun follows.</string>
+    <string name="tajweed_name_madd_permissible">Permissible madd (2, 4 or 6 counts)</string>
+    <string name="tajweed_about_madd_permissible">A madd that may be lengthened two, four or six counts, such as the madd before a sukun caused by stopping, or the separated madd.</string>
+    <string name="tajweed_name_madd_obligatory">Obligatory madd (4 or 5 counts)</string>
+    <string name="tajweed_about_madd_obligatory">A madd letter followed by a hamza in the same word: lengthened four or five counts.</string>
+    <string name="tajweed_name_madd_necessary">Necessary madd (6 counts)</string>
+    <string name="tajweed_about_madd_necessary">A madd letter followed by a permanent sukun or a doubled letter: always lengthened six counts.</string>
+    <string name="tajweed_name_qalqalah">Qalqalah</string>
+    <string name="tajweed_about_qalqalah">An echoing bounce on one of the letters ق ط ب ج د when it carries sukun.</string>
+    <string name="tajweed_name_ghunnah">Ghunnah (2 counts)</string>
+    <string name="tajweed_about_ghunnah">Nasal sound held for two counts on a doubled noon or meem.</string>
+    <string name="tajweed_name_ikhfa">Ikhfa</string>
+    <string name="tajweed_about_ikhfa">Noon sakinah or tanween before one of fifteen letters: hidden between clear and merged, with ghunnah.</string>
+    <string name="tajweed_name_ikhfa_shafawi">Ikhfa shafawi</string>
+    <string name="tajweed_about_ikhfa_shafawi">Meem sakinah before ba: the meem is hidden with ghunnah.</string>
+    <string name="tajweed_name_idgham_ghunnah">Idgham with ghunnah</string>
+    <string name="tajweed_about_idgham_ghunnah">Noon sakinah or tanween merged into ي ن م و with ghunnah.</string>
+    <string name="tajweed_name_idgham_no_ghunnah">Idgham without ghunnah</string>
+    <string name="tajweed_about_idgham_no_ghunnah">Noon sakinah or tanween merged fully into lam or ra, without ghunnah.</string>
+    <string name="tajweed_name_idgham_shafawi">Idgham shafawi</string>
+    <string name="tajweed_about_idgham_shafawi">Meem sakinah before another meem: merged into it with ghunnah.</string>
+    <string name="tajweed_name_idgham_mutajanisayn">Idgham of similar letters</string>
+    <string name="tajweed_about_idgham_mutajanisayn">Two letters with the same point of articulation but different qualities: the first is merged into the second.</string>
+    <string name="tajweed_name_idgham_mutaqaribayn">Idgham of close letters</string>
+    <string name="tajweed_about_idgham_mutaqaribayn">Two letters close in articulation and quality: the first is merged into the second.</string>
+    <string name="tajweed_name_iqlab">Iqlab</string>
+    <string name="tajweed_about_iqlab">Noon sakinah or tanween before ba: turned into a hidden meem with ghunnah.</string>
+</resources>

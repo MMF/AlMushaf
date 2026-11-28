@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="index_title">الفهرس</string>
+    <string name="index_tab_surahs">السور</string>
+    <string name="index_tab_juz">الأجزاء</string>
+    <string name="index_tab_quarters">الأحزاب والأرباع</string>
+    <string name="index_tab_pages">الصفحات</string>
+    <string name="index_tab_sajdas">السجدات</string>
+    <string name="index_tab_bookmarks">العلامات</string>
+    <string name="index_hizb_start">بداية الحزب</string>
+    <string name="index_hizb_quarter">ربع الحزب</string>
+    <string name="index_hizb_half">نصف الحزب</string>
+    <string name="index_hizb_three_quarters">ثلاثة أرباع الحزب</string>
+    <string name="index_jump">الانتقال إلى</string>
+    <string name="index_jump_page">صفحة</string>
+    <string name="index_jump_ayah">سورة وآية</string>
+    <string name="index_jump_page_hint">الصفحة (١–%1$s)</string>
+    <string name="index_jump_surah_hint">السورة (١–%1$s)</string>
+    <string name="index_jump_ayah_hint">الآية</string>
+    <string name="index_jump_go">انتقال</string>
+    <string name="index_bookmarks_empty_title">لا توجد علامات بعد</string>
+    <string name="index_bookmarks_empty_body">اضغط مطوّلًا على آية، أو استخدم زر العلامة في الصفحة، لتحفظ موضعك.</string>
+    <string name="index_bookmarks_all">الكل</string>
+    <string name="index_folder_new">مجلد جديد</string>
+    <string name="index_folder_name">اسم المجلد</string>
+    <string name="index_folder_delete">حذف هذا المجلد</string>
+    <string name="index_folder_none">إزالة من المجلد</string>
+    <string name="index_folder_move_to">نقل إلى %1$s</string>
+    <string name="index_bookmark_options">خيارات العلامة</string>
+    <string name="index_bookmark_color">اللون %1$s</string>
+    <string name="index_notes">الملاحظات</string>
+</resources>

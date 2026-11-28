@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="index_title">Index</string>
+    <string name="index_tab_surahs">Surahs</string>
+    <string name="index_tab_juz">Juz</string>
+    <string name="index_tab_quarters">Hizb &amp; quarters</string>
+    <string name="index_tab_pages">Pages</string>
+    <string name="index_tab_sajdas">Sajdas</string>
+    <string name="index_tab_bookmarks">Bookmarks</string>
+    <string name="index_hizb_start">Start of hizb</string>
+    <string name="index_hizb_quarter">Quarter</string>
+    <string name="index_hizb_half">Half</string>
+    <string name="index_hizb_three_quarters">Three quarters</string>
+    <string name="index_jump">Go to</string>
+    <string name="index_jump_page">Page</string>
+    <string name="index_jump_ayah">Surah and ayah</string>
+    <string name="index_jump_page_hint">Page (1–%1$s)</string>
+    <string name="index_jump_surah_hint">Surah (1–%1$s)</string>
+    <string name="index_jump_ayah_hint">Ayah</string>
+    <string name="index_jump_go">Go</string>
+    <string name="index_bookmarks_empty_title">No bookmarks yet</string>
+    <string name="index_bookmarks_empty_body">Long-press an ayah, or use the bookmark button on a page, to keep your place.</string>
+    <string name="index_bookmarks_all">All</string>
+    <string name="index_folder_new">New folder</string>
+    <string name="index_folder_name">Folder name</string>
+    <string name="index_folder_delete">Delete this folder</string>
+    <string name="index_folder_none">Remove from folder</string>
+    <string name="index_folder_move_to">Move to %1$s</string>
+    <string name="index_bookmark_options">Bookmark options</string>
+    <string name="index_bookmark_color">Colour %1$s</string>
+    <string name="index_notes">Notes</string>
+</resources>

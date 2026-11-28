@@ -1,0 +1,56 @@
+package com.mfouad.almushaf
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class SearchAndAudioFlowTest {
+    @get:Rule(order = 0) val state = AppStateRule()
+    @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
+
+    @Test fun searchingOpensTheAyahInTheReader() {
+        rule.clickTag("nav_search")
+        rule.awaitTag("search_field")
+        rule.onNodeWithTag("search_field").performTextInput("الله الصمد")
+        rule.awaitTag("result_112_2")
+        rule.onNodeWithTag("search_count").assertIsDisplayed()
+        rule.clickTag("result_112_2")
+        // Al-Ikhlas is on the last page.
+        rule.awaitTag("mushaf_page_604")
+    }
+
+    @Test fun aTypedReferenceOffersToGoThere() {
+        rule.clickTag("nav_search")
+        rule.awaitTag("search_field")
+        rule.onNodeWithTag("search_field").performTextInput("2:255")
+        rule.awaitTag("search_reference")
+        rule.clickTag("search_reference")
+        rule.awaitTag("mushaf_page_42")
+    }
+
+    @Test fun recitersAndTheirSurahsAreListed() {
+        rule.clickTag("nav_audio")
+        rule.awaitTag("reciter_7")
+        rule.clickTag("reciter_7")
+        rule.awaitTag("audio_surah_1")
+        rule.onNodeWithTag("reciter_surahs").performScrollToNode(hasTestTag("audio_surah_114"))
+        rule.onNodeWithTag("audio_surah_114").assertIsDisplayed()
+    }
+
+    @Test fun ayahActionsOfferPlayAndRepeat() {
+        rule.openReader()
+        rule.onNodeWithTag("mushaf_page_1").performTouchInputLongPress()
+        rule.awaitTag("action_play")
+        rule.clickTag("action_repeat")
+        rule.awaitTag("repeat_dialog")
+        rule.onNodeWithTag("repeat_start").assertIsDisplayed()
+    }
+}

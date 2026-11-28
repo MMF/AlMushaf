@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_ar" translatable="false">العربية</string>
+    <string name="settings_language_en" translatable="false">English</string>
+    <string name="settings_theme">App theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_sepia">Sepia</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_page_background">Mushaf page background</string>
+    <string name="settings_bg_system">Auto</string>
+    <string name="settings_bg_white">White</string>
+    <string name="settings_bg_cream">Cream</string>
+    <string name="settings_bg_sepia">Sepia</string>
+    <string name="settings_bg_green">Green</string>
+    <string name="settings_bg_dark">Dark</string>
+    <string name="settings_bg_black">Black</string>
+    <string name="settings_reading">Reading</string>
+    <string name="settings_keep_screen_on">Keep the screen on while reading</string>
+    <string name="settings_list_font_size">Text size in ayah list</string>
+    <string name="settings_offline">Offline mushaf</string>
+    <string name="settings_offline_status">%1$s of %2$s pages on this device · %3$s MB downloaded</string>
+    <string name="settings_offline_download">Download all pages</string>
+    <string name="settings_offline_pause">Pause download</string>
+    <string name="settings_offline_delete">Delete downloaded pages</string>
+    <string name="settings_offline_delete_confirm">Downloaded page fonts will be removed. Pages will download again as you read them.</string>
+    <string name="settings_wifi_only">Download over Wi-Fi only</string>
+    <string name="settings_more">More</string>
+    <string name="settings_clear_history">Clear reading history</string>
+    <string name="settings_about">About and sources</string>
+    <string name="about_intro">AlMushaf is a Quran reader with no ads and no tracking. The Quranic text is never typed or edited by the app\'s makers: it comes from the verified sources below and is checked against them when the app is built.</string>
+    <string name="about_text_title">Quran text</string>
+    <string name="about_text_body">Tanzil Project (tanzil.net), Uthmani text v1.1, Creative Commons Attribution 3.0. Used verbatim for copying and sharing, and as the reference every ayah is verified against.</string>
+    <string name="about_pages_title">Mushaf pages and fonts</string>
+    <string name="about_pages_body">King Fahd Glorious Quran Printing Complex, Madinah. Madinah Mushaf page fonts (Hafs, 1421–1422H) and the Uthmanic Hafs font.</string>
+    <string name="about_data_title">Page layout and metadata</string>
+    <string name="about_data_body">Quran.com / Quran Foundation: per-page word layout, juz, hizb and quarter divisions, surah names.</string>
+    <string name="about_ui_font_title">Interface typeface</string>
+    <string name="about_ui_font_body">IBM Plex Sans Arabic, SIL Open Font License 1.1.</string>
+    <string name="about_privacy_title">Privacy</string>
+    <string name="about_privacy_body">The app collects nothing. It connects to the internet only to download content you ask for, and works fully offline once that content is on your device.</string>
+    <string name="settings_library">Tafsir and translations</string>
+    <string name="settings_library_manage">Download for offline reading</string>
+    <string name="about_morph_title">Word meanings and morphology</string>
+    <string name="about_morph_body">Word-by-word meanings: Quran.com. Roots, dictionary forms and grammatical tags: the Quranic Arabic Corpus (corpus.quran.com) as revised by the quran-morphology project, GNU GPL.</string>
+    <string name="about_audio_title">Recitations, tafsir and translations</string>
+    <string name="about_audio_body">Recitations and their timings, tafasir and translations are served by Quran.com (Quran Foundation) and quranicaudio.com. Each work belongs to its author or publisher.</string>
+    <string name="settings_reminders">Reminders</string>
+    <string name="settings_reminders_manage">Daily wird, Friday al-Kahf, memorisation review</string>
+    <string name="settings_learn">Learn</string>
+    <string name="settings_tajweed">Tajweed rules and lessons</string>
+    <string name="settings_backup">Backup</string>
+    <string name="settings_backup_hint">Save your bookmarks, notes, highlights, khatmat, memorisation plan and reminders to a file, or bring them back from one.</string>
+    <string name="settings_backup_export">Back up to a file</string>
+    <string name="settings_backup_restore">Restore</string>
+    <string name="settings_backup_restore_confirm">Everything in the backup will replace your current bookmarks, notes, highlights, khatmat, memorisation plan and reminders.</string>
+    <string name="settings_backup_saved">Backup saved</string>
+    <string name="settings_backup_failed">Could not save the backup</string>
+    <string name="settings_backup_restored">Backup restored</string>
+    <string name="settings_backup_invalid">This file is not an AlMushaf backup</string>
+    <string name="settings_backup_too_new">This backup was made by a newer version of the app</string>
+</resources>

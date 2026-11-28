@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_surah">Surah</string>
+    <string name="common_surah_name">Surah %1$s</string>
+    <string name="common_juz">Juz %1$s</string>
+    <string name="common_hizb">Hizb %1$s</string>
+    <string name="common_page">Page %1$s</string>
+    <string name="common_ayah">Ayah %1$s</string>
+    <string name="common_surah_ayah">%1$s, ayah %2$s</string>
+    <string name="common_makki">Makki</string>
+    <string name="common_madani">Madani</string>
+    <plurals name="common_ayah_count">
+        <item quantity="one">%1$s ayah</item>
+        <item quantity="other">%1$s ayat</item>
+    </plurals>
+    <string name="common_back">Back</string>
+    <string name="common_close">Close</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_save">Save</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_done">Done</string>
+    <string name="common_ok">OK</string>
+</resources>

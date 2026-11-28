@@ -1,0 +1,90 @@
+package com.mfouad.almushaf.core.audio
+
+import android.content.Context
+import com.mfouad.almushaf.core.data.IoDispatcher
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.io.File
+import javax.inject.Inject
+import javax.inject.Singleton
+
+enum class RecitationStyle { MURATTAL, MUJAWWAD, MUALLIM, KIDS_REPEAT, OTHER }
+
+data class Reciter(
+    val id: Int,
+    val nameEn: String,
+    val nameAr: String,
+    val style: RecitationStyle,
+    val riwayah: String,
+    /** Per surah, index = surah - 1. */
+    val urls: List<String>,
+    /** Bytes; 0 when the source does not publish the size. */
+    val sizes: List<Long>,
+    val durationsMs: List<Long>,
+) {
+    fun url(surah: Int): String = urls[surah - 1]
+    fun size(surah: Int): Long = sizes[surah - 1]
+    val totalSize: Long get() = sizes.sum()
+}
+
+@Serializable
+internal data class ReciterCatalogDto(val version: Int, val reciters: List<ReciterDto>)
+
+@Serializable
+internal data class ReciterDto(
+    val id: Int,
+    val nameEn: String,
+    val nameAr: String,
+    val style: String,
+    val riwayah: String,
+    val urls: List<String>,
+    val sizes: List<Long>,
+    val durationsMs: List<Long>,
+)
+
+/** The bundled catalogue of reciters, and where their files live on the device. */
+@Singleton
+class ReciterRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
+    @IoDispatcher private val io: CoroutineDispatcher,
+) {
+    private val json = Json { ignoreUnknownKeys = true }
+    private val mutex = Mutex()
+    private var cache: List<Reciter>? = null
+
+    suspend fun reciters(): List<Reciter> = cache ?: mutex.withLock {
+        cache ?: withContext(io) {
+            val text = context.assets.open("audio/reciters.json").bufferedReader().use { it.readText() }
+            json.decodeFromString<ReciterCatalogDto>(text).reciters.map {
+                Reciter(
+                    id = it.id, nameEn = it.nameEn, nameAr = it.nameAr,
+                    style = when (it.style.lowercase()) {
+                        "murattal" -> RecitationStyle.MURATTAL
+                        "mujawwad" -> RecitationStyle.MUJAWWAD
+                        "muallim" -> RecitationStyle.MUALLIM
+                        "kids repeat" -> RecitationStyle.KIDS_REPEAT
+                        else -> RecitationStyle.OTHER
+                    },
+                    riwayah = it.riwayah, urls = it.urls, sizes = it.sizes, durationsMs = it.durationsMs,
+                )
+            }
+        }.also { cache = it }
+    }
+
+    suspend fun reciter(id: Int): Reciter? = reciters().firstOrNull { it.id == id }
+
+    /** The reciter with [id], or the first in the catalogue when it no longer exists. */
+    suspend fun reciterOrDefault(id: Int): Reciter = reciter(id) ?: reciters().first()
+
+    fun reciterDir(reciterId: Int): File = File(context.filesDir, "audio/$reciterId")
+
+    /** Where a downloaded surah is stored. */
+    fun audioFile(reciterId: Int, surah: Int): File = File(reciterDir(reciterId), "$surah.mp3")
+
+    fun isDownloaded(reciterId: Int, surah: Int): Boolean = audioFile(reciterId, surah).isFile
+}

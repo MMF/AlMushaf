@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="khatmah_title">Khatmah</string>
+    <string name="khatmah_reminders">Reminders</string>
+    <string name="khatmah_new">New khatmah</string>
+    <string name="khatmah_default_name">Khatmah</string>
+    <string name="khatmah_empty_title">Plan a complete reading</string>
+    <string name="khatmah_empty_body">Choose how many days, or how much each day, and the app works out your daily portion and keeps track.</string>
+    <string name="khatmah_percent">%1$s%%</string>
+    <string name="khatmah_pages_of">%1$s of %2$s pages</string>
+    <plurals name="khatmah_days_left">
+        <item quantity="one">%1$s day left</item>
+        <item quantity="other">%1$s days left</item>
+    </plurals>
+    <plurals name="khatmah_days">
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+    <plurals name="khatmah_streak">
+        <item quantity="one">%1$s day in a row</item>
+        <item quantity="other">%1$s days in a row</item>
+    </plurals>
+    <plurals name="khatmah_pages">
+        <item quantity="one">%1$s page</item>
+        <item quantity="other">%1$s pages</item>
+    </plurals>
+    <string name="khatmah_today">Today: pages %1$s to %2$s</string>
+    <string name="khatmah_behind">%1$s pages behind; the rest is spread over the days left</string>
+    <string name="khatmah_done_today">Today\'s portion is complete</string>
+    <string name="khatmah_read_now">Read now</string>
+    <string name="khatmah_mark_done">Mark as read</string>
+    <string name="khatmah_options">Khatmah options</string>
+    <string name="khatmah_reached">I reached page…</string>
+    <string name="khatmah_reached_hint">Last page read (%1$s–%2$s)</string>
+    <string name="khatmah_undo">Undo last entry</string>
+    <string name="khatmah_history">Completed</string>
+    <string name="khatmah_completed_on">Completed on %1$s</string>
+    <string name="khatmah_completed_title">Khatmah complete</string>
+    <string name="khatmah_completed_body">You have read the whole Quran. May Allah accept it from you and make it a light for you.</string>
+    <string name="khatmah_name">Name (optional)</string>
+    <string name="khatmah_goal">Goal</string>
+    <string name="khatmah_goal_days">Number of days</string>
+    <string name="khatmah_goal_pages">Pages a day</string>
+    <string name="khatmah_goal_juz">Juz a day</string>
+    <string name="khatmah_goal_summary">%1$s · about %2$s pages a day</string>
+    <string name="khatmah_start">Start</string>
+</resources>

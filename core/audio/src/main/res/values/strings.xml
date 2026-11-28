@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_channel_downloads">Recitation downloads</string>
+    <string name="audio_download_notification_title">Downloading recitation</string>
+    <string name="audio_download_notification_text">%1$s · Surah %2$s</string>
+    <string name="audio_browse_root">Recitations</string>
+</resources>

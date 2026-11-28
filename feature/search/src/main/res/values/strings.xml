@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_hint">Search the Quran</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_voice">Search by voice</string>
+    <string name="search_voice_prompt">Say a word or part of an ayah</string>
+    <string name="search_filter_surah">Surah</string>
+    <string name="search_filter_juz">Juz</string>
+    <string name="search_filter_exact">Exact phrase</string>
+    <string name="search_go_to">Go to this ayah</string>
+    <string name="search_no_results">No ayah contains “%1$s”</string>
+    <plurals name="search_result_count">
+        <item quantity="one">Found in %1$s ayah</item>
+        <item quantity="other">Found in %1$s ayat</item>
+    </plurals>
+    <string name="search_showing_first">showing the first %1$s</string>
+    <string name="search_recent">Recent searches</string>
+    <string name="search_clear_history">Clear</string>
+    <string name="search_remove_recent">Remove from recent searches</string>
+    <string name="search_empty_title">Search the whole Quran</string>
+    <string name="search_empty_body">Type a word without diacritics, a surah name, or a reference such as 2:255.</string>
+    <string name="search_scope_quran">Quran</string>
+    <string name="search_scope_translations">Translations</string>
+    <string name="search_scope_tafsir">Tafsir</string>
+    <string name="search_scope_note">Searches the tafasir and translations you have read or downloaded.</string>
+    <string name="search_text_none">Nothing found in the works on this device</string>
+    <string name="search_mode_text">Words</string>
+    <string name="search_mode_root">Root</string>
+    <string name="search_mode_lemma">Dictionary form</string>
+</resources>

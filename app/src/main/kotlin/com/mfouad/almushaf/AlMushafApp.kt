@@ -1,0 +1,51 @@
+package com.mfouad.almushaf
+
+import android.app.Application
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
+import com.mfouad.almushaf.core.data.AppScope
+import com.mfouad.almushaf.core.data.KhatmahRepository
+import com.mfouad.almushaf.core.data.ReadingRepository
+import com.mfouad.almushaf.core.datastore.UserPreferencesStore
+import com.mfouad.almushaf.widget.updateAllWidgets
+import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltAndroidApp
+class AlMushafApp : Application(), Configuration.Provider {
+
+    @Inject lateinit var workerFactory: HiltWorkerFactory
+
+    @Inject lateinit var reading: ReadingRepository
+    @Inject lateinit var khatmat: KhatmahRepository
+    @Inject lateinit var preferences: UserPreferencesStore
+
+    @Inject
+    @AppScope
+    lateinit var appScope: CoroutineScope
+
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
+
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    override fun onCreate() {
+        super.onCreate()
+        // Keep home-screen widgets in step with reading position and khatmah progress.
+        appScope.launch {
+            val lastRead = preferences.preferences.map { it.mushaf }.distinctUntilChanged().flatMapLatest { reading.observeLastRead(it) }
+            combine(lastRead, khatmat.all) { last, all -> last?.page to all.map { it.khatmah.currentPage } }
+                .distinctUntilChanged()
+                .debounce(1500)
+                .collect { runCatching { updateAllWidgets(this@AlMushafApp) } }
+        }
+    }
+}

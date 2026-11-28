@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_channel">Reading reminders</string>
+    <string name="reminder_wird_title">Time for your daily reading</string>
+    <string name="reminder_wird_pages">Today\'s portion: pages %1$d to %2$d</string>
+    <string name="reminder_wird_done">Today\'s portion is complete. May Allah accept it.</string>
+    <string name="reminder_wird_generic">Open the mushaf and continue where you stopped.</string>
+    <string name="reminder_kahf_title">Friday: Surat al-Kahf</string>
+    <string name="reminder_kahf_text">Tap to open Surat al-Kahf.</string>
+    <string name="reminder_review_title">Memorisation review</string>
+    <plurals name="reminder_review_due">
+        <item quantity="one">%1$d passage is due for review today.</item>
+        <item quantity="other">%1$d passages are due for review today.</item>
+    </plurals>
+    <string name="reminder_review_none">Nothing is due. A good time to memorise something new.</string>
+</resources>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tajweed_title">التجويد</string>
+    <string name="tajweed_legend">دليل الألوان</string>
+    <string name="tajweed_intro">تُلوَّن الحروف بحسب الحكم الذي يضبط تلاوتها. اضغط على الحكم لتتعلمه وترى أمثلته من المصحف وتسمعه.</string>
+    <string name="tajweed_examples">أمثلة من المصحف</string>
+    <string name="tajweed_listen">استمع إلى هذه الآية</string>
+    <string name="tajweed_rule_in_ayah">في هذه الآية</string>
+    <string name="tajweed_open_lessons">جميع الأحكام</string>
+    <string name="tajweed_name_hamzat_wasl">همزة الوصل</string>
+    <string name="tajweed_about_hamzat_wasl">همزة تُنطق عند الابتداء بالكلمة، وتسقط عند وصلها بما قبلها.</string>
+    <string name="tajweed_name_silent">حرف لا يُنطق</string>
+    <string name="tajweed_about_silent">حرف مرسوم في المصحف لكنه لا يُنطق.</string>
+    <string name="tajweed_name_lam_shamsiyyah">اللام الشمسية</string>
+    <string name="tajweed_about_lam_shamsiyyah">لام التعريف قبل حرف شمسي: لا تُنطق، ويُشدَّد الحرف الذي بعدها.</string>
+    <string name="tajweed_name_madd_normal">المد الطبيعي (حركتان)</string>
+    <string name="tajweed_about_madd_normal">مدّ حروف المد الثلاثة بمقدار حركتين إذا لم يأتِ بعدها همز ولا سكون.</string>
+    <string name="tajweed_name_madd_permissible">المد الجائز (٢ أو ٤ أو ٦ حركات)</string>
+    <string name="tajweed_about_madd_permissible">مدّ يجوز فيه القصر والتوسط والإشباع، كالمد العارض للسكون عند الوقف والمد المنفصل.</string>
+    <string name="tajweed_name_madd_obligatory">المد الواجب المتصل (٤ أو ٥ حركات)</string>
+    <string name="tajweed_about_madd_obligatory">حرف مد بعده همزة في الكلمة نفسها، فيُمد أربع أو خمس حركات.</string>
+    <string name="tajweed_name_madd_necessary">المد اللازم (٦ حركات)</string>
+    <string name="tajweed_about_madd_necessary">حرف مد بعده سكون أصلي أو حرف مشدَّد، فيُمد ست حركات لزومًا.</string>
+    <string name="tajweed_name_qalqalah">القلقلة</string>
+    <string name="tajweed_about_qalqalah">اضطراب الصوت عند النطق بأحد حروف (قطب جد) إذا كان ساكنًا.</string>
+    <string name="tajweed_name_ghunnah">الغنّة (حركتان)</string>
+    <string name="tajweed_about_ghunnah">صوت يخرج من الخيشوم بمقدار حركتين في النون والميم المشدَّدتين.</string>
+    <string name="tajweed_name_ikhfa">الإخفاء الحقيقي</string>
+    <string name="tajweed_about_ikhfa">النطق بالنون الساكنة أو التنوين بصفة بين الإظهار والإدغام مع الغنة، عند خمسة عشر حرفًا.</string>
+    <string name="tajweed_name_ikhfa_shafawi">الإخفاء الشفوي</string>
+    <string name="tajweed_about_ikhfa_shafawi">إخفاء الميم الساكنة مع الغنة إذا جاء بعدها حرف الباء.</string>
+    <string name="tajweed_name_idgham_ghunnah">الإدغام بغنّة</string>
+    <string name="tajweed_about_idgham_ghunnah">إدغام النون الساكنة أو التنوين في أحد حروف (ينمو) مع الغنة.</string>
+    <string name="tajweed_name_idgham_no_ghunnah">الإدغام بغير غنّة</string>
+    <string name="tajweed_about_idgham_no_ghunnah">إدغام النون الساكنة أو التنوين في اللام أو الراء إدغامًا كاملًا بلا غنة.</string>
+    <string name="tajweed_name_idgham_shafawi">الإدغام الشفوي</string>
+    <string name="tajweed_about_idgham_shafawi">إدغام الميم الساكنة في ميم بعدها مع الغنة.</string>
+    <string name="tajweed_name_idgham_mutajanisayn">إدغام المتجانسين</string>
+    <string name="tajweed_about_idgham_mutajanisayn">حرفان اتحدا مخرجًا واختلفا صفة، فيُدغم الأول في الثاني.</string>
+    <string name="tajweed_name_idgham_mutaqaribayn">إدغام المتقاربين</string>
+    <string name="tajweed_about_idgham_mutaqaribayn">حرفان تقاربا مخرجًا وصفة، فيُدغم الأول في الثاني.</string>
+    <string name="tajweed_name_iqlab">الإقلاب</string>
+    <string name="tajweed_about_iqlab">قلب النون الساكنة أو التنوين ميمًا مخفاة مع الغنة إذا جاء بعدها الباء.</string>
+</resources>

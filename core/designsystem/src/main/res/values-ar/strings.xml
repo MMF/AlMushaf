@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_surah">سورة</string>
+    <string name="common_surah_name">سورة %1$s</string>
+    <string name="common_juz">الجزء %1$s</string>
+    <string name="common_hizb">الحزب %1$s</string>
+    <string name="common_page">صفحة %1$s</string>
+    <string name="common_ayah">الآية %1$s</string>
+    <string name="common_surah_ayah">%1$s، الآية %2$s</string>
+    <string name="common_makki">مكية</string>
+    <string name="common_madani">مدنية</string>
+    <plurals name="common_ayah_count">
+        <item quantity="zero">%1$s آية</item>
+        <item quantity="one">آية واحدة</item>
+        <item quantity="two">آيتان</item>
+        <item quantity="few">%1$s آيات</item>
+        <item quantity="many">%1$s آية</item>
+        <item quantity="other">%1$s آية</item>
+    </plurals>
+    <string name="common_back">رجوع</string>
+    <string name="common_close">إغلاق</string>
+    <string name="common_cancel">إلغاء</string>
+    <string name="common_save">حفظ</string>
+    <string name="common_delete">حذف</string>
+    <string name="common_done">تم</string>
+    <string name="common_ok">موافق</string>
+</resources>

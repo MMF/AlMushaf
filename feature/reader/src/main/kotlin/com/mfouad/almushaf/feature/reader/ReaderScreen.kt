@@ -1,0 +1,553 @@
+package com.mfouad.almushaf.feature.reader
+
+import android.app.Activity
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mfouad.almushaf.core.data.PageInfo
+import com.mfouad.almushaf.core.designsystem.LocalIsDark
+import com.mfouad.almushaf.core.designsystem.MarkerColors
+import com.mfouad.almushaf.core.designsystem.Motion
+import com.mfouad.almushaf.core.designsystem.PagePalette
+import com.mfouad.almushaf.core.designsystem.UiFontFamily
+import com.mfouad.almushaf.core.designsystem.displayName
+import com.mfouad.almushaf.core.designsystem.localizedNumber
+import com.mfouad.almushaf.core.model.AyahKey
+import com.mfouad.almushaf.core.model.LineType
+import com.mfouad.almushaf.core.model.ReaderMode
+import com.mfouad.almushaf.core.model.TajweedRule
+import com.mfouad.almushaf.core.model.Surah
+import com.mfouad.almushaf.core.model.PageWord
+import com.mfouad.almushaf.core.mushaf.Concealment
+import com.mfouad.almushaf.core.mushaf.MushafPage
+import com.mfouad.almushaf.core.mushaf.WordFill
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+import com.mfouad.almushaf.core.designsystem.R as DesignR
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ReaderScreen(
+    onBack: () -> Unit,
+    onOpenIndex: () -> Unit,
+    miniPlayer: @Composable () -> Unit = {},
+    tafsir: @Composable (key: AyahKey, asPane: Boolean, onClose: () -> Unit, onAyahChanged: (AyahKey) -> Unit) -> Unit = { _, _, _, _ -> },
+    wordSheet: @Composable (ayahId: Int, position: Int, onDismiss: () -> Unit) -> Unit = { _, _, _ -> },
+    tajweedLegend: @Composable (onRule: (TajweedRule) -> Unit) -> Unit = {},
+    tajweedRuleSheet: @Composable (rule: TajweedRule, ayahId: Int?, onDismiss: () -> Unit) -> Unit = { _, _, _ -> },
+    viewModel: ReaderViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val prefs by viewModel.preferences.collectAsStateWithLifecycle()
+    val highlights by viewModel.highlights.collectAsStateWithLifecycle()
+    val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
+    val playback by viewModel.playback.collectAsStateWithLifecycle()
+    val revealed by viewModel.revealed.collectAsStateWithLifecycle()
+    val concealment = remember(prefs.hideText, prefs.firstWordHint, revealed) {
+        if (prefs.hideText) Concealment(revealed, prefs.firstWordHint) else null
+    }
+    val appDark = LocalIsDark.current
+    val palette = PagePalette.of(prefs.pageBackground, appDark)
+
+    var chromeVisible by rememberSaveable { mutableStateOf(true) }
+    var showAppearance by rememberSaveable { mutableStateOf(false) }
+    var currentPage by rememberSaveable { mutableIntStateOf(0) }
+    // Page the pager / list should jump to (slider, mode switch); 0 = none pending.
+    var jumpToPage by remember { mutableIntStateOf(0) }
+    val twoPages = isTwoPageLayout() && prefs.readerMode == ReaderMode.PAGE
+    // Ayah whose tafsir is open (surah, ayah), and word whose details are open (ayah id, position).
+    var tafsirSurah by rememberSaveable { mutableIntStateOf(0) }
+    var tafsirAyah by rememberSaveable { mutableIntStateOf(0) }
+    var wordAyahId by rememberSaveable { mutableIntStateOf(0) }
+    var wordPosition by rememberSaveable { mutableIntStateOf(0) }
+    val tafsirKey = if (tafsirSurah > 0) AyahKey(tafsirSurah, tafsirAyah) else null
+    // On tablets the tafsir sits beside the page instead of covering it.
+    val tafsirAsPane = LocalConfiguration.current.screenWidthDp >= 840
+    val onTafsirAyahChanged: (AyahKey) -> Unit = { key ->
+        tafsirSurah = key.surah
+        tafsirAyah = key.ayah
+        viewModel.pointAt(key)
+        state.surahs.ayahId(key)?.let { id -> if (state.pages.isNotEmpty()) jumpToPage = pageOfAyah(state.pages, id) }
+    }
+    val closeTafsir = { tafsirSurah = 0 }
+    // Tajweed rule being explained (ordinal, -1 = none) and the ayah it was tapped in (0 = from the legend).
+    var tajweedRule by rememberSaveable { mutableIntStateOf(-1) }
+    var tajweedAyahId by rememberSaveable { mutableIntStateOf(0) }
+
+    ReaderWindowEffects(chromeVisible = chromeVisible, pageIsDark = palette.isDark, appIsDark = appDark, keepScreenOn = prefs.keepScreenOn)
+
+    Row(Modifier.fillMaxSize()) {
+    Box(Modifier.weight(1f).fillMaxHeight().background(palette.background)) {
+        if (state.ready) {
+            if (currentPage == 0) currentPage = state.initialPage
+
+            // Show the chrome briefly on entry so its existence is discoverable, then get out of the way.
+            LaunchedEffect(Unit) {
+                delay(2500)
+                chromeVisible = false
+            }
+            LaunchedEffect(state.targetAyahId) {
+                if (state.targetAyahId != null) {
+                    delay(2600)
+                    viewModel.clearTarget()
+                }
+            }
+
+            val stableInsets = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout)
+            val playingAyahId = playback.ayahKey?.let { state.surahs.ayahId(it) }
+            // Leave room for the mini player so it never covers the last lines of the page.
+            val playerSpace = if (playback.active) MiniPlayerSpace else 0.dp
+
+            // Follow the reciter: when the ayah being recited is on another page, go there.
+            LaunchedEffect(playingAyahId, prefs.followAudio) {
+                if (playingAyahId != null && prefs.followAudio && playback.playing) {
+                    val page = pageOfAyah(state.pages, playingAyahId)
+                    val perScreenStart = if (currentPage % 2 == 1) currentPage else currentPage - 1
+                    val visible = page == currentPage || (twoPages && page in perScreenStart..perScreenStart + 1)
+                    if (!visible) jumpToPage = page
+                }
+            }
+            if (prefs.readerMode == ReaderMode.PAGE) {
+                PagedMushaf(
+                    viewModel = viewModel,
+                    state = state,
+                    palette = palette,
+                    highlights = highlights,
+                    playingAyahId = playingAyahId,
+                    playingWord = playback.word,
+                    concealment = concealment,
+                    startPage = currentPage,
+                    jumpToPage = jumpToPage,
+                    onJumped = { jumpToPage = 0 },
+                    onPageChanged = { page ->
+                        currentPage = page
+                        viewModel.onPageSettled(page)
+                    },
+                    onToggleChrome = { chromeVisible = !chromeVisible },
+                    modifier = Modifier.fillMaxSize().windowInsetsPadding(stableInsets).padding(bottom = playerSpace),
+                )
+            } else {
+                ReaderListView(
+                    viewModel = viewModel,
+                    state = state,
+                    palette = palette,
+                    highlights = highlights,
+                    playingAyahId = playingAyahId,
+                    tajweedColors = prefs.tajweedColors,
+                    tajweedLegend = tajweedLegend,
+                    onTajweedRule = { rule, ayahId ->
+                        tajweedRule = rule.ordinal
+                        tajweedAyahId = ayahId
+                    },
+                    showTranslation = prefs.translationInList,
+                    translationId = prefs.translationId,
+                    secondaryFontScale = prefs.secondaryFontScale,
+                    fontScale = prefs.listFontScale,
+                    startAyahId = state.targetAyahId ?: state.pages[currentPage - 1].firstAyahId,
+                    jumpToPage = jumpToPage,
+                    onJumped = { jumpToPage = 0 },
+                    onAyahVisible = { ayahId, key ->
+                        currentPage = pageOfAyah(state.pages, ayahId)
+                        viewModel.onAyahSettled(key)
+                    },
+                    onToggleChrome = { chromeVisible = !chromeVisible },
+                    modifier = Modifier.fillMaxSize().windowInsetsPadding(stableInsets).padding(bottom = playerSpace),
+                )
+            }
+
+            val info = state.pages.getOrNull(currentPage - 1)
+            val surah = info?.let { state.surahs.getOrNull(it.surah - 1) }
+            val pageBookmarked = info != null && bookmarks.any { it.isPage && state.surahs.ayahId(it.ayah) == info.firstAyahId }
+
+            androidx.compose.animation.AnimatedVisibility(
+                visible = chromeVisible,
+                enter = fadeIn(tween(Motion.STANDARD)) + slideInVertically(tween(Motion.STANDARD)) { -it / 2 },
+                exit = fadeOut(tween(Motion.QUICK)) + slideOutVertically(tween(Motion.STANDARD)) { -it / 2 },
+                modifier = Modifier.align(Alignment.TopCenter),
+            ) {
+                ReaderTopBar(
+                    title = surah?.displayName().orEmpty(),
+                    subtitle = info?.let {
+                        stringResource(DesignR.string.common_juz, localizedNumber(it.juz)) + "  ·  " +
+                            stringResource(DesignR.string.common_page, localizedNumber(it.page))
+                    }.orEmpty(),
+                    bookmarked = pageBookmarked,
+                    onBack = onBack,
+                    onToggleBookmark = { viewModel.togglePageBookmark(currentPage) },
+                    onAppearance = { showAppearance = true },
+                )
+            }
+            Column(Modifier.align(Alignment.BottomCenter)) {
+                // The mini player stays while reciting; the rest of the chrome comes and goes.
+                Box(if (chromeVisible) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility)) {
+                    miniPlayer()
+                }
+                AnimatedVisibility(
+                    visible = chromeVisible,
+                    enter = fadeIn(tween(Motion.STANDARD)) + expandVertically(tween(Motion.STANDARD)),
+                    exit = fadeOut(tween(Motion.QUICK)) + shrinkVertically(tween(Motion.STANDARD)),
+                ) {
+                    ReaderBottomBar(
+                        page = currentPage,
+                        pageCount = state.mushaf.pageCount,
+                        readerMode = prefs.readerMode,
+                        onPageSelected = { jumpToPage = it },
+                        onOpenIndex = onOpenIndex,
+                        onToggleMode = {
+                            viewModel.setReaderMode(if (prefs.readerMode == ReaderMode.PAGE) ReaderMode.LIST else ReaderMode.PAGE)
+                        },
+                    )
+                }
+            }
+        }
+    }
+
+    if (tafsirKey != null && tafsirAsPane) tafsir(tafsirKey, true, closeTafsir, onTafsirAyahChanged)
+    }
+    if (tafsirKey != null && !tafsirAsPane) tafsir(tafsirKey, false, closeTafsir, onTafsirAyahChanged)
+    if (wordAyahId > 0) wordSheet(wordAyahId, wordPosition) { wordAyahId = 0 }
+    TajweedRule.entries.getOrNull(tajweedRule)?.let { rule ->
+        tajweedRuleSheet(rule, tajweedAyahId.takeIf { it > 0 }) { tajweedRule = -1 }
+    }
+
+    state.selected?.let { selected ->
+        if (state.editingNote) {
+            NoteDialog(
+                initial = selected.note.orEmpty(),
+                onDismiss = { viewModel.editNote(false) },
+                onSave = viewModel::saveNote,
+            )
+        } else {
+            AyahActionsSheet(
+                selected = selected,
+                viewModel = viewModel,
+                palette = palette,
+                onTafsir = {
+                    tafsirSurah = selected.key.surah
+                    tafsirAyah = selected.key.ayah
+                    viewModel.clearSelection()
+                },
+                onWord = { position ->
+                    wordAyahId = selected.ayahId
+                    wordPosition = position
+                    viewModel.clearSelection()
+                },
+                onDismiss = viewModel::clearSelection,
+            )
+        }
+    }
+
+    if (showAppearance) {
+        AppearanceSheet(
+            background = prefs.pageBackground,
+            readerMode = prefs.readerMode,
+            listFontScale = prefs.listFontScale,
+            translationInList = prefs.translationInList,
+            secondaryFontScale = prefs.secondaryFontScale,
+            onBackground = viewModel::setPageBackground,
+            onListFontScale = viewModel::setListFontScale,
+            tajweedColors = prefs.tajweedColors,
+            onTajweedColors = viewModel::setTajweedColors,
+            hideText = prefs.hideText,
+            firstWordHint = prefs.firstWordHint,
+            onHideText = viewModel::setHideText,
+            onFirstWordHint = viewModel::setFirstWordHint,
+            onTranslationInList = viewModel::setTranslationInList,
+            onSecondaryFontScale = viewModel::setSecondaryFontScale,
+            onDismiss = { showAppearance = false },
+        )
+    }
+}
+
+/** Height reserved at the bottom of the page while the mini player is showing. */
+private val MiniPlayerSpace = 64.dp
+
+internal fun pageOfAyah(pages: List<PageInfo>, ayahId: Int): Int {
+    var lo = 0
+    var hi = pages.lastIndex
+    while (lo < hi) {
+        val mid = (lo + hi) / 2
+        if (pages[mid].lastAyahId < ayahId) lo = mid + 1 else hi = mid
+    }
+    return pages[lo].page
+}
+
+/** Two facing pages on tablets and in landscape, like an open mushaf. */
+@Composable
+private fun isTwoPageLayout(): Boolean {
+    val config = LocalConfiguration.current
+    return config.screenWidthDp >= 600 && config.screenWidthDp > config.screenHeightDp
+}
+
+internal fun List<Surah>.ayahId(key: AyahKey): Int? = getOrNull(key.surah - 1)?.let { it.firstAyahId + key.ayah - 1 }
+
+@Composable
+private fun PagedMushaf(
+    viewModel: ReaderViewModel,
+    state: ReaderUiState,
+    palette: PagePalette,
+    highlights: Map<AyahKey, Int>,
+    playingAyahId: Int?,
+    playingWord: Int,
+    concealment: Concealment?,
+    startPage: Int,
+    jumpToPage: Int,
+    onJumped: () -> Unit,
+    onPageChanged: (Int) -> Unit,
+    onToggleChrome: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val perScreen = if (isTwoPageLayout()) 2 else 1
+    val pageCount = state.mushaf.pageCount
+    val haptics = LocalHapticFeedback.current
+
+    key(perScreen) {
+        val pagerState = rememberPagerState(initialPage = (startPage - 1) / perScreen) { (pageCount + perScreen - 1) / perScreen }
+        LaunchedEffect(pagerState) {
+            snapshotFlow { pagerState.settledPage }.distinctUntilChanged().collect { index ->
+                val page = index * perScreen + 1
+                // Keep the exact page when it is one of the two on screen.
+                onPageChanged(if (startPage in page until page + perScreen) startPage else page)
+            }
+        }
+        LaunchedEffect(jumpToPage) {
+            if (jumpToPage > 0) {
+                val target = (jumpToPage - 1) / perScreen
+                // Neighbouring pages turn with the page-turn animation; far jumps are instant.
+                if (kotlin.math.abs(target - pagerState.currentPage) == 1) {
+                    pagerState.animateScrollToPage(target)
+                } else {
+                    pagerState.scrollToPage(target)
+                }
+                onJumped()
+            }
+        }
+        // A mushaf is always paged right to left, whatever the UI language.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            HorizontalPager(
+                state = pagerState,
+                modifier = modifier.testTag("mushaf_pager"),
+                beyondViewportPageCount = 1,
+                key = { it },
+            ) { index ->
+                Row(Modifier.fillMaxSize()) {
+                    for (offset in 0 until perScreen) {
+                        val page = index * perScreen + 1 + offset
+                        if (page <= pageCount) {
+                            MushafPageItem(
+                                page = page,
+                                viewModel = viewModel,
+                                state = state,
+                                palette = palette,
+                                highlights = highlights,
+                                playingAyahId = playingAyahId,
+                                playingWord = playingWord,
+                                concealment = concealment,
+                                onTap = { word ->
+                                    // While memorising, a tap on hidden text uncovers that ayah.
+                                    if (concealment != null && word != null && !word.isAyahEnd) {
+                                        viewModel.toggleRevealed(word.ayahId)
+                                    } else {
+                                        onToggleChrome()
+                                    }
+                                },
+                                onLongPress = { ayahId, key ->
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    viewModel.select(ayahId, key)
+                                },
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                            )
+                        } else {
+                            Box(Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MushafPageItem(
+    page: Int,
+    viewModel: ReaderViewModel,
+    state: ReaderUiState,
+    palette: PagePalette,
+    highlights: Map<AyahKey, Int>,
+    playingAyahId: Int?,
+    playingWord: Int,
+    concealment: Concealment?,
+    onTap: (PageWord?) -> Unit,
+    onLongPress: (Int, AyahKey) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val content by remember(page, state.mushaf.id) { viewModel.pageContent(page) }
+        .collectAsStateWithLifecycle(initialValue = null)
+    val info = state.pages.getOrNull(page - 1)
+    val surah = info?.let { state.surahs.getOrNull(it.surah - 1) }
+    val marginStyle = TextStyle(fontFamily = UiFontFamily, fontSize = 12.sp, color = palette.muted)
+
+    Column(modifier) {
+        Row(
+            Modifier.fillMaxWidth().height(30.dp).padding(horizontal = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = surah?.let { stringResource(DesignR.string.common_surah_name, it.displayName()) }.orEmpty(),
+                style = marginStyle, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = info?.let { stringResource(DesignR.string.common_juz, localizedNumber(it.juz)) }.orEmpty(),
+                style = marginStyle, maxLines = 1,
+            )
+        }
+        val c = content
+        if (c != null) {
+            val selectedId = state.selected?.ayahId
+            val targetId = state.targetAyahId
+            // Only the page holding the ayah being recited reacts to playback.
+            val playingHere = playingAyahId?.takeIf { it in c.layout.firstAyahId..c.layout.lastAyahId }
+            val wordFill = remember(playingHere, playingWord, palette) {
+                if (playingHere != null && playingWord > 0) {
+                    WordFill(playingHere, playingWord, palette.accent.copy(alpha = 0.32f).toArgb())
+                } else {
+                    null
+                }
+            }
+            val fills = remember(c.layout, highlights, selectedId, targetId, playingHere, palette) {
+                buildMap<Int, Color> {
+                    if (highlights.isNotEmpty()) {
+                        for (line in c.layout.lines) {
+                            for (word in line.words) {
+                                highlights[word.key]?.let { put(word.ayahId, MarkerColors.highlight(it)) }
+                            }
+                        }
+                    }
+                    playingHere?.let { put(it, palette.selection) }
+                    targetId?.let { put(it, palette.selection) }
+                    selectedId?.let { put(it, palette.selection) }
+                }
+            }
+            val description = remember(c.layout) {
+                c.layout.lines.filter { it.type == LineType.AYAH }
+                    .joinToString(" ") { line -> line.words.joinToString(" ") { it.text } }
+            }
+            MushafPage(
+                layout = c.layout,
+                fonts = c.fonts,
+                palette = palette,
+                fills = fills,
+                wordFill = wordFill,
+                concealment = concealment,
+                // Hidden text must stay hidden from screen readers too.
+                contentDescription = if (concealment == null) description else null,
+                onTap = onTap,
+                onLongPress = { word -> onLongPress(word.ayahId, word.key) },
+                modifier = Modifier.weight(1f).fillMaxWidth().testTag("mushaf_page_$page"),
+            )
+        } else {
+            Box(Modifier.weight(1f))
+        }
+        Box(Modifier.fillMaxWidth().height(30.dp), contentAlignment = Alignment.Center) {
+            Text(text = localizedNumber(page), style = marginStyle)
+        }
+    }
+}
+
+/** Immersive system bars, bar icon colours that suit the page, and keep-screen-on. */
+@Composable
+private fun ReaderWindowEffects(chromeVisible: Boolean, pageIsDark: Boolean, appIsDark: Boolean, keepScreenOn: Boolean) {
+    val view = LocalView.current
+    val window = (view.context as? Activity)?.window
+    DisposableEffect(chromeVisible, pageIsDark, window) {
+        if (window != null) {
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (chromeVisible) {
+                controller.show(WindowInsetsCompat.Type.systemBars())
+            } else {
+                controller.hide(WindowInsetsCompat.Type.systemBars())
+            }
+            // While the chrome is up the bars sit on the app-coloured top bar, otherwise on the page.
+            val lightIcons = if (chromeVisible) appIsDark else pageIsDark
+            controller.isAppearanceLightStatusBars = !lightIcons
+            controller.isAppearanceLightNavigationBars = !lightIcons
+        }
+        onDispose {}
+    }
+    DisposableEffect(window) {
+        onDispose {
+            if (window != null) {
+                val controller = WindowCompat.getInsetsController(window, view)
+                controller.show(WindowInsetsCompat.Type.systemBars())
+                controller.isAppearanceLightStatusBars = !appIsDark
+                controller.isAppearanceLightNavigationBars = !appIsDark
+            }
+        }
+    }
+    DisposableEffect(keepScreenOn) {
+        view.keepScreenOn = keepScreenOn
+        onDispose { view.keepScreenOn = false }
+    }
+}

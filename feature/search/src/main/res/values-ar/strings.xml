@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_hint">ابحث في القرآن</string>
+    <string name="search_clear">مسح</string>
+    <string name="search_voice">البحث بالصوت</string>
+    <string name="search_voice_prompt">قل كلمة أو جزءًا من آية</string>
+    <string name="search_filter_surah">السورة</string>
+    <string name="search_filter_juz">الجزء</string>
+    <string name="search_filter_exact">العبارة كما هي</string>
+    <string name="search_go_to">الانتقال إلى هذه الآية</string>
+    <string name="search_no_results">لا توجد آية تحتوي «%1$s»</string>
+    <plurals name="search_result_count">
+        <item quantity="zero">لا توجد نتائج</item>
+        <item quantity="one">وردت في آية واحدة</item>
+        <item quantity="two">وردت في آيتين</item>
+        <item quantity="few">وردت في %1$s آيات</item>
+        <item quantity="many">وردت في %1$s آية</item>
+        <item quantity="other">وردت في %1$s آية</item>
+    </plurals>
+    <string name="search_showing_first">تُعرض أول %1$s</string>
+    <string name="search_recent">عمليات البحث الأخيرة</string>
+    <string name="search_clear_history">مسح</string>
+    <string name="search_remove_recent">إزالة من عمليات البحث الأخيرة</string>
+    <string name="search_empty_title">ابحث في القرآن كاملًا</string>
+    <string name="search_empty_body">اكتب كلمة دون تشكيل، أو اسم سورة، أو مرجعًا مثل ٢:٢٥٥.</string>
+    <string name="search_scope_quran">القرآن</string>
+    <string name="search_scope_translations">الترجمات</string>
+    <string name="search_scope_tafsir">التفاسير</string>
+    <string name="search_scope_note">يبحث في التفاسير والترجمات التي قرأتها أو حمّلتها.</string>
+    <string name="search_text_none">لا توجد نتائج في الكتب الموجودة على هذا الجهاز</string>
+    <string name="search_mode_text">الكلمات</string>
+    <string name="search_mode_root">الجذر</string>
+    <string name="search_mode_lemma">صيغة الكلمة</string>
+</resources>

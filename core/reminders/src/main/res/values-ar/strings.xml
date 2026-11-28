@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_channel">تنبيهات القراءة</string>
+    <string name="reminder_wird_title">حان وقت وردك اليومي</string>
+    <string name="reminder_wird_pages">ورد اليوم: من الصفحة %1$d إلى الصفحة %2$d</string>
+    <string name="reminder_wird_done">أتممت ورد اليوم. تقبّل الله منك.</string>
+    <string name="reminder_wird_generic">افتح المصحف وتابع من حيث توقفت.</string>
+    <string name="reminder_kahf_title">الجمعة: سورة الكهف</string>
+    <string name="reminder_kahf_text">اضغط لفتح سورة الكهف.</string>
+    <string name="reminder_review_title">مراجعة الحفظ</string>
+    <plurals name="reminder_review_due">
+        <item quantity="zero">لا توجد مقاطع للمراجعة اليوم.</item>
+        <item quantity="one">مقطع واحد للمراجعة اليوم.</item>
+        <item quantity="two">مقطعان للمراجعة اليوم.</item>
+        <item quantity="few">%1$d مقاطع للمراجعة اليوم.</item>
+        <item quantity="many">%1$d مقطعًا للمراجعة اليوم.</item>
+        <item quantity="other">%1$d مقطع للمراجعة اليوم.</item>
+    </plurals>
+    <string name="reminder_review_none">لا شيء للمراجعة. وقت مناسب لحفظ جديد.</string>
+</resources>

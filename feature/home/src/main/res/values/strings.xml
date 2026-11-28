@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">AlMushaf</string>
+    <string name="home_continue">Continue reading</string>
+    <string name="home_continue_action">Open where you stopped</string>
+    <string name="home_start">Begin</string>
+    <string name="home_start_title">Al-Fatihah</string>
+    <string name="home_start_body">Start from the opening of the Quran</string>
+    <string name="home_start_action">Start reading</string>
+    <string name="home_quick_surahs">Surahs</string>
+    <string name="home_quick_juz">Juz</string>
+    <string name="home_quick_bookmarks">Bookmarks</string>
+    <string name="home_quick_jump">Go to</string>
+    <string name="home_recent">Recently read</string>
+    <string name="home_download_title">Read offline</string>
+    <string name="home_download_body">Pages download as you read. Download the whole mushaf (%1$s MB) to read anywhere without a connection.</string>
+    <string name="home_download_progress">Downloading… %1$s of %2$s pages</string>
+    <string name="home_download_action">Download mushaf</string>
+    <string name="home_just_now">Just now</string>
+    <string name="home_wird_title">Today’s wird</string>
+    <string name="home_wird_none">Plan a khatmah and get a daily portion</string>
+    <string name="home_wird_pages">Pages %1$s to %2$s</string>
+    <string name="home_wird_done">Today’s portion is complete</string>
+    <string name="home_wird_read">Read</string>
+    <string name="home_memorize_title">Memorisation</string>
+    <string name="home_memorize_none">Build a plan with spaced review</string>
+    <string name="home_memorize_clear">Nothing due for review today</string>
+    <string name="home_memorize_due">%1$s passages to review today</string>
+</resources>

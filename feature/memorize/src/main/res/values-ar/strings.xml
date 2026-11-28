@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memo_title">التحفيظ</string>
+    <string name="memo_add_surah">إضافة سورة</string>
+    <string name="memo_remove_surah">إزالة من الخطة</string>
+    <string name="memo_empty_title">أنشئ خطة للحفظ</string>
+    <string name="memo_empty_body">أضف السور التي تحفظها. تصبح كل صفحة مقطعًا يعود للمراجعة على فترات متزايدة، وأقرب إذا نسيته.</string>
+    <string name="memo_nothing_due">لا مراجعة اليوم</string>
+    <plurals name="memo_due">
+        <item quantity="zero">لا مقاطع للمراجعة اليوم</item>
+        <item quantity="one">مقطع واحد للمراجعة اليوم</item>
+        <item quantity="two">مقطعان للمراجعة اليوم</item>
+        <item quantity="few">%1$s مقاطع للمراجعة اليوم</item>
+        <item quantity="many">%1$s مقطعًا للمراجعة اليوم</item>
+        <item quantity="other">%1$s مقطع للمراجعة اليوم</item>
+    </plurals>
+    <string name="memo_due_hint">المقاطع الجديدة تُراجَع فورًا، وما راجعته يعود عند حاجته.</string>
+    <string name="memo_start_review">ابدأ المراجعة</string>
+    <string name="memo_self_test">اختبر نفسك</string>
+    <string name="memo_progress_surah">التقدم حسب السورة</string>
+    <string name="memo_progress_juz">التقدم حسب الجزء</string>
+    <string name="memo_solid_of">%1$s من %2$s آية محفوظة بإتقان</string>
+    <string name="memo_juz_percent">الجزء %1$s: %2$s بالمئة</string>
+    <string name="memo_weak">يحتاج إلى مزيد عناية</string>
+    <string name="memo_passage">%1$s، الآيات %2$s–%3$s</string>
+    <plurals name="memo_lapses">
+        <item quantity="zero">لم يُنسَ</item>
+        <item quantity="one">نُسي مرة</item>
+        <item quantity="two">نُسي مرتين</item>
+        <item quantity="few">نُسي %1$s مرات</item>
+        <item quantity="many">نُسي %1$s مرة</item>
+        <item quantity="other">نُسي %1$s مرة</item>
+    </plurals>
+    <string name="memo_review_title">المراجعة</string>
+    <string name="memo_session_progress">%1$s من %2$s</string>
+    <string name="memo_listen">استمع إلى هذا المقطع</string>
+    <string name="memo_recite_prompt">اتلُ المقطع من حفظك، ثم أظهر النص للتحقق.</string>
+    <string name="memo_reveal">أظهر النص</string>
+    <string name="memo_how_was_it">كيف كان استحضارك له؟</string>
+    <string name="memo_grade_again">نسيت</string>
+    <string name="memo_grade_hard">صعب</string>
+    <string name="memo_grade_good">جيد</string>
+    <string name="memo_grade_easy">سهل</string>
+    <string name="memo_review_done_title">اكتملت المراجعة</string>
+    <string name="memo_review_done_body">راجعت %1$s مقطعًا.</string>
+    <string name="memo_quiz_empty_title">لا شيء للاختبار بعد</string>
+    <string name="memo_quiz_empty_body">أضف سورة إلى خطتك أولًا.</string>
+    <string name="memo_quiz_done_title">اكتمل الاختبار</string>
+    <string name="memo_quiz_score">استحضرت %1$s من %2$s</string>
+    <string name="memo_quiz_again">اختبار آخر</string>
+    <string name="memo_q_complete">أكمل الآية</string>
+    <string name="memo_q_next">ما الآية التالية؟</string>
+    <string name="memo_q_order">رتِّب الآيات</string>
+    <string name="memo_q_answer">الآية التالية</string>
+    <string name="memo_q_continue">متابعة</string>
+    <string name="memo_q_reset">ابدأ من جديد</string>
+    <string name="memo_q_missed">لم أستحضرها</string>
+    <string name="memo_q_knew">استحضرتها</string>
+</resources>

@@ -1,0 +1,144 @@
+package com.mfouad.almushaf.core.audio
+
+import android.app.PendingIntent
+import android.content.Intent
+import android.net.Uri
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.session.LibraryResult
+import androidx.media3.session.MediaLibraryService
+import androidx.media3.session.MediaSession
+import com.google.common.collect.ImmutableList
+import com.google.common.util.concurrent.ListenableFuture
+import com.mfouad.almushaf.core.data.QuranRepository
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.guava.future
+import javax.inject.Inject
+
+/**
+ * Hosts the media session: background playback, the media notification, lock-screen and
+ * headset controls, and a browsable library (reciters > surahs) for Android Auto.
+ */
+@AndroidEntryPoint
+class PlaybackService : MediaLibraryService() {
+
+    @Inject lateinit var engine: PlaybackEngine
+    @Inject lateinit var reciters: ReciterRepository
+    @Inject lateinit var quran: QuranRepository
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var session: MediaLibrarySession? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        val builder = MediaLibrarySession.Builder(this, engine.sessionPlayer, LibraryCallback())
+        packageManager.getLaunchIntentForPackage(packageName)?.let { launch ->
+            builder.setSessionActivity(
+                PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
+            )
+        }
+        session = builder.build()
+    }
+
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        // Keep reciting when the app is swiped away, unless nothing is playing.
+        if (!engine.state.value.playing) stopSelf()
+    }
+
+    override fun onDestroy() {
+        session?.release()
+        session = null
+        engine.release()
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private inner class LibraryCallback : MediaLibrarySession.Callback {
+
+        override fun onGetLibraryRoot(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<MediaItem>> = scope.future {
+            LibraryResult.ofItem(folder(ROOT, getString(R.string.audio_browse_root)), params)
+        }
+
+        override fun onGetChildren(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            parentId: String,
+            page: Int,
+            pageSize: Int,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = scope.future {
+            val items = if (parentId == ROOT) {
+                reciters.reciters().map { folder("r/${it.id}", it.nameAr, it.nameEn) }
+            } else {
+                val reciter = parentId.removePrefix("r/").toIntOrNull()?.let { reciters.reciter(it) }
+                if (reciter == null) {
+                    emptyList()
+                } else {
+                    quran.surahs().map { surah ->
+                        MediaItem.Builder()
+                            .setMediaId("${reciter.id}/${surah.number}")
+                            .setMediaMetadata(
+                                MediaMetadata.Builder()
+                                    .setTitle(surah.nameArabic)
+                                    .setArtist(reciter.nameAr)
+                                    .setIsBrowsable(false)
+                                    .setIsPlayable(true)
+                                    .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
+                                    .build(),
+                            )
+                            .build()
+                    }
+                }
+            }
+            val from = (page * pageSize).coerceAtMost(items.size)
+            val to = (from + pageSize).coerceAtMost(items.size)
+            LibraryResult.ofItemList(ImmutableList.copyOf(items.subList(from, to)), params)
+        }
+
+        /** A browser picked a surah: resolve the ids to playable files, continuing to the end of the Quran. */
+        override fun onAddMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: List<MediaItem>,
+        ): ListenableFuture<List<MediaItem>> = scope.future {
+            val first = mediaItems.firstOrNull() ?: return@future emptyList()
+            val reciter = first.mediaId.substringBefore('/').toIntOrNull()?.let { reciters.reciter(it) }
+            val surah = first.mediaId.substringAfter('/').toIntOrNull()
+            if (reciter == null || surah == null || surah !in 1..114) return@future emptyList()
+            val surahs = quran.surahs()
+            (surah..114).map { s ->
+                val local = reciters.audioFile(reciter.id, s)
+                MediaItem.Builder()
+                    .setMediaId("${reciter.id}/$s")
+                    .setUri(if (local.isFile) Uri.fromFile(local) else Uri.parse(reciter.url(s)))
+                    .setMediaMetadata(
+                        MediaMetadata.Builder().setTitle(surahs[s - 1].nameArabic).setArtist(reciter.nameAr)
+                            .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC).build(),
+                    )
+                    .build()
+            }
+        }
+
+        private fun folder(id: String, title: String, subtitle: String? = null): MediaItem = MediaItem.Builder()
+            .setMediaId(id)
+            .setMediaMetadata(
+                MediaMetadata.Builder().setTitle(title).setSubtitle(subtitle).setIsBrowsable(true).setIsPlayable(false)
+                    .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_MIXED).build(),
+            )
+            .build()
+    }
+
+    private companion object {
+        const val ROOT = "root"
+    }
+}

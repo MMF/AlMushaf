@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">المصحف</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_index">الفهرس</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="nav_audio">التلاوات</string>
+    <string name="nav_search">البحث</string>
+    <string name="widget_continue_title">متابعة القراءة</string>
+    <string name="widget_continue_start">افتح المصحف</string>
+    <string name="widget_continue_description">يفتح المصحف حيث توقفت</string>
+    <string name="widget_page">صفحة %1$d</string>
+    <string name="widget_wird_title">ورد اليوم</string>
+    <string name="widget_wird_none">خطِّط لختمة</string>
+    <string name="widget_wird_pages">من الصفحة %1$d إلى %2$d</string>
+    <string name="widget_wird_done">أتممت ورد اليوم</string>
+    <string name="widget_wird_progress">%1$d من %2$d صفحة</string>
+    <string name="widget_wird_description">تقدّم ختمتك وورد اليوم</string>
+    <string name="widget_ayah_title">آية اليوم</string>
+    <string name="widget_ayah_reference">%1$s · %2$d</string>
+    <string name="widget_ayah_description">آية لكل يوم</string>
+</resources>

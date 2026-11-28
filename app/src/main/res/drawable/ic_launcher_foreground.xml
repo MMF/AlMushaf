@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An open mushaf on its stand: two pages and a gold spine. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FBF6EA"
+        android:pathData="M54,40 C47,35 38,34 31,36 L31,68 C38,66 47,67 54,72 Z" />
+    <path
+        android:fillColor="#F1E7CF"
+        android:pathData="M54,40 C61,35 70,34 77,36 L77,68 C70,66 61,67 54,72 Z" />
+    <path
+        android:fillColor="#B8935A"
+        android:pathData="M53,40 h2 v32 h-2 Z" />
+    <path
+        android:strokeColor="#B8935A"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M36,45 C41,44 46,45 50,47 M36,51 C41,50 46,51 50,53 M36,57 C41,56 46,57 50,59 M58,47 C62,45 67,44 72,45 M58,53 C62,51 67,50 72,51 M58,59 C62,57 67,56 72,57" />
+</vector>

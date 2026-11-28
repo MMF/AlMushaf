@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_title">التنبيهات</string>
+    <string name="reminders_add">إضافة تنبيه</string>
+    <string name="reminders_hint">اضغط على الوقت لتغييره. تُستعاد التنبيهات تلقائيًا بعد إعادة تشغيل الجهاز.</string>
+    <string name="reminders_wird">الورد اليومي، كل يوم</string>
+    <string name="reminders_kahf">سورة الكهف، كل جمعة</string>
+    <string name="reminders_review">مراجعة الحفظ، كل يوم</string>
+    <string name="reminders_wird_short">الورد اليومي</string>
+    <string name="reminders_kahf_short">كهف الجمعة</string>
+    <string name="reminders_review_short">المراجعة</string>
+    <string name="reminders_change_time">تغيير الوقت</string>
+    <string name="reminders_notifications_off">الإشعارات متوقفة لتطبيق المصحف، فلن تظهر التنبيهات.</string>
+    <string name="reminders_open_settings">فتح إعدادات الإشعارات</string>
+    <string name="reminders_inexact">قد تتأخر التنبيهات بضع دقائق لأن المنبهات الدقيقة غير مسموح بها.</string>
+    <string name="reminders_allow_exact">السماح بالمنبهات الدقيقة</string>
+</resources>

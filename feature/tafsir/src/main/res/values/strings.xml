@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tafsir_previous_ayah">Previous ayah</string>
+    <string name="tafsir_next_ayah">Next ayah</string>
+    <string name="tafsir_compare">Compare</string>
+    <string name="tafsir_stop_comparing">Stop comparing</string>
+    <string name="tafsir_kind_tafsir">Tafsir</string>
+    <string name="tafsir_kind_translation">Translations</string>
+    <string name="tafsir_smaller_text">Smaller text</string>
+    <string name="tafsir_larger_text">Larger text</string>
+    <string name="tafsir_manage">Downloads</string>
+    <string name="tafsir_empty">This work has no entry for this ayah.</string>
+    <string name="tafsir_offline">Not downloaded yet, and there is no connection.</string>
+    <string name="tafsir_retry">Try again</string>
+    <string name="library_title">Tafsir and translations</string>
+    <string name="library_intro">Every work can be read online straight away. Download one to read it without a connection and to search inside it.</string>
+    <string name="library_online">Read online</string>
+    <string name="library_downloaded">Downloaded · %1$s</string>
+    <string name="library_downloading">Downloading… %1$s of %2$s surahs</string>
+    <string name="library_partial">%1$s of %2$s surahs on this device</string>
+    <string name="library_megabytes">%1$s.%2$s MB</string>
+    <string name="library_download">Download</string>
+    <string name="library_cancel">Cancel download</string>
+</resources>

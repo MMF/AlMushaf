@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tafsir_previous_ayah">الآية السابقة</string>
+    <string name="tafsir_next_ayah">الآية التالية</string>
+    <string name="tafsir_compare">مقارنة</string>
+    <string name="tafsir_stop_comparing">إيقاف المقارنة</string>
+    <string name="tafsir_kind_tafsir">التفاسير</string>
+    <string name="tafsir_kind_translation">الترجمات</string>
+    <string name="tafsir_smaller_text">تصغير الخط</string>
+    <string name="tafsir_larger_text">تكبير الخط</string>
+    <string name="tafsir_manage">التحميلات</string>
+    <string name="tafsir_empty">لا يوجد في هذا الكتاب نص لهذه الآية.</string>
+    <string name="tafsir_offline">لم يُحمَّل بعد، ولا يوجد اتصال.</string>
+    <string name="tafsir_retry">أعد المحاولة</string>
+    <string name="library_title">التفاسير والترجمات</string>
+    <string name="library_intro">يمكن قراءة كل كتاب مباشرة عبر الإنترنت. حمّل الكتاب لتقرأه دون اتصال ولتبحث فيه.</string>
+    <string name="library_online">قراءة عبر الإنترنت</string>
+    <string name="library_downloaded">تم التحميل · %1$s</string>
+    <string name="library_downloading">جارٍ التحميل… %1$s من %2$s سورة</string>
+    <string name="library_partial">%1$s من %2$s سورة على هذا الجهاز</string>
+    <string name="library_megabytes">%1$s٫%2$s م.ب</string>
+    <string name="library_download">تحميل</string>
+    <string name="library_cancel">إلغاء التحميل</string>
+</resources>

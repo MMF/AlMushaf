@@ -1,0 +1,39 @@
+package com.mfouad.almushaf.core.database.user
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+
+/** Everything the user creates. The only database with migrations, and the only one backed up. */
+@Database(
+    entities = [
+        LastReadEntity::class,
+        ReadingHistoryEntity::class,
+        BookmarkFolderEntity::class,
+        BookmarkEntity::class,
+        NoteEntity::class,
+        HighlightEntity::class,
+        AudioDownloadEntity::class,
+        SearchHistoryEntity::class,
+        KhatmahEntity::class,
+        KhatmahLogEntity::class,
+        MemoCardEntity::class,
+        MemoReviewEntity::class,
+        ReminderEntity::class,
+    ],
+    version = 3,
+    exportSchema = true,
+)
+abstract class UserDatabase : RoomDatabase() {
+    abstract fun readingDao(): ReadingDao
+    abstract fun annotationDao(): AnnotationDao
+    abstract fun audioDownloadDao(): AudioDownloadDao
+    abstract fun searchHistoryDao(): SearchHistoryDao
+    abstract fun khatmahDao(): KhatmahDao
+    abstract fun memorisationDao(): MemorisationDao
+    abstract fun reminderDao(): ReminderDao
+    abstract fun backupDao(): BackupDao
+
+    companion object {
+        const val FILE = "user.db"
+    }
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="word_unavailable">لا توجد معلومات عن هذه الكلمة.</string>
+    <string name="word_morphology">التصريف</string>
+    <string name="word_root">الجذر</string>
+    <string name="word_lemma">صيغة الكلمة</string>
+    <string name="word_pattern">وزن الفعل</string>
+    <string name="word_grammar">أجزاء الكلمة</string>
+    <string name="word_grammar_note">الوسوم النحوية مأخوذة من «المدوّنة القرآنية العربية»، وهي تصف كل جزء من الكلمة وليست إعرابًا كاملًا للآية.</string>
+    <string name="word_occurrences">الجذر نفسه في القرآن · %1$s كلمة</string>
+    <string name="word_all_occurrences">عرض كل الآيات التي فيها هذا الجذر</string>
+</resources>

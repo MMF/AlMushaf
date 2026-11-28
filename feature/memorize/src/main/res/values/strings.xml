@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memo_title">Memorisation</string>
+    <string name="memo_add_surah">Add a surah</string>
+    <string name="memo_remove_surah">Remove from plan</string>
+    <string name="memo_empty_title">Build a memorisation plan</string>
+    <string name="memo_empty_body">Add the surahs you are memorising. Each page becomes a passage that returns for review at growing intervals, sooner when you forget it.</string>
+    <string name="memo_nothing_due">Nothing due today</string>
+    <plurals name="memo_due">
+        <item quantity="one">%1$s passage to review today</item>
+        <item quantity="other">%1$s passages to review today</item>
+    </plurals>
+    <string name="memo_due_hint">New passages are due straight away; reviewed ones come back when they need it.</string>
+    <string name="memo_start_review">Start review</string>
+    <string name="memo_self_test">Self-test</string>
+    <string name="memo_progress_surah">Progress by surah</string>
+    <string name="memo_progress_juz">Progress by juz</string>
+    <string name="memo_solid_of">%1$s of %2$s ayat held firmly</string>
+    <string name="memo_juz_percent">Juz %1$s: %2$s percent</string>
+    <string name="memo_weak">Needs more work</string>
+    <string name="memo_passage">%1$s, ayat %2$s–%3$s</string>
+    <plurals name="memo_lapses">
+        <item quantity="one">forgotten once</item>
+        <item quantity="other">forgotten %1$s times</item>
+    </plurals>
+    <string name="memo_review_title">Review</string>
+    <string name="memo_session_progress">%1$s of %2$s</string>
+    <string name="memo_listen">Listen to this passage</string>
+    <string name="memo_recite_prompt">Recite the passage from memory, then uncover it to check.</string>
+    <string name="memo_reveal">Show the text</string>
+    <string name="memo_how_was_it">How well did you recall it?</string>
+    <string name="memo_grade_again">Forgot</string>
+    <string name="memo_grade_hard">Hard</string>
+    <string name="memo_grade_good">Good</string>
+    <string name="memo_grade_easy">Easy</string>
+    <string name="memo_review_done_title">Review complete</string>
+    <string name="memo_review_done_body">%1$s passages reviewed.</string>
+    <string name="memo_quiz_empty_title">Nothing to test yet</string>
+    <string name="memo_quiz_empty_body">Add a surah to your plan first.</string>
+    <string name="memo_quiz_done_title">Test complete</string>
+    <string name="memo_quiz_score">%1$s of %2$s recalled</string>
+    <string name="memo_quiz_again">Another test</string>
+    <string name="memo_q_complete">Complete the ayah</string>
+    <string name="memo_q_next">What comes next?</string>
+    <string name="memo_q_order">Put the ayat in order</string>
+    <string name="memo_q_answer">The next ayah</string>
+    <string name="memo_q_continue">Continue</string>
+    <string name="memo_q_reset">Start over</string>
+    <string name="memo_q_missed">I missed it</string>
+    <string name="memo_q_knew">I knew it</string>
+</resources>

@@ -1,0 +1,57 @@
+package com.mfouad.almushaf
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class TajweedAndBackupFlowTest {
+    @get:Rule(order = 0) val state = AppStateRule()
+    @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
+
+    @Test fun tajweedColoursAndLegendInTheAyahList() {
+        rule.openReader()
+        rule.showReaderChrome(1)
+        rule.clickTag("reader_toggle_mode")
+        rule.awaitTag("reader_list")
+        rule.showListChrome()
+        rule.clickTag("reader_appearance")
+        rule.awaitTag("tajweed_colors")
+        rule.clickTag("tajweed_colors")
+        // Back closes the sheet (a system back press, so it reaches the sheet's own window).
+        androidx.test.espresso.Espresso.pressBack()
+        rule.awaitTag("tajweed_legend")
+        rule.onNodeWithTag("list_ayah_1").assertIsDisplayed()
+        // The colour spans of the whole Quran load once, off the main thread; then hide the bars.
+        Thread.sleep(5000)
+        if (rule.exists("reader_top_bar")) rule.clickTag("list_ayah_3")
+        rule.awaitNoTag("reader_top_bar")
+        Screenshots.check(rule, "reader_tajweed", compare = false)
+    }
+
+    @Test fun tajweedLessonsExplainARuleWithExamples() {
+        rule.clickTag("nav_settings")
+        rule.awaitTag("settings")
+        rule.onNodeWithTag("settings").performScrollToNode(hasTestTag("settings_tajweed"))
+        rule.clickTag("settings_tajweed")
+        rule.awaitTag("tajweed_rule_QALQALAH")
+        rule.clickTag("tajweed_rule_QALQALAH")
+        rule.awaitTag("tajweed_rule_sheet")
+        rule.onNodeWithTag("tajweed_rule_name").assertIsDisplayed()
+        Screenshots.check(rule, "tajweed_rule", compare = false)
+    }
+
+    @Test fun backupControlsAreInSettings() {
+        rule.clickTag("nav_settings")
+        rule.awaitTag("settings")
+        rule.onNodeWithTag("settings").performScrollToNode(hasTestTag("backup_export"))
+        rule.onNodeWithTag("backup_export").assertIsDisplayed()
+        rule.onNodeWithTag("backup_restore").assertIsDisplayed()
+    }
+}

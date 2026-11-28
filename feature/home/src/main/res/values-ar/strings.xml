@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">المصحف</string>
+    <string name="home_continue">متابعة القراءة</string>
+    <string name="home_continue_action">افتح حيث توقفت</string>
+    <string name="home_start">ابدأ</string>
+    <string name="home_start_title">الفاتحة</string>
+    <string name="home_start_body">ابدأ من فاتحة الكتاب</string>
+    <string name="home_start_action">ابدأ القراءة</string>
+    <string name="home_quick_surahs">السور</string>
+    <string name="home_quick_juz">الأجزاء</string>
+    <string name="home_quick_bookmarks">العلامات</string>
+    <string name="home_quick_jump">انتقال</string>
+    <string name="home_recent">آخر ما قرأت</string>
+    <string name="home_download_title">القراءة دون اتصال</string>
+    <string name="home_download_body">تُحمَّل الصفحات أثناء القراءة. حمّل المصحف كاملًا (%1$s م.ب) لتقرأ في أي مكان دون اتصال.</string>
+    <string name="home_download_progress">جارٍ التحميل… %1$s من %2$s صفحة</string>
+    <string name="home_download_action">تحميل المصحف</string>
+    <string name="home_just_now">الآن</string>
+    <string name="home_wird_title">ورد اليوم</string>
+    <string name="home_wird_none">خطِّط لختمة واحصل على ورد يومي</string>
+    <string name="home_wird_pages">من الصفحة %1$s إلى %2$s</string>
+    <string name="home_wird_done">أتممت ورد اليوم</string>
+    <string name="home_wird_read">اقرأ</string>
+    <string name="home_memorize_title">التحفيظ</string>
+    <string name="home_memorize_none">أنشئ خطة حفظ بمراجعة متباعدة</string>
+    <string name="home_memorize_clear">لا مراجعة مطلوبة اليوم</string>
+    <string name="home_memorize_due">%1$s مقاطع للمراجعة اليوم</string>
+</resources>

@@ -1,0 +1,349 @@
+package com.mfouad.almushaf.feature.reader
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import com.mfouad.almushaf.core.audio.PlaybackEngine
+import com.mfouad.almushaf.core.audio.PlaybackState
+import com.mfouad.almushaf.core.audio.RepeatSettings
+import com.mfouad.almushaf.core.data.AnnotationRepository
+import com.mfouad.almushaf.core.data.Bookmark
+import com.mfouad.almushaf.core.data.LibraryRepository
+import com.mfouad.almushaf.core.data.TajweedRepository
+import com.mfouad.almushaf.core.data.TextResult
+import com.mfouad.almushaf.core.model.TajweedSpan
+import com.mfouad.almushaf.core.data.MushafRepository
+import com.mfouad.almushaf.core.data.PageFontStore
+import com.mfouad.almushaf.core.data.PageInfo
+import com.mfouad.almushaf.core.data.QuranRepository
+import com.mfouad.almushaf.core.data.ReadingRepository
+import com.mfouad.almushaf.core.datastore.UserPreferencesStore
+import com.mfouad.almushaf.core.model.Ayah
+import com.mfouad.almushaf.core.model.AyahKey
+import com.mfouad.almushaf.core.model.LineType
+import com.mfouad.almushaf.core.model.MushafDescriptor
+import com.mfouad.almushaf.core.model.PageBackground
+import com.mfouad.almushaf.core.model.PageLayout
+import com.mfouad.almushaf.core.model.PageWord
+import com.mfouad.almushaf.core.model.ReaderMode
+import com.mfouad.almushaf.core.model.Surah
+import com.mfouad.almushaf.core.model.UserPreferences
+import com.mfouad.almushaf.core.mushaf.MushafTypefaces
+import com.mfouad.almushaf.core.mushaf.PageFonts
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+
+/** Everything a page view needs to draw itself. */
+class PageContent(val layout: PageLayout, val fonts: PageFonts)
+
+/** A word of the selected ayah, as shown for picking in the actions sheet. */
+data class SelectedWord(val position: Int, val text: String)
+
+data class SelectedAyah(
+    val ayahId: Int,
+    val key: AyahKey,
+    val words: List<SelectedWord> = emptyList(),
+    val surahName: Surah?,
+    val bookmarked: Boolean,
+    val highlight: Int?,
+    val note: String?,
+)
+
+data class ReaderUiState(
+    val ready: Boolean = false,
+    val mushaf: MushafDescriptor = MushafRepository.HAFS_MADINAH_1422,
+    val initialPage: Int = 1,
+    /** Ayah to bring into view and pulse when the reader opens on a specific ayah. */
+    val targetAyahId: Int? = null,
+    val surahs: List<Surah> = emptyList(),
+    val pages: List<PageInfo> = emptyList(),
+    val selected: SelectedAyah? = null,
+    val editingNote: Boolean = false,
+)
+
+@HiltViewModel
+class ReaderViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    private val quran: QuranRepository,
+    private val mushafRepository: MushafRepository,
+    private val fontStore: PageFontStore,
+    private val typefaces: MushafTypefaces,
+    private val reading: ReadingRepository,
+    private val annotations: AnnotationRepository,
+    private val preferencesStore: UserPreferencesStore,
+    private val engine: PlaybackEngine,
+    private val words: SelectedWordsSource,
+    private val library: LibraryRepository,
+    private val tajweed: TajweedRepository,
+) : ViewModel() {
+
+    /** What the reciter is on right now; drives ayah and word highlighting and page following. */
+    val playback: StateFlow<PlaybackState> = engine.state
+
+    private val route = savedStateHandle.toRoute<ReaderRoute>()
+
+    private val _state = MutableStateFlow(ReaderUiState())
+    val state: StateFlow<ReaderUiState> = _state.asStateFlow()
+
+    val preferences: StateFlow<UserPreferences> =
+        preferencesStore.preferences.stateIn(viewModelScope, SharingStarted.Eagerly, UserPreferences())
+
+    val highlights: StateFlow<Map<AyahKey, Int>> =
+        annotations.highlights.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    val bookmarks: StateFlow<List<Bookmark>> =
+        annotations.bookmarks.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    private var basmala: List<PageWord> = emptyList()
+    private var lineWidthEm = 15.75f
+    private var saveJob: Job? = null
+    private var allAyat: List<Ayah>? = null
+
+    init {
+        viewModelScope.launch {
+            val prefs = preferencesStore.preferences.first()
+            val mushaf = mushafRepository.descriptor(prefs.mushaf)
+            val surahs = quran.surahs()
+            val pages = mushafRepository.pages(mushaf.id)
+            lineWidthEm = fontStore.catalog(mushaf.id).lineWidthEm
+            basmala = mushafRepository.page(mushaf.id, 1)?.lines
+                ?.firstOrNull { it.type == LineType.AYAH }?.words
+                ?.filter { it.key == AyahKey(1, 1) && !it.isAyahEnd }.orEmpty()
+
+            var targetAyahId: Int? = null
+            val page = when {
+                route.surah > 0 -> {
+                    val id = quran.ayahId(AyahKey(route.surah, route.ayah.coerceAtLeast(1)))
+                    if (id != null && route.ayah > 0) targetAyahId = id
+                    if (id != null) mushafRepository.pageOfAyah(mushaf.id, id) else 1
+                }
+                route.page > 0 -> route.page
+                else -> reading.lastRead(mushaf.id)?.page ?: 1
+            }.coerceIn(1, mushaf.pageCount)
+            _state.update {
+                it.copy(
+                    ready = true, mushaf = mushaf, initialPage = page, targetAyahId = targetAyahId,
+                    surahs = surahs, pages = pages,
+                )
+            }
+        }
+    }
+
+    /**
+     * Emits the page immediately with whatever font is on the device, then again with the
+     * page's own font once it has been downloaded and verified.
+     */
+    fun pageContent(page: Int): Flow<PageContent> = flow {
+        val mushaf = _state.value.mushaf
+        val layout = mushafRepository.page(mushaf.id, page) ?: return@flow
+        val basmalaFont = fontStore.local(mushaf.id, 1)?.let(typefaces::load)
+        fun fonts(pageFont: android.graphics.Typeface?) = PageFonts(
+            page = pageFont,
+            fallback = typefaces.unicodeHafs,
+            surahNames = typefaces.surahNames,
+            basmalaFont = basmalaFont,
+            basmala = basmala,
+            lineWidthEm = lineWidthEm,
+        )
+        val local = fontStore.local(mushaf.id, page)?.let(typefaces::load)
+        emit(PageContent(layout, fonts(local)))
+        if (local == null) {
+            val downloaded = fontStore.ensure(mushaf.id, page)?.let(typefaces::load)
+            if (downloaded != null) emit(PageContent(layout, fonts(downloaded)))
+        }
+    }.flowOn(Dispatchers.IO)
+
+    /** Fetches fonts for the pages around the one being read so swiping never waits. */
+    fun prefetchAround(page: Int) {
+        val mushaf = _state.value.mushaf
+        viewModelScope.launch(Dispatchers.IO) {
+            for (p in listOf(page + 1, page + 2, page - 1, page + 3)) {
+                if (p in 1..mushaf.pageCount) fontStore.ensure(mushaf.id, p)
+            }
+        }
+    }
+
+    fun onPageSettled(page: Int) {
+        val s = _state.value
+        if (!s.ready) return
+        prefetchAround(page)
+        saveJob?.cancel()
+        saveJob = viewModelScope.launch {
+            // Only pages the reader actually rests on count as "last read".
+            delay(SAVE_DELAY_MS)
+            val info = s.pages.getOrNull(page - 1) ?: return@launch
+            val key = quran.keyOf(info.firstAyahId) ?: return@launch
+            reading.savePosition(s.mushaf.id, page, key)
+        }
+    }
+
+    fun onAyahSettled(key: AyahKey) {
+        val s = _state.value
+        if (!s.ready) return
+        saveJob?.cancel()
+        saveJob = viewModelScope.launch {
+            delay(SAVE_DELAY_MS)
+            val id = quran.ayahId(key) ?: return@launch
+            reading.savePosition(s.mushaf.id, mushafRepository.pageOfAyah(s.mushaf.id, id), key)
+        }
+    }
+
+    fun clearTarget() = _state.update { it.copy(targetAyahId = null) }
+
+    /** Marks an ayah on the page for a moment, e.g. the one whose tafsir is being read. */
+    fun pointAt(key: AyahKey) {
+        viewModelScope.launch { quran.ayahId(key)?.let { id -> _state.update { it.copy(targetAyahId = id) } } }
+    }
+
+    // ---- selection and ayah actions
+
+    fun select(ayahId: Int, key: AyahKey) {
+        viewModelScope.launch {
+            val surah = quran.surah(key.surah)
+            _state.update {
+                it.copy(
+                    selected = SelectedAyah(
+                        ayahId = ayahId,
+                        key = key,
+                        words = words.words(ayahId),
+                        surahName = surah,
+                        bookmarked = bookmarks.value.any { b -> !b.isPage && b.ayah == key },
+                        highlight = highlights.value[key],
+                        note = annotations.note(key),
+                    ),
+                )
+            }
+        }
+    }
+
+    fun clearSelection() = _state.update { it.copy(selected = null, editingNote = false) }
+
+    fun toggleAyahBookmark() {
+        val sel = _state.value.selected ?: return
+        viewModelScope.launch {
+            val added = annotations.toggleBookmark(sel.key, isPage = false)
+            _state.update { it.copy(selected = it.selected?.copy(bookmarked = added)) }
+        }
+    }
+
+    fun setHighlight(color: Int?) {
+        val sel = _state.value.selected ?: return
+        viewModelScope.launch {
+            annotations.setHighlight(sel.key, color)
+            _state.update { it.copy(selected = it.selected?.copy(highlight = color)) }
+        }
+    }
+
+    fun editNote(editing: Boolean) = _state.update { it.copy(editingNote = editing) }
+
+    fun saveNote(text: String) {
+        val sel = _state.value.selected ?: return
+        viewModelScope.launch {
+            annotations.saveNote(sel.key, text)
+            _state.update { it.copy(editingNote = false, selected = it.selected?.copy(note = text.trim().ifEmpty { null })) }
+        }
+    }
+
+    fun togglePageBookmark(page: Int) {
+        val info = _state.value.pages.getOrNull(page - 1) ?: return
+        viewModelScope.launch {
+            val key = quran.keyOf(info.firstAyahId) ?: return@launch
+            annotations.toggleBookmark(key, isPage = true)
+        }
+    }
+
+    // ---- recitation
+
+    fun playFrom(key: AyahKey) {
+        engine.play(key, repeat = RepeatSettings())
+        clearSelection()
+    }
+
+    /**
+     * Recites from [start] to ayah [endAyah] of the same surah, each ayah [ayahRepeats] times and
+     * the whole passage [rangeRepeats] times, optionally pausing after each ayah.
+     */
+    fun playRepeating(start: AyahKey, endAyah: Int, ayahRepeats: Int, rangeRepeats: Int, pause: Boolean) {
+        engine.play(
+            start,
+            repeat = RepeatSettings(
+                ayahRepeats = ayahRepeats,
+                rangeStart = start,
+                rangeEnd = AyahKey(start.surah, endAyah.coerceAtLeast(start.ayah)),
+                rangeRepeats = rangeRepeats,
+                pauseBetweenAyat = pause,
+            ),
+        )
+        clearSelection()
+    }
+
+    /** Text handed to other apps: Tanzil's standard Unicode Uthmani text, unmodified. */
+    suspend fun shareText(key: AyahKey): String? = quran.shareText(key)
+
+    suspend fun displayText(key: AyahKey): String? = quran.ayah(key)?.text
+
+    // ---- translation in the list view
+
+    /** The default translation's text for an ayah; null when unavailable (not stored and offline). */
+    suspend fun translation(key: AyahKey): String? {
+        val result = library.text(preferences.value.translationId, key)
+        return (result as? TextResult.Found)?.text
+    }
+
+    // ---- tajweed colours (list view)
+
+    suspend fun tajweedSpans(): Map<Int, List<TajweedSpan>> = tajweed.allSpans()
+    fun setTajweedColors(on: Boolean) = viewModelScope.launch { preferencesStore.setTajweedColors(on) }
+
+    // ---- memorisation mode
+
+    private val _revealed = MutableStateFlow<Set<Int>>(emptySet())
+    /** Ayat the reader has uncovered while the page text is hidden. */
+    val revealed: StateFlow<Set<Int>> = _revealed.asStateFlow()
+
+    fun toggleRevealed(ayahId: Int) = _revealed.update { if (ayahId in it) it - ayahId else it + ayahId }
+    fun hideAllAgain() = _revealed.update { emptySet() }
+    fun setHideText(on: Boolean) = viewModelScope.launch {
+        _revealed.value = emptySet()
+        preferencesStore.setHideText(on)
+    }
+    fun setFirstWordHint(on: Boolean) = viewModelScope.launch { preferencesStore.setFirstWordHint(on) }
+
+    fun setTranslationInList(on: Boolean) = viewModelScope.launch { preferencesStore.setTranslationInList(on) }
+    fun setSecondaryFontScale(scale: Float) = viewModelScope.launch { preferencesStore.setSecondaryFontScale(scale) }
+
+    // ---- preferences
+
+    fun setReaderMode(mode: ReaderMode) = viewModelScope.launch { preferencesStore.setReaderMode(mode) }
+    fun setPageBackground(bg: PageBackground) = viewModelScope.launch { preferencesStore.setPageBackground(bg) }
+    fun setListFontScale(scale: Float) = viewModelScope.launch { preferencesStore.setListFontScale(scale) }
+
+    // ---- list view
+
+    suspend fun allAyat(): List<Ayah> = allAyat ?: withContext(Dispatchers.IO) {
+        quran.ayahRange(1, 6236).also { allAyat = it }
+    }
+
+    val listTypeface get() = typefaces.unicodeHafs
+    val surahNameTypeface get() = typefaces.surahNames
+
+    companion object {
+        private const val SAVE_DELAY_MS = 1200L
+    }
+}

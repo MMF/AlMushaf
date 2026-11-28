@@ -1,0 +1,49 @@
+# AlMushaf (المصحف)
+
+A native Android Quran reader: Kotlin, Jetpack Compose, Material 3. Page-accurate Madinah
+Mushaf, no ads, no tracking, offline once content is on the device.
+
+**The Quranic text is never typed or edited in this repository.** It is copied from verified
+datasets by `tools/content-pipeline`, which aborts unless every ayah matches Tanzil. See
+`content/SOURCES.md`.
+
+## Build and run
+
+```sh
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+## Tests
+
+```sh
+./gradlew :core:model:test             # JVM unit tests
+# Device tests (start the emulator with -gpu host). Name the modules: running every module's
+# connected tests at once fails while merging dex files for modules that have no tests.
+./gradlew :core:database:connectedDebugAndroidTest :core:data:connectedDebugAndroidTest \
+          :core:mushaf:connectedDebugAndroidTest :core:audio:connectedDebugAndroidTest \
+          :core:reminders:connectedDebugAndroidTest :app:connectedDebugAndroidTest --max-workers=3
+```
+
+## Rebuilding the content
+
+```sh
+pip install -r tools/content-pipeline/requirements.txt
+python3 tools/content-pipeline/fetch.py        # download sources into .cache/
+python3 tools/content-pipeline/build_packs.py  # verify, build databases, write content/SOURCES.md
+```
+
+## Content hosting
+
+Page fonts beyond the first juz are downloaded from the `content` branch of this repository
+(a temporary host) and verified by SHA-256 before use.
+
+## Documentation
+
+- `docs/architecture.md`: modules, data model, mushaf abstraction, content pipeline
+- `docs/design-system.md`: colour, type, spacing, components, motion
+- `docs/decisions.md`: decisions taken and why
+- `docs/content-status.md`: what is sourced, what is missing, licences to confirm
+- `docs/testing.md`: what is tested and how screenshots are recorded
+- `docs/roadmap.md`: phases and their status

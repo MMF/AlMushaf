@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="khatmah_title">الختمات</string>
+    <string name="khatmah_reminders">التنبيهات</string>
+    <string name="khatmah_new">ختمة جديدة</string>
+    <string name="khatmah_default_name">ختمة</string>
+    <string name="khatmah_empty_title">خطِّط لختمة كاملة</string>
+    <string name="khatmah_empty_body">اختر عدد الأيام أو مقدار القراءة اليومي، ويحسب التطبيق وردك اليومي ويتابع تقدمك.</string>
+    <string name="khatmah_percent">%1$s٪</string>
+    <string name="khatmah_pages_of">%1$s من %2$s صفحة</string>
+    <plurals name="khatmah_days_left">
+        <item quantity="zero">انتهت المدة</item>
+        <item quantity="one">بقي يوم واحد</item>
+        <item quantity="two">بقي يومان</item>
+        <item quantity="few">بقي %1$s أيام</item>
+        <item quantity="many">بقي %1$s يومًا</item>
+        <item quantity="other">بقي %1$s يوم</item>
+    </plurals>
+    <plurals name="khatmah_days">
+        <item quantity="zero">%1$s يوم</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%1$s أيام</item>
+        <item quantity="many">%1$s يومًا</item>
+        <item quantity="other">%1$s يوم</item>
+    </plurals>
+    <plurals name="khatmah_streak">
+        <item quantity="zero">%1$s يوم متتالٍ</item>
+        <item quantity="one">يوم واحد متتالٍ</item>
+        <item quantity="two">يومان متتاليان</item>
+        <item quantity="few">%1$s أيام متتالية</item>
+        <item quantity="many">%1$s يومًا متتاليًا</item>
+        <item quantity="other">%1$s يوم متتالٍ</item>
+    </plurals>
+    <plurals name="khatmah_pages">
+        <item quantity="zero">%1$s صفحة</item>
+        <item quantity="one">صفحة واحدة</item>
+        <item quantity="two">صفحتان</item>
+        <item quantity="few">%1$s صفحات</item>
+        <item quantity="many">%1$s صفحة</item>
+        <item quantity="other">%1$s صفحة</item>
+    </plurals>
+    <string name="khatmah_today">ورد اليوم: من الصفحة %1$s إلى %2$s</string>
+    <string name="khatmah_behind">متأخر %1$s صفحة؛ وُزِّع الباقي على الأيام المتبقية</string>
+    <string name="khatmah_done_today">أتممت ورد اليوم</string>
+    <string name="khatmah_read_now">اقرأ الآن</string>
+    <string name="khatmah_mark_done">تمت القراءة</string>
+    <string name="khatmah_options">خيارات الختمة</string>
+    <string name="khatmah_reached">وصلتُ إلى صفحة…</string>
+    <string name="khatmah_reached_hint">آخر صفحة قرأتها (%1$s–%2$s)</string>
+    <string name="khatmah_undo">تراجع عن آخر تسجيل</string>
+    <string name="khatmah_history">الختمات المكتملة</string>
+    <string name="khatmah_completed_on">اكتملت في %1$s</string>
+    <string name="khatmah_completed_title">اكتملت الختمة</string>
+    <string name="khatmah_completed_body">أتممت قراءة القرآن الكريم كاملًا. تقبّل الله منك وجعله نورًا لك.</string>
+    <string name="khatmah_name">الاسم (اختياري)</string>
+    <string name="khatmah_goal">الهدف</string>
+    <string name="khatmah_goal_days">عدد الأيام</string>
+    <string name="khatmah_goal_pages">صفحات في اليوم</string>
+    <string name="khatmah_goal_juz">أجزاء في اليوم</string>
+    <string name="khatmah_goal_summary">%1$s · نحو %2$s صفحة يوميًا</string>
+    <string name="khatmah_start">ابدأ</string>
+</resources>
