@@ -27,6 +27,30 @@ class SearchAndAudioFlowTest {
         rule.awaitTag("mushaf_page_604")
     }
 
+    @Test fun homeButtonReturnsHomeFromEverySection() {
+        for (tab in listOf("nav_index", "nav_search", "nav_settings")) {
+            rule.clickTag(tab)
+            rule.awaitNoTag("home")
+            rule.clickTag("nav_home")
+            rule.awaitTag("home")
+        }
+        // After a search with text typed, and after visiting the reader from it.
+        rule.clickTag("nav_search")
+        rule.onNodeWithTag("search_field").performTextInput("2:255")
+        rule.clickTag("search_reference")
+        rule.awaitTag("mushaf_page_42")
+        androidx.test.espresso.Espresso.pressBack()
+        rule.clickTag("nav_home")
+        rule.awaitTag("home")
+        rule.clickTag("quick_recitations")
+        rule.awaitNoTag("home")
+        rule.clickTag("nav_home")
+        rule.awaitTag("home")
+        // Pressing it again while at home changes nothing.
+        rule.clickTag("nav_home")
+        rule.awaitTag("home")
+    }
+
     @Test fun aTypedReferenceOffersToGoThere() {
         rule.clickTag("nav_search")
         rule.awaitTag("search_field")

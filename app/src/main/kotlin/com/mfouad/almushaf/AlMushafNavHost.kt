@@ -325,8 +325,16 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
 
 /** Switches between the bottom-bar sections, keeping each one's state. */
 private fun NavHostController.navigateTopLevel(route: Any) {
+    if (route is HomeRoute) {
+        // Home is always at the bottom of the stack: go back to it, whatever lies above.
+        if (!popBackStack<HomeRoute>(inclusive = false)) {
+            navigate(HomeRoute) { popUpTo(graph.id) { inclusive = true } }
+        }
+        return
+    }
     navigate(route) {
-        popUpTo(graph.findStartDestination().id) { saveState = route !is IndexRoute && route !is SearchRoute }
+        // Home, not the graph's start: right after onboarding the start destination is no longer on the stack.
+        popUpTo<HomeRoute> { saveState = route !is IndexRoute && route !is SearchRoute }
         launchSingleTop = true
         restoreState = route !is IndexRoute && route !is SearchRoute
     }
