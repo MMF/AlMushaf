@@ -89,8 +89,8 @@ class CarLibraryTest {
         assertThat(reciters).contains("reciter/9")
         assertThat(ids("reciter/9")).hasSize(6)
         assertThat(ids("reciter/9/1-20")).isEqualTo((1..20).map { "rs/9/$it" })
-        // Every approved plan is here; the ruqyah list is not, until its content is confirmed.
-        assertThat(ids("plans")).containsExactly("plan/ramadan_khatmah", "plan/kahf_friday", "plan/mulk_sleep", "plan/kursi_muawwidhat").inOrder()
+        // Every approved plan is here.
+        assertThat(ids("plans")).containsExactly("plan/ramadan_khatmah", "plan/kahf_friday", "plan/mulk_sleep", "plan/kursi_muawwidhat", "plan/ruqyah").inOrder()
         // Nothing is downloaded on a clean install: the folder says so instead of being empty.
         assertThat(ids("downloads").single()).startsWith("notice/")
     }

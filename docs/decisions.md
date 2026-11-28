@@ -270,3 +270,7 @@ Decisions taken while the owner was away. Each can be revisited.
     repository's `downloads/` folder and are served from it; the owner has the right to use the
     app-icon photograph; the reciter portraits are accepted as they are; the surah-name frame
     picture is fine to use.
+98. **Owner's decisions, continued:** the ruqyah plan is live with Ibn Baz's list (Majmu' Fatawa
+    8/144; see `docs/content-status.md`), replacing decision 83. No virtue or timing texts are
+    shown for any plan (`docs/plan-texts-review.md` is reference only). The "tafkhim" label, the
+    tajweed lesson texts and the daily-ayah references are accepted as they are.

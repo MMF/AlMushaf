@@ -1,4 +1,7 @@
-# Plan texts awaiting review
+# Plan texts (not used)
+
+**Owner's decision, 28 November 2026: do not show any of these.** The plans keep their plain
+descriptions. This file is kept as a reference only.
 
 **Nothing in this file is shown in the app.** The plan descriptions in
 `core/data/src/main/assets/plans/catalog.json` say only what each plan does. Any statement of

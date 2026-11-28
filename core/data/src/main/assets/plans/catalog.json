@@ -9,7 +9,9 @@
       "title_en": "Ramadan khatmah",
       "description_ar": "ختمة كاملة في شهر رمضان: جزء كل يوم، ويمكن اختيار ختمتين أو وتيرة أخرى.",
       "description_en": "The whole Quran in Ramadan: one juz a day, or two khatmat, or a pace you choose.",
-      "reminder_times": ["21:00"],
+      "reminder_times": [
+        "21:00"
+      ],
       "sort_order": 1
     },
     {
@@ -21,8 +23,14 @@
       "title_en": "Surah al-Kahf on Friday",
       "description_ar": "قراءة سورة الكهف أو الاستماع إليها كل جمعة، مع تذكير في الوقت الذي تختاره.",
       "description_en": "Read or listen to Surah al-Kahf every Friday, with a reminder at the time you choose.",
-      "segments": [{"surah": 18}],
-      "reminder_times": ["09:00"],
+      "segments": [
+        {
+          "surah": 18
+        }
+      ],
+      "reminder_times": [
+        "09:00"
+      ],
       "sort_order": 2
     },
     {
@@ -33,8 +41,14 @@
       "title_en": "Surah al-Mulk before sleep",
       "description_ar": "سورة الملك كل ليلة بشاشة خافتة، وتتوقف التلاوة عند نهاية السورة.",
       "description_en": "Surah al-Mulk each night with a dimmed screen; the recitation stops at the end of the surah.",
-      "segments": [{"surah": 67}],
-      "reminder_times": ["22:00"],
+      "segments": [
+        {
+          "surah": 67
+        }
+      ],
+      "reminder_times": [
+        "22:00"
+      ],
       "sleep_mode": true,
       "sort_order": 3
     },
@@ -47,12 +61,29 @@
       "description_ar": "آية الكرسي ثم سور الإخلاص والفلق والناس، مجموعة قصيرة للصباح والمساء وقبل النوم.",
       "description_en": "Ayat al-Kursi, then al-Ikhlas, al-Falaq and an-Nas: a short set for morning, evening and before sleep.",
       "segments": [
-        {"surah": 2, "from": 255, "to": 255},
-        {"surah": 112, "repeat": 3},
-        {"surah": 113, "repeat": 3},
-        {"surah": 114, "repeat": 3}
+        {
+          "surah": 2,
+          "from": 255,
+          "to": 255
+        },
+        {
+          "surah": 112,
+          "repeat": 3
+        },
+        {
+          "surah": 113,
+          "repeat": 3
+        },
+        {
+          "surah": 114,
+          "repeat": 3
+        }
       ],
-      "reminder_times": ["06:00", "17:00", "22:00"],
+      "reminder_times": [
+        "06:00",
+        "17:00",
+        "22:00"
+      ],
       "sort_order": 4
     },
     {
@@ -63,10 +94,49 @@
       "title_en": "Ruqyah",
       "description_ar": "آيات الرقية وسورها، تُتلى متتابعة مع خيار التكرار.",
       "description_en": "The ayat and surahs of ruqyah, recited one after another, with a repeat option.",
-      "segments": [],
+      "segments": [
+        {
+          "surah": 1
+        },
+        {
+          "surah": 2,
+          "from": 255,
+          "to": 255
+        },
+        {
+          "surah": 7,
+          "from": 106,
+          "to": 122
+        },
+        {
+          "surah": 10,
+          "from": 79,
+          "to": 82
+        },
+        {
+          "surah": 20,
+          "from": 65,
+          "to": 69
+        },
+        {
+          "surah": 109
+        },
+        {
+          "surah": 112,
+          "repeat": 3
+        },
+        {
+          "surah": 113,
+          "repeat": 3
+        },
+        {
+          "surah": 114,
+          "repeat": 3
+        }
+      ],
       "reminder_times": [],
       "loop_option": true,
-      "approved": false,
+      "approved": true,
       "sort_order": 5
     }
   ]

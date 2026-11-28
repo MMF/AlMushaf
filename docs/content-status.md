@@ -47,7 +47,7 @@ dependence on those APIs staying as they are.
 - The 40 ayah-of-the-day references (`DailyAyah`).
 - Arabic interface wording throughout.
 
-## Ruqyah plan: proposed list, waiting for confirmation
+## Ruqyah plan: list approved by the owner on 28 November 2026
 
 The plan exists in the catalog (`plans/catalog.json`, id `ruqyah`) with **no ayat and
 `approved: false`**, so it is not shown anywhere. I did not compose a list. The proposal below
@@ -81,3 +81,9 @@ pages.
 3. Whether a list given for sihr should be offered under the general title "الرقية الشرعية".
 
 On confirmation the segments go into the catalog and `approved` becomes true; no code changes.
+
+**Outcome:** the owner accepted the Ibn Baz list. The catalog uses source 1 as written (the
+numbered list, with al-A'raf 7:106–122, which contains the 117–119 of source 2), the three last
+surahs three times each, and offers a repeat-the-whole-set switch. The two supplications are not
+included: the plan is Quran recitation only. To use 7:117–119 instead, change one line of
+`plans/catalog.json`.
