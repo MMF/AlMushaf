@@ -256,3 +256,5 @@ Decisions taken while the owner was away. Each can be revisited.
 93. **Tajweed colours are off by default** (owner's request), on the page and in the ayah list.
     The switch is in the reader's appearance sheet and in Settings. Someone who had never
     touched the switch sees the plain page after updating.
+94. **The page slider was removed from the reader's bottom bar** (owner's request). The bar is
+    now the app's navigation bar alone; a page is reached from the index or "Go to".

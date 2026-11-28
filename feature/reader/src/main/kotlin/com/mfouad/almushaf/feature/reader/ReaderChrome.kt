@@ -120,37 +120,7 @@ internal fun ReaderBottomBar(
     Surface(color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.97f), modifier = Modifier.testTag("reader_bottom_bar")) {
         Column {
             Hairline()
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    // The navigation bar below keeps clear of the system's own bar.
-                    .windowInsetsPadding(WindowInsets.displayCutout)
-                    .padding(horizontal = 16.dp).padding(top = 8.dp),
-            ) {
-                var dragging by remember { mutableFloatStateOf(-1f) }
-                val shown = if (dragging >= 0f) dragging.roundToInt() else page
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    val pageLabel = stringResource(DesignR.string.common_page, localizedNumber(shown))
-                    // The slider follows the mushaf: page 1 on the right.
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                        Slider(
-                            value = shown.toFloat(),
-                            onValueChange = { dragging = it },
-                            onValueChangeFinished = {
-                                if (dragging >= 0f) onPageSelected(dragging.roundToInt().coerceIn(1, pageCount))
-                                dragging = -1f
-                            },
-                            valueRange = 1f..pageCount.toFloat(),
-                            modifier = Modifier.weight(1f).testTag("reader_page_slider").semantics { contentDescription = pageLabel },
-                        )
-                    }
-                    Text(
-                        text = localizedNumber(shown),
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(start = 12.dp),
-                    )
-                }
-            }
+            // The page slider was removed at the owner's request; pages are reached from the index.
             navBar()
         }
     }
