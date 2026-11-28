@@ -5,7 +5,13 @@ import android.content.Intent
 import android.net.Uri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import android.os.Bundle
+import androidx.media3.session.CommandButton
 import androidx.media3.session.LibraryResult
+import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionError
+import androidx.media3.session.SessionResult
+import com.google.common.util.concurrent.Futures
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import com.google.common.collect.ImmutableList
@@ -41,7 +47,20 @@ class PlaybackService : MediaLibraryService() {
                 PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
             )
         }
-        session = builder.build()
+        // A Stop button in the notification and on the lock screen, beside play/pause and next/previous.
+        builder.setMediaButtonPreferences(
+            ImmutableList.of(
+                CommandButton.Builder(CommandButton.ICON_STOP)
+                    .setDisplayName(getString(R.string.audio_notification_stop))
+                    .setSessionCommand(STOP_COMMAND)
+                    .build(),
+            ),
+        )
+        session = builder.build().also {
+            // The app drives the player directly, so no controller connects to register the
+            // session. Without this the service never shows the playback notification.
+            addSession(it)
+        }
         // Casting swaps the player; the session (notification, lock screen, headset) follows it.
         engine.onSessionPlayerChanged = { player -> session?.player = player }
     }
@@ -63,6 +82,27 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private inner class LibraryCallback : MediaLibrarySession.Callback {
+
+        override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
+            val defaults = MediaSession.ConnectionResult.AcceptedResultBuilder(session).build()
+            return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+                .setAvailableSessionCommands(defaults.availableSessionCommands.buildUpon().add(STOP_COMMAND).build())
+                .build()
+        }
+
+        override fun onCustomCommand(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            customCommand: SessionCommand,
+            args: Bundle,
+        ): ListenableFuture<SessionResult> {
+            if (customCommand.customAction == STOP_COMMAND.customAction) {
+                // Ends the recitation and removes the notification.
+                engine.stop()
+                return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+            }
+            return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+        }
 
         override fun onGetLibraryRoot(
             session: MediaLibrarySession,
@@ -143,6 +183,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private companion object {
+        val STOP_COMMAND = SessionCommand("com.almushaf.app.STOP", Bundle.EMPTY)
         const val ROOT = "root"
     }
 }

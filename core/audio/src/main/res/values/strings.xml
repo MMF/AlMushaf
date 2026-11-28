@@ -4,4 +4,5 @@
     <string name="audio_download_notification_title">Downloading recitation</string>
     <string name="audio_download_notification_text">%1$s · Surah %2$s</string>
     <string name="audio_browse_root">Recitations</string>
+    <string name="audio_notification_stop">Stop</string>
 </resources>

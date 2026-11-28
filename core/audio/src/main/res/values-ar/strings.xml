@@ -4,4 +4,5 @@
     <string name="audio_download_notification_title">جارٍ تحميل التلاوة</string>
     <string name="audio_download_notification_text">%1$s · سورة %2$s</string>
     <string name="audio_browse_root">التلاوات</string>
+    <string name="audio_notification_stop">إيقاف</string>
 </resources>

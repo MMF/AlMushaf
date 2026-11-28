@@ -162,3 +162,7 @@ Decisions taken while the owner was away. Each can be revisited.
     request. One work is shown at a time; the picker still switches between works.
 63. **The page-turn sound was removed** at the owner's request, with its setting. Pages turn
     silently. This replaces decisions 45 and 60.
+64. **The playback notification shows whenever something is recited**, with pause, next,
+    previous and Stop. The service registers its own session (the app drives the player
+    directly, so no controller would do it), and the notification permission is asked for the
+    first time a recitation starts.

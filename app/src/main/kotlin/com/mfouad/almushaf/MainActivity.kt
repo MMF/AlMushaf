@@ -7,6 +7,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 import com.mfouad.almushaf.core.model.Defaults
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +31,11 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var preferencesStore: UserPreferencesStore
     @Inject lateinit var castController: CastController
+    @Inject lateinit var playbackEngine: com.mfouad.almushaf.core.audio.PlaybackEngine
+
+    /** Asked once, the first time something is recited: without it the playback notification (with pause and stop) cannot show. */
+    private val askNotifications = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
+    private var askedNotifications = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -45,6 +52,17 @@ class MainActivity : AppCompatActivity() {
         }
         link.value = AppLink.from(intent)
         castController.start()
+        lifecycleScope.launch {
+            playbackEngine.state.collect { playback ->
+                if (playback.active && !askedNotifications && android.os.Build.VERSION.SDK_INT >= 33 &&
+                    androidx.core.content.ContextCompat.checkSelfPermission(this@MainActivity, android.Manifest.permission.POST_NOTIFICATIONS) !=
+                    android.content.pm.PackageManager.PERMISSION_GRANTED
+                ) {
+                    askedNotifications = true
+                    askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
+        }
         setContent {
             val prefs by preferencesStore.preferences.collectAsStateWithLifecycle(initialValue = initial)
             // With a night schedule the theme follows the clock; wake up exactly when it next changes.
