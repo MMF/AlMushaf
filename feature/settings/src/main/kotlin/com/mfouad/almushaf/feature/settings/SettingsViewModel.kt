@@ -72,7 +72,6 @@ class SettingsViewModel @Inject constructor(
     fun setTafsir(id: String) = viewModelScope.launch { store.setTafsir(id) }
     fun setTranslation(id: String) = viewModelScope.launch { store.setTranslation(id) }
     fun setPageTurnStyle(style: PageTurnStyle) = viewModelScope.launch { store.setPageTurnStyle(style) }
-    fun setPageTurnSound(on: Boolean) = viewModelScope.launch { store.setPageTurnSound(on) }
     fun setNightSchedule(on: Boolean) = viewModelScope.launch { store.setNightSchedule(on) }
     fun setNightStart(minutes: Int) = viewModelScope.launch { store.setNightStart(minutes) }
     fun setNightEnd(minutes: Int) = viewModelScope.launch { store.setNightEnd(minutes) }

@@ -182,8 +182,6 @@ fun ReaderScreen(
                     playingWord = playback.word,
                     concealment = concealment,
                     turnStyle = prefs.pageTurnStyle,
-                    turnSound = prefs.pageTurnSound,
-                    recitationPlaying = playback.playing,
                     startPage = currentPage,
                     jumpToPage = jumpToPage,
                     onJumped = { jumpToPage = 0 },
@@ -376,8 +374,6 @@ private fun PagedMushaf(
     playingWord: Int,
     concealment: Concealment?,
     turnStyle: PageTurnStyle,
-    turnSound: Boolean,
-    recitationPlaying: Boolean,
     startPage: Int,
     jumpToPage: Int,
     onJumped: () -> Unit,
@@ -390,10 +386,7 @@ private fun PagedMushaf(
     val screens = (pageCount + perScreen - 1) / perScreen
     val haptics = LocalHapticFeedback.current
     val context = LocalContext.current
-    val sound = rememberPageTurnSound()
     val scope = rememberCoroutineScope()
-    val soundOn by rememberUpdatedState(turnSound)
-    val reciting by rememberUpdatedState(recitationPlaying)
     // With system animations removed, a curl would only flash: slide instead.
     val style = if (turnStyle == PageTurnStyle.CURL && remember { animationsRemoved(context) }) PageTurnStyle.SLIDE else turnStyle
 
@@ -454,7 +447,6 @@ private fun PagedMushaf(
             LaunchedEffect(pagerState) {
                 var first = true
                 snapshotFlow { pagerState.settledPage }.distinctUntilChanged().collect { index ->
-                    if (!first) sound.play(soundOn, reciting)
                     first = false
                     onPageChanged(pageOfScreen(index))
                 }
@@ -492,7 +484,7 @@ private fun PagedMushaf(
                     val step = target - turnState.current
                     // A neighbouring page turns like paper (e.g. following a recitation); far jumps are instant.
                     if (kotlin.math.abs(step) == 1) {
-                        if (turnState.animateTurn(step, animate = curl)) sound.play(soundOn, reciting)
+                        turnState.animateTurn(step, animate = curl)
                     } else if (step != 0) {
                         turnState.jumpTo(target)
                     }
@@ -505,11 +497,11 @@ private fun PagedMushaf(
                 curl = curl,
                 paper = palette.background,
                 darkPage = palette.isDark,
-                onTurned = { sound.play(soundOn, reciting) },
+                onTurned = {},
                 modifier = modifier.testTag("mushaf_pager"),
             ) { index ->
                 Screen(index) { dir ->
-                    scope.launch { if (turnState.animateTurn(dir, animate = curl)) sound.play(soundOn, reciting) }
+                    scope.launch { turnState.animateTurn(dir, animate = curl) }
                 }
             }
         }

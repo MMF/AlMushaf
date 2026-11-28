@@ -26,9 +26,8 @@ class OnboardingTest {
         assertThat(runBlocking { state.entryPoint.userDatabase().reminderDao().all() }).isEmpty()
         val prefs = runBlocking { state.entryPoint.preferences().preferences.first() }
         assertThat(prefs.onboardingDone).isTrue()
-        // A fresh install starts with al-Minshawi (murattal), the curl page turn and its sound.
+        // A fresh install starts with al-Minshawi (murattal) and the curl page turn.
         assertThat(prefs.reciterId).isEqualTo(com.mfouad.almushaf.core.model.Defaults.RECITER)
         assertThat(prefs.pageTurnStyle).isEqualTo(com.mfouad.almushaf.core.model.PageTurnStyle.CURL)
-        assertThat(prefs.pageTurnSound).isTrue()
     }
 }

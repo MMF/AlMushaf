@@ -58,7 +58,6 @@ data class UserPreferences(
     val autoScrollFollowsAudio: Boolean = true,
     val pageTurnStyle: PageTurnStyle = PageTurnStyle.CURL,
     /** A soft paper sound on a completed page turn. */
-    val pageTurnSound: Boolean = true,
     /** Switch to the dark theme by the clock, between [nightStartMinutes] and [nightEndMinutes]. */
     val nightSchedule: Boolean = false,
     /** Minutes after midnight. */

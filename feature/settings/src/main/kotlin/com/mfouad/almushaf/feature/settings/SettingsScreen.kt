@@ -224,12 +224,6 @@ fun SettingsScreen(
                         )
                     }
                 }
-                SwitchRow(
-                    title = stringResource(R.string.settings_page_turn_sound),
-                    checked = prefs.pageTurnSound,
-                    onChange = viewModel::setPageTurnSound,
-                    tag = "page_turn_sound",
-                )
             }
             Group(stringResource(R.string.settings_reading)) {
                 SwitchRow(

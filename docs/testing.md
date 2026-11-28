@@ -57,12 +57,6 @@ Run these on a real phone (and a real TV for Cast) before a release.
 - [ ] Tablet or unfolded phone in landscape: two pages show, the whole leaf turns, and its back shows the next pages.
 - [ ] Dark page background: the back of the leaf and shadows still look like paper.
 
-### Page-turn sound
-- [ ] A short soft sound plays once per completed turn, never on a cancelled drag.
-- [ ] Phone on silent or vibrate: no sound.
-- [ ] Recitation playing: no sound.
-- [ ] Settings switch off: no sound.
-
 ### Word sheet and taps
 - [ ] Tap a word on the page: the sheet opens on the whole ayah with that word highlighted.
 - [ ] Tap another word in the sheet: highlight and details move, the sheet stays open.

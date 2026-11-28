@@ -59,7 +59,6 @@ class UserPreferencesStore @Inject constructor(
             autoScrollLevel = AutoScrollSpeed.clamp(p[Keys.AUTO_SCROLL_LEVEL] ?: AutoScrollSpeed.DEFAULT_LEVEL),
             autoScrollFollowsAudio = p[Keys.AUTO_SCROLL_FOLLOW] ?: true,
             pageTurnStyle = enumOr(p[Keys.PAGE_TURN_STYLE], PageTurnStyle.CURL),
-            pageTurnSound = p[Keys.PAGE_TURN_SOUND] ?: true,
             nightSchedule = p[Keys.NIGHT_SCHEDULE] ?: false,
             nightStartMinutes = p[Keys.NIGHT_START] ?: (20 * 60),
             nightEndMinutes = p[Keys.NIGHT_END] ?: (6 * 60),
@@ -93,7 +92,6 @@ class UserPreferencesStore @Inject constructor(
     suspend fun setAutoScrollLevel(level: Int) = store.edit { it[Keys.AUTO_SCROLL_LEVEL] = AutoScrollSpeed.clamp(level) }
     suspend fun setAutoScrollFollowsAudio(on: Boolean) = store.edit { it[Keys.AUTO_SCROLL_FOLLOW] = on }
     suspend fun setPageTurnStyle(style: PageTurnStyle) = store.edit { it[Keys.PAGE_TURN_STYLE] = style.name }
-    suspend fun setPageTurnSound(on: Boolean) = store.edit { it[Keys.PAGE_TURN_SOUND] = on }
     suspend fun setNightSchedule(on: Boolean) = store.edit { it[Keys.NIGHT_SCHEDULE] = on }
     suspend fun setNightStart(minutes: Int) = store.edit { it[Keys.NIGHT_START] = minutes.coerceIn(0, 1439) }
     suspend fun setNightEnd(minutes: Int) = store.edit { it[Keys.NIGHT_END] = minutes.coerceIn(0, 1439) }
@@ -127,7 +125,6 @@ class UserPreferencesStore @Inject constructor(
         val AUTO_SCROLL_LEVEL = intPreferencesKey("auto_scroll_level")
         val AUTO_SCROLL_FOLLOW = booleanPreferencesKey("auto_scroll_follow_audio")
         val PAGE_TURN_STYLE = stringPreferencesKey("page_turn_style")
-        val PAGE_TURN_SOUND = booleanPreferencesKey("page_turn_sound")
         val NIGHT_SCHEDULE = booleanPreferencesKey("night_schedule")
         val NIGHT_START = intPreferencesKey("night_start_minutes")
         val NIGHT_END = intPreferencesKey("night_end_minutes")

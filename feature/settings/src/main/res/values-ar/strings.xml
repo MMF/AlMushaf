@@ -77,5 +77,4 @@
     <string name="settings_page_turn_curl">طيّ الورق</string>
     <string name="settings_page_turn_slide">انزلاق</string>
     <string name="settings_page_turn_none">بدون</string>
-    <string name="settings_page_turn_sound">صوت تقليب الصفحة</string>
 </resources>

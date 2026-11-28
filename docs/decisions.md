@@ -160,3 +160,5 @@ Decisions taken while the owner was away. Each can be revisited.
     Turning back plays the forward turn in reverse again: the previous leaf comes back over.
 62. **Comparing two tafsirs side by side was removed from the tafsir panel** at the owner's
     request. One work is shown at a time; the picker still switches between works.
+63. **The page-turn sound was removed** at the owner's request, with its setting. Pages turn
+    silently. This replaces decisions 45 and 60.

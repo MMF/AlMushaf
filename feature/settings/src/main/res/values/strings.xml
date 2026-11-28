@@ -79,5 +79,4 @@
     <string name="settings_page_turn_curl">Paper curl</string>
     <string name="settings_page_turn_slide">Slide</string>
     <string name="settings_page_turn_none">None</string>
-    <string name="settings_page_turn_sound">Page-turn sound</string>
 </resources>
