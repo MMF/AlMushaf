@@ -36,7 +36,7 @@ Decisions taken while the owner was away. Each can be revisited.
 14. **Features are single Gradle modules** with layers as packages, to keep the build fast.
 15. **Screenshot tests run on the device** and compare against images recorded on the project
     emulator; no extra screenshot library.
-16. **Distribution: Play Store and open source** (owner's decision). A licence file has not been added yet; because the morphology data is GPL, GPL-3.0 is the natural choice.
+16. **Distribution: Play Store and open source** (owner's decision). The source code is under GPL-3.0, which is compatible with the GPL morphology data. Content keeps the terms of its sources.
 
 ## Phase 2: audio and search
 

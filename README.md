@@ -47,3 +47,11 @@ Page fonts beyond the first juz are downloaded from the `content` branch of this
 - `docs/content-status.md`: what is sourced, what is missing, licences to confirm
 - `docs/testing.md`: what is tested and how screenshots are recorded
 - `docs/roadmap.md`: phases and their status
+
+## Licence
+
+The app's source code is licensed under the GNU General Public License v3.0; see `LICENSE`.
+
+The Quran text, fonts, recitations, tafasir, translations and other datasets are not covered
+by that licence: each belongs to its source and keeps its own terms. See `content/SOURCES.md`
+and `docs/content-status.md`.
