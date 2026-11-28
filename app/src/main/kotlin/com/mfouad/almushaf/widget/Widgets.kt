@@ -29,7 +29,10 @@ import androidx.glance.appwidget.updateAll
 import androidx.glance.background
 import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
+import androidx.glance.layout.Row
+import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.ColumnScope
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
@@ -76,6 +79,8 @@ private val Background = ColorProvider(day = Color(0xFFFBF6EA), night = Color(0x
 private val Ink = ColorProvider(day = Color(0xFF1C1B17), night = Color(0xFFE6E3DA))
 private val Muted = ColorProvider(day = Color(0xFF746E5F), night = Color(0xFF9AA39C))
 private val Accent = ColorProvider(day = Color(0xFF0F4C3A), night = Color(0xFF8FD3B5))
+private val Tile = ColorProvider(day = Color(0xFFEFE8D8), night = Color(0xFF262C28))
+private val OnAccent = ColorProvider(day = Color(0xFFFFFFFF), night = Color(0xFF0B2A20))
 private val Gold = ColorProvider(day = Color(0xFF8A6A2F), night = Color(0xFFD9BC7F))
 
 private fun open(context: Context, destination: String, page: Int? = null): Intent =
@@ -215,10 +220,84 @@ class AyahOfDayWidget : GlanceAppWidget() {
     }
 }
 
+/** Shortcuts to the places people open most: the mushaf where they stopped, the index, search and recitations. */
+class QuickActionsWidget : GlanceAppWidget() {
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        provideContent {
+            GlanceTheme {
+                Row(
+                    modifier = GlanceModifier.fillMaxSize().background(Background).cornerRadius(20.dp).padding(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val actions = listOf(
+                        R.string.nav_mushaf to DESTINATION_CONTINUE,
+                        R.string.nav_index to DESTINATION_INDEX,
+                        R.string.nav_search to DESTINATION_SEARCH,
+                        R.string.nav_audio to DESTINATION_AUDIO,
+                    )
+                    actions.forEachIndexed { index, (label, destination) ->
+                        Box(
+                            modifier = GlanceModifier.defaultWeight().fillMaxHeight().padding(4.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(
+                                modifier = GlanceModifier.fillMaxSize()
+                                    .background(if (index == 0) Accent else Tile)
+                                    .cornerRadius(14.dp)
+                                    .clickable(actionStartActivity(open(context, destination))),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    context.getString(label),
+                                    style = TextStyle(color = if (index == 0) OnAccent else Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Today's date in the Hijri (Umm al-Qura) calendar, with the weekday. Opens the app. */
+class HijriDateWidget : GlanceAppWidget() {
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val locale = context.resources.configuration.locales[0]
+        // Arabic uses Arabic-Indic digits, as the rest of the app does.
+        val base = if (locale.language == "ar") android.icu.util.ULocale("ar@numbers=arab") else android.icu.util.ULocale.forLocale(locale)
+        val hijri = base.setKeywordValue("calendar", "islamic-umalqura")
+        val now = java.util.Date()
+        val weekday = android.icu.text.SimpleDateFormat("EEEE", hijri).format(now)
+        val day = android.icu.text.SimpleDateFormat("d", hijri).format(now)
+        val monthYear = android.icu.text.SimpleDateFormat("MMMM y G", hijri).format(now)
+        provideContent {
+            Card(open(context, DESTINATION_HOME)) {
+                Text(weekday, style = TextStyle(color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Medium))
+                Text(day, style = TextStyle(color = Ink, fontSize = 34.sp, fontWeight = FontWeight.Bold))
+                Text(monthYear, style = TextStyle(color = Muted, fontSize = 13.sp), maxLines = 1)
+            }
+        }
+    }
+}
+
+const val DESTINATION_HOME = "home"
+const val DESTINATION_INDEX = "index"
+const val DESTINATION_SEARCH = "search"
+const val DESTINATION_AUDIO = "audio"
 const val DESTINATION_CONTINUE = "continue"
 const val DESTINATION_AYAH = "ayah"
 const val EXTRA_SURAH = "almushaf.surah"
 const val EXTRA_AYAH = "almushaf.ayah"
+
+class QuickActionsWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = QuickActionsWidget()
+}
+
+class HijriDateWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = HijriDateWidget()
+}
 
 class ContinueReadingWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = ContinueReadingWidget()
@@ -237,4 +316,5 @@ suspend fun updateAllWidgets(context: Context) {
     ContinueReadingWidget().updateAll(context)
     WirdWidget().updateAll(context)
     AyahOfDayWidget().updateAll(context)
+    HijriDateWidget().updateAll(context)
 }

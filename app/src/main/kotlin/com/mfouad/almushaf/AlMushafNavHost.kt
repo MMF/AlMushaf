@@ -122,6 +122,9 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                 AppLink.Review -> navController.navigate(MemorizeRoute) { launchSingleTop = true }
                 AppLink.ContinueReading -> navController.openReader(ReaderRoute())
                 is AppLink.Ayah -> navController.openReader(ReaderRoute(surah = link.surah, ayah = link.ayah))
+                AppLink.Index -> navController.navigateTopLevel(IndexRoute())
+                AppLink.Search -> navController.navigateTopLevel(SearchRoute())
+                AppLink.Recitations -> navController.navigateTopLevel(AudioRoute)
             }
             onLinkHandled()
         }
@@ -235,6 +238,7 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                 SettingsScreen(
                     reciterAvatar = { com.mfouad.almushaf.feature.audio.ReciterAvatar(it, size = 40.dp) },
                     onOpenAbout = { navController.navigate(AboutRoute) },
+                    onOpenPrivacy = { navController.navigate(com.mfouad.almushaf.feature.settings.PrivacyRoute) },
                     onOpenLibrary = { navController.navigate(LibraryRoute) },
                     onOpenReminders = { navController.navigate(RemindersRoute) },
                     onOpenTajweed = { navController.navigate(TajweedRoute) },
@@ -261,6 +265,9 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
             composable<TajweedRoute> { TajweedScreen(onBack = { navController.popBackStack() }) }
             composable<RemindersRoute> { RemindersScreen(onBack = { navController.popBackStack() }) }
             composable<LibraryRoute> { LibraryScreen(onBack = { navController.popBackStack() }) }
+            composable<com.mfouad.almushaf.feature.settings.PrivacyRoute> {
+                com.mfouad.almushaf.feature.settings.PrivacyScreen(onBack = { navController.popBackStack() })
+            }
             composable<AboutRoute> { AboutScreen(onBack = { navController.popBackStack() }) }
             composable<SearchRoute> {
                 SearchScreen(

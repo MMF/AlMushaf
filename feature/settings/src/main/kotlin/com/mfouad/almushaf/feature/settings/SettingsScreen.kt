@@ -59,6 +59,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import com.mfouad.almushaf.core.designsystem.AppCard
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.FormatColorFill
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.ChromeReaderMode
+import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.outlined.LibraryBooks
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material.icons.outlined.Backup
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -83,6 +104,7 @@ fun SettingsScreen(
     /** Draws a reciter's photograph in the reciter picker; supplied by the app. */
     reciterAvatar: @Composable (com.mfouad.almushaf.core.audio.Reciter) -> Unit = {},
     onOpenAbout: () -> Unit,
+    onOpenPrivacy: () -> Unit = {},
     onOpenLibrary: () -> Unit,
     onOpenReminders: () -> Unit,
     onOpenTajweed: () -> Unit,
@@ -129,8 +151,25 @@ fun SettingsScreen(
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).testTag("settings")) {
-            Group(stringResource(R.string.settings_language)) {
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp).testTag("settings")) {
+            val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
+            // Who you are talking to: the app's name and version, on its own green card.
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.gutter).padding(top = 4.dp)
+                    .clip(MaterialTheme.shapes.large)
+                    .background(Brush.linearGradient(listOf(Color(0xFF0F4C3A), Color(0xFF0A3629))))
+                    .padding(20.dp).testTag("settings_header"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(52.dp).clip(CircleShape).background(Color(0x26FFFFFF)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.AutoMirrored.Outlined.MenuBook, null, tint = Color(0xFFE9D6A6), modifier = Modifier.size(28.dp))
+                }
+                Column(Modifier.padding(start = 16.dp)) {
+                    Text(stringResource(R.string.settings_app_name), style = MaterialTheme.typography.titleLarge, color = Color.White)
+                    Text(stringResource(R.string.settings_version, version), style = MaterialTheme.typography.bodyMedium, color = Color(0xCCFFFFFF))
+                }
+            }
+            Group(stringResource(R.string.settings_language), Icons.Outlined.Language) {
                 val arabic = isArabicUi()
                 ChipRow {
                     FilterChip(
@@ -147,7 +186,7 @@ fun SettingsScreen(
                     )
                 }
             }
-            Group(stringResource(R.string.settings_theme)) {
+            Group(stringResource(R.string.settings_theme), Icons.Outlined.Palette) {
                 ChipRow {
                     ThemeMode.entries.forEach { mode ->
                         FilterChip(
@@ -159,7 +198,7 @@ fun SettingsScreen(
                     }
                 }
             }
-            Group(stringResource(R.string.settings_night)) {
+            Group(stringResource(R.string.settings_night), Icons.Outlined.DarkMode) {
                 SwitchRow(
                     title = stringResource(R.string.settings_night_schedule),
                     checked = prefs.nightSchedule,
@@ -171,7 +210,7 @@ fun SettingsScreen(
                     ValueRow(stringResource(R.string.settings_night_until), formatMinutes(prefs.nightEndMinutes), "night_end") { timeFor = 2 }
                 }
             }
-            Group(stringResource(R.string.settings_defaults)) {
+            Group(stringResource(R.string.settings_defaults), Icons.Outlined.Tune) {
                 val arabic = isArabicUi()
                 ValueRow(
                     stringResource(R.string.settings_default_mushaf),
@@ -194,7 +233,7 @@ fun SettingsScreen(
                     "default_translation",
                 ) { picker = 4 }
             }
-            Group(stringResource(R.string.settings_page_background)) {
+            Group(stringResource(R.string.settings_page_background), Icons.Outlined.FormatColorFill) {
                 ChipRow {
                     PageBackground.entries.forEach { bg ->
                         FilterChip(
@@ -206,7 +245,7 @@ fun SettingsScreen(
                     }
                 }
             }
-            Group(stringResource(R.string.settings_page_turn)) {
+            Group(stringResource(R.string.settings_page_turn), Icons.Outlined.AutoStories) {
                 ChipRow {
                     PageTurnStyle.entries.forEach { style ->
                         FilterChip(
@@ -228,12 +267,18 @@ fun SettingsScreen(
                     }
                 }
             }
-            Group(stringResource(R.string.settings_reading)) {
+            Group(stringResource(R.string.settings_reading), Icons.Outlined.ChromeReaderMode) {
                 SwitchRow(
                     title = stringResource(R.string.settings_keep_screen_on),
                     checked = prefs.keepScreenOn,
                     onChange = viewModel::setKeepScreenOn,
                     tag = "keep_screen_on",
+                )
+                SwitchRow(
+                    title = stringResource(R.string.settings_tajweed_colors),
+                    checked = prefs.tajweedColors,
+                    onChange = viewModel::setTajweedColors,
+                    tag = "settings_tajweed_colors",
                 )
                 Column(Modifier.padding(horizontal = AppTheme.spacing.gutter)) {
                     Text(stringResource(R.string.settings_list_font_size), style = MaterialTheme.typography.bodyLarge)
@@ -245,7 +290,7 @@ fun SettingsScreen(
                     )
                 }
             }
-            Group(stringResource(R.string.settings_offline)) {
+            Group(stringResource(R.string.settings_offline), Icons.Outlined.CloudDownload) {
                 Column(Modifier.padding(horizontal = AppTheme.spacing.gutter)) {
                     Text(
                         stringResource(
@@ -283,16 +328,16 @@ fun SettingsScreen(
                     tag = "wifi_only",
                 )
             }
-            Group(stringResource(R.string.settings_library)) {
+            Group(stringResource(R.string.settings_library), Icons.Outlined.LibraryBooks) {
                 LinkRow(stringResource(R.string.settings_library_manage), tag = "settings_library", onClick = onOpenLibrary)
             }
-            Group(stringResource(R.string.settings_learn)) {
+            Group(stringResource(R.string.settings_learn), Icons.Outlined.School) {
                 LinkRow(stringResource(R.string.settings_tajweed), tag = "settings_tajweed", onClick = onOpenTajweed)
             }
-            Group(stringResource(R.string.settings_reminders)) {
+            Group(stringResource(R.string.settings_reminders), Icons.Outlined.NotificationsNone) {
                 LinkRow(stringResource(R.string.settings_reminders_manage), tag = "settings_reminders", onClick = onOpenReminders)
             }
-            Group(stringResource(R.string.settings_backup)) {
+            Group(stringResource(R.string.settings_backup), Icons.Outlined.Backup) {
                 Text(
                     stringResource(R.string.settings_backup_hint),
                     style = MaterialTheme.typography.bodyMedium,
@@ -308,9 +353,21 @@ fun SettingsScreen(
                     }
                 }
             }
-            Group(stringResource(R.string.settings_more)) {
+            Group(stringResource(R.string.settings_more), Icons.Outlined.MoreHoriz) {
                 LinkRow(stringResource(R.string.settings_clear_history)) { viewModel.clearHistory() }
+            }
+            Group(stringResource(R.string.settings_about_group), Icons.Outlined.Info) {
+                LinkRow(stringResource(R.string.settings_privacy), tag = "settings_privacy", onClick = onOpenPrivacy)
+                RowDivider()
                 LinkRow(stringResource(R.string.settings_about), tag = "settings_about", onClick = onOpenAbout)
+                RowDivider()
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = AppTheme.spacing.gutter).testTag("settings_version"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.settings_app_version), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Text(version, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
@@ -436,19 +493,31 @@ fun SettingsScreen(
     }
 }
 
+/** A titled card: an icon and a heading above, the settings of that topic inside. */
 @Composable
-private fun Group(title: String, content: @Composable () -> Unit) {
+private fun Group(title: String, icon: ImageVector, content: @Composable () -> Unit) {
     Column(Modifier.padding(top = AppTheme.spacing.lg)) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = AppTheme.spacing.gutter).padding(bottom = 8.dp).semantics { heading() },
-        )
-        content()
-        Hairline(Modifier.padding(top = AppTheme.spacing.lg))
+        Row(
+            Modifier.padding(horizontal = AppTheme.spacing.gutter).padding(bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+            Text(
+                title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 10.dp).semantics { heading() },
+            )
+        }
+        AppCard(Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.gutter)) {
+            // Rows keep their own gutters; the card supplies the top and bottom room.
+            Column(Modifier.padding(vertical = 8.dp)) { content() }
+        }
     }
 }
+
+@Composable
+private fun RowDivider() = Hairline(Modifier.padding(horizontal = AppTheme.spacing.gutter))
 
 @Composable
 private fun ChipRow(content: @Composable () -> Unit) {

@@ -15,6 +15,9 @@ sealed interface AppLink {
     data object Review : AppLink
     data object ContinueReading : AppLink
     data class Ayah(val surah: Int, val ayah: Int) : AppLink
+    data object Index : AppLink
+    data object Search : AppLink
+    data object Recitations : AppLink
 
     companion object {
         fun from(intent: Intent?): AppLink? = when (intent?.getStringExtra(ReminderLinks.EXTRA_DESTINATION)) {
@@ -23,6 +26,9 @@ sealed interface AppLink {
             ReminderLinks.DESTINATION_REVIEW -> Review
             DESTINATION_CONTINUE -> ContinueReading
             DESTINATION_AYAH -> Ayah(intent.getIntExtra(EXTRA_SURAH, 1), intent.getIntExtra(EXTRA_AYAH, 1))
+            com.mfouad.almushaf.widget.DESTINATION_INDEX -> Index
+            com.mfouad.almushaf.widget.DESTINATION_SEARCH -> Search
+            com.mfouad.almushaf.widget.DESTINATION_AUDIO -> Recitations
             else -> null
         }
     }

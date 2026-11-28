@@ -171,3 +171,12 @@ Decisions taken while the owner was away. Each can be revisited.
     plain figure. Nothing is fetched from the network for pictures.
 66. **The home screen shows the ayah of the day**: the same reference as the widget (decision 32),
     with the text from the Quran database. Tapping it opens the mushaf at that ayah.
+67. **Settings are grouped into titled cards** under a header with the app's name and version.
+    "About the app" holds the privacy policy, sources and references, and the version.
+68. **The privacy policy describes what the code does** (no collection; downloads from GitHub and
+    quranicaudio.com only). It is shown in the app and kept in `docs/privacy-policy.md`. It is a
+    draft, not legal advice.
+69. **Tajweed colours are on by default** in the ayah list, with a switch in Settings and in the
+    reader's appearance sheet. The mushaf page itself still has no colouring (see
+    `docs/research-tajweed-and-warsh.md`).
+70. **Five widgets:** continue reading, today's wird, ayah of the day, shortcuts, Hijri date.

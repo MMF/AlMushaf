@@ -104,6 +104,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setTheme(mode: ThemeMode) = viewModelScope.launch { store.setThemeMode(mode) }
     fun setPageBackground(bg: PageBackground) = viewModelScope.launch { store.setPageBackground(bg) }
+    fun setTajweedColors(on: Boolean) = viewModelScope.launch { store.setTajweedColors(on) }
     fun setKeepScreenOn(on: Boolean) = viewModelScope.launch { store.setKeepScreenOn(on) }
     fun setListFontScale(scale: Float) = viewModelScope.launch { store.setListFontScale(scale) }
     fun setWifiOnly(on: Boolean) = viewModelScope.launch { store.setWifiOnly(on) }

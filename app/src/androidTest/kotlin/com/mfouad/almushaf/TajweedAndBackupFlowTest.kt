@@ -22,8 +22,8 @@ class TajweedAndBackupFlowTest {
         rule.awaitTag("reader_list")
         rule.showListChrome()
         rule.clickTag("reader_appearance")
+        // Tajweed colours are on from the start; the switch to turn them off is here.
         rule.awaitTag("tajweed_colors")
-        rule.clickTag("tajweed_colors")
         // Back closes the sheet (a system back press, so it reaches the sheet's own window).
         androidx.test.espresso.Espresso.pressBack()
         rule.awaitTag("tajweed_legend")
@@ -33,6 +33,21 @@ class TajweedAndBackupFlowTest {
         if (rule.exists("reader_top_bar")) rule.tapBesideAyah(3)
         rule.awaitNoTag("reader_top_bar")
         Screenshots.check(rule, "reader_tajweed", compare = false)
+    }
+
+    @Test fun settingsShowTheVersionPrivacyPolicyAndSources() {
+        rule.clickTag("nav_settings")
+        rule.awaitTag("settings_header")
+        Screenshots.check(rule, "settings_top", compare = false)
+        rule.onNodeWithTag("settings").performScrollToNode(hasTestTag("settings_version"))
+        rule.onNodeWithTag("settings_version").assertIsDisplayed()
+        Screenshots.check(rule, "settings_about", compare = false)
+        rule.clickTag("settings_privacy")
+        rule.awaitTag("privacy")
+        Screenshots.check(rule, "privacy", compare = false)
+        androidx.test.espresso.Espresso.pressBack()
+        rule.clickTag("settings_about")
+        rule.awaitTag("about")
     }
 
     @Test fun tajweedLessonsExplainARuleWithExamples() {

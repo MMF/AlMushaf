@@ -72,3 +72,35 @@ private fun Source(title: Int, body: Int) {
         modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
     )
 }
+
+/** The privacy policy: what the app stores, what it sends, and to whom. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PrivacyScreen(onBack: () -> Unit) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.settings_privacy)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(DesignR.string.common_back)) }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
+                .padding(horizontal = AppTheme.spacing.gutter).padding(bottom = 24.dp).testTag("privacy"),
+        ) {
+            Text(stringResource(R.string.privacy_intro), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(bottom = 16.dp))
+            Source(R.string.privacy_collect_title, R.string.privacy_collect_body)
+            Source(R.string.privacy_device_title, R.string.privacy_device_body)
+            Source(R.string.privacy_network_title, R.string.privacy_network_body)
+            Source(R.string.privacy_permissions_title, R.string.privacy_permissions_body)
+            Source(R.string.privacy_children_title, R.string.privacy_children_body)
+            Source(R.string.privacy_changes_title, R.string.privacy_changes_body)
+            Source(R.string.privacy_contact_title, R.string.privacy_contact_body)
+        }
+    }
+}

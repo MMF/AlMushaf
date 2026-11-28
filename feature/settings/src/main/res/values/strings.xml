@@ -29,7 +29,7 @@
     <string name="settings_wifi_only">Download over Wi-Fi only</string>
     <string name="settings_more">More</string>
     <string name="settings_clear_history">Clear reading history</string>
-    <string name="settings_about">About and sources</string>
+    <string name="settings_about">Sources and references</string>
     <string name="about_intro">AlMushaf is a Quran reader with no ads and no tracking. The Quranic text is never typed or edited by the app\'s makers: it comes from the verified sources below and is checked against them when the app is built.</string>
     <string name="about_text_title">Quran text</string>
     <string name="about_text_body">Tanzil Project (tanzil.net), Uthmani text v1.1, Creative Commons Attribution 3.0. Used verbatim for copying and sharing, and as the reference every ayah is verified against.</string>
@@ -81,4 +81,25 @@
     <string name="settings_page_turn_none">None</string>
     <string name="about_photos_title">Reciter photographs</string>
     <string name="about_photos_body">From Wikimedia Commons, cropped and reduced. Abdul Basit Abdus Samad: public domain (Muslim News, 1966). Abdul Rahman Al-Sudais: Prime Minister\'s Office, Government of India, GODL-India. Mohamed Siddiq El-Minshawi: public domain. Yasser Al-Dosari: MAL MALDIVE, CC BY-SA 4.0. Other reciters have no photograph with a clear licence.</string>
+    <string name="settings_app_name">AlMushaf</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_app_version">App version</string>
+    <string name="settings_about_group">About the app</string>
+    <string name="settings_privacy">Privacy policy</string>
+    <string name="settings_tajweed_colors">Tajweed colours in the ayah list</string>
+    <string name="privacy_intro">AlMushaf has no accounts, no advertising and no analytics. This policy describes exactly what the app keeps and what it sends. Last updated: 28 November 2026.</string>
+    <string name="privacy_collect_title">What we collect</string>
+    <string name="privacy_collect_body">Nothing. The makers of the app receive no information about you or about how you use the app. There are no accounts, no advertising identifiers, no analytics and no crash reports sent to us.</string>
+    <string name="privacy_device_title">What stays on your device</string>
+    <string name="privacy_device_body">Your last-read place, bookmarks, highlights, notes, khatmah and memorisation plans, reminders, search history and settings are stored only on your device. They leave it only if you export a backup yourself, to a place you choose. Uninstalling the app or clearing its data deletes them.</string>
+    <string name="privacy_network_title">When the app uses the internet</string>
+    <string name="privacy_network_body">Only to download content you ask for: mushaf pages, tafsir, translations and recitation timings from GitHub (raw.githubusercontent.com), and recitation audio from quranicaudio.com. As with any download, those servers see your IP address and the file requested; their own privacy policies apply. The app sends them nothing else, and works offline once the content is on your device.</string>
+    <string name="privacy_permissions_title">Permissions</string>
+    <string name="privacy_permissions_body">Notifications: to show reading reminders and the playback controls while a recitation plays. Alarms: so reminders arrive at the time you set. Internet: for the downloads above. The app does not ask for your location, contacts, microphone, camera or files.</string>
+    <string name="privacy_children_title">Children</string>
+    <string name="privacy_children_body">The app is suitable for all ages and collects no information from anyone, including children.</string>
+    <string name="privacy_changes_title">Changes to this policy</string>
+    <string name="privacy_changes_body">If the app ever changes what it stores or sends, this page will be updated in the same release and the date above will change.</string>
+    <string name="privacy_contact_title">Contact</string>
+    <string name="privacy_contact_body">Questions and reports: github.com/MMF/AlMushaf (Issues).</string>
 </resources>
