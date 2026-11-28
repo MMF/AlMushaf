@@ -67,4 +67,6 @@
     <string name="reader_share_save">Save to gallery</string>
     <string name="reader_share_saved">Image saved</string>
     <string name="reader_share_save_failed">Could not save the image</string>
+    <string name="reader_tab_ayah">Ayah</string>
+    <string name="reader_tab_word">Word</string>
 </resources>

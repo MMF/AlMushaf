@@ -4,8 +4,6 @@ import android.content.Context
 import androidx.room.Room
 import com.mfouad.almushaf.core.database.library.LibraryDao
 import com.mfouad.almushaf.core.database.library.LibraryDatabase
-import com.mfouad.almushaf.core.database.video.VideoDao
-import com.mfouad.almushaf.core.database.video.VideoDatabase
 import com.mfouad.almushaf.core.database.mushaf.MushafDatabase
 import com.mfouad.almushaf.core.database.quran.QuranDao
 import com.mfouad.almushaf.core.database.quran.QuranDatabase
@@ -59,15 +57,6 @@ object DatabaseModule {
 
     @Provides
     fun libraryDao(db: LibraryDatabase): LibraryDao = db.libraryDao()
-
-    /** Watch progress lives here, so this database is never cleared on upgrade: add migrations. */
-    @Provides
-    @Singleton
-    fun videoDatabase(@ApplicationContext context: Context): VideoDatabase =
-        Room.databaseBuilder(context, VideoDatabase::class.java, VideoDatabase.FILE).build()
-
-    @Provides
-    fun videoDao(db: VideoDatabase): VideoDao = db.videoDao()
 
     @Provides
     fun readingDao(db: UserDatabase): ReadingDao = db.readingDao()

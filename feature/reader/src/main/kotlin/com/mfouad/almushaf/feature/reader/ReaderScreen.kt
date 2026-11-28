@@ -96,7 +96,7 @@ fun ReaderScreen(
     miniPlayer: @Composable () -> Unit = {},
     castButton: @Composable () -> Unit = {},
     tafsir: @Composable (key: AyahKey, asPane: Boolean, onClose: () -> Unit, onAyahChanged: (AyahKey) -> Unit) -> Unit = { _, _, _, _ -> },
-    wordSheet: @Composable (ayahId: Int, position: Int, onDismiss: () -> Unit) -> Unit = { _, _, _ -> },
+    wordContent: @Composable (ayahId: Int, position: Int, onDismiss: () -> Unit) -> Unit = { _, _, _ -> },
     tajweedLegend: @Composable (onRule: (TajweedRule) -> Unit) -> Unit = {},
     tajweedRuleSheet: @Composable (rule: TajweedRule, ayahId: Int?, onDismiss: () -> Unit) -> Unit = { _, _, _ -> },
     viewModel: ReaderViewModel = hiltViewModel(),
@@ -122,8 +122,6 @@ fun ReaderScreen(
     // Ayah whose tafsir is open (surah, ayah), and word whose details are open (ayah id, position).
     var tafsirSurah by rememberSaveable { mutableIntStateOf(0) }
     var tafsirAyah by rememberSaveable { mutableIntStateOf(0) }
-    var wordAyahId by rememberSaveable { mutableIntStateOf(0) }
-    var wordPosition by rememberSaveable { mutableIntStateOf(0) }
     val tafsirKey = if (tafsirSurah > 0) AyahKey(tafsirSurah, tafsirAyah) else null
     // On tablets the tafsir sits beside the page instead of covering it.
     val tafsirAsPane = LocalConfiguration.current.screenWidthDp >= 840
@@ -186,10 +184,6 @@ fun ReaderScreen(
                     turnStyle = prefs.pageTurnStyle,
                     turnSound = prefs.pageTurnSound,
                     recitationPlaying = playback.playing,
-                    onWord = { word ->
-                        wordAyahId = word.ayahId
-                        wordPosition = word.position
-                    },
                     startPage = currentPage,
                     jumpToPage = jumpToPage,
                     onJumped = { jumpToPage = 0 },
@@ -225,10 +219,6 @@ fun ReaderScreen(
                     followAudio = prefs.autoScrollFollowsAudio,
                     keepScreenOn = prefs.keepScreenOn,
                     onAutoScrollLevel = viewModel::setAutoScrollLevel,
-                    onWord = { ayahId, position ->
-                        wordAyahId = ayahId
-                        wordPosition = position
-                    },
                     onAyahVisible = { ayahId, key ->
                         currentPage = pageOfAyah(state.pages, ayahId)
                         viewModel.onAyahSettled(key)
@@ -294,7 +284,6 @@ fun ReaderScreen(
             ShareImageDialog(viewModel = viewModel, surah = surah, startAyah = shareAyah, onDismiss = { shareSurah = 0 })
         }
     }
-    if (wordAyahId > 0) wordSheet(wordAyahId, wordPosition) { wordAyahId = 0 }
     TajweedRule.entries.getOrNull(tajweedRule)?.let { rule ->
         tajweedRuleSheet(rule, tajweedAyahId.takeIf { it > 0 }) { tajweedRule = -1 }
     }
@@ -315,6 +304,11 @@ fun ReaderScreen(
                     tafsirSurah = selected.key.surah
                     tafsirAyah = selected.key.ayah
                     viewModel.clearSelection()
+                },
+                wordContent = if (selected.wordPosition > 0) {
+                    { wordContent(selected.ayahId, selected.wordPosition, viewModel::clearSelection) }
+                } else {
+                    null
                 },
                 onShare = {
                     shareSurah = selected.key.surah
@@ -389,7 +383,6 @@ private fun PagedMushaf(
     onJumped: () -> Unit,
     onPageChanged: (Int) -> Unit,
     onToggleChrome: () -> Unit,
-    onWord: (PageWord) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val perScreen = if (isTwoPageLayout()) 2 else 1
@@ -404,7 +397,7 @@ private fun PagedMushaf(
     // With system animations removed, a curl would only flash: slide instead.
     val style = if (turnStyle == PageTurnStyle.CURL && remember { animationsRemoved(context) }) PageTurnStyle.SLIDE else turnStyle
 
-    /** A tap near the outer edge of a page turns it; a tap on a word opens it; anywhere else toggles the chrome. */
+    /** A tap near the outer edge of a page turns it; anywhere else toggles the chrome. Words open on a long press. */
     fun handleTap(word: PageWord?, xFraction: Float, slot: Int, turn: (Int) -> Unit) {
         // The free edge of the leaf is on the left: of the only page, or of the left-hand page of two.
         val leftmost = slot == perScreen - 1
@@ -413,7 +406,6 @@ private fun PagedMushaf(
             leftmost && xFraction < EDGE_ZONE -> turn(+1)
             rightmost && xFraction > 1f - EDGE_ZONE -> turn(-1)
             word != null && !word.isAyahEnd && concealment != null -> viewModel.toggleRevealed(word.ayahId)
-            word != null && !word.isAyahEnd -> onWord(word)
             else -> onToggleChrome()
         }
     }
@@ -436,9 +428,9 @@ private fun PagedMushaf(
                             playingWord = playingWord,
                             concealment = concealment,
                             onTap = { word, x -> handleTap(word, x, slot, turn) },
-                            onLongPress = { ayahId, key ->
+                            onLongPress = { ayahId, key, word ->
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                viewModel.select(ayahId, key)
+                                viewModel.select(ayahId, key, word)
                             },
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
@@ -538,7 +530,7 @@ private fun MushafPageItem(
     playingWord: Int,
     concealment: Concealment?,
     onTap: (PageWord?, Float) -> Unit,
-    onLongPress: (Int, AyahKey) -> Unit,
+    onLongPress: (ayahId: Int, key: AyahKey, wordPosition: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val content by remember(page, state.mushaf.id) { viewModel.pageContent(page) }
@@ -603,7 +595,8 @@ private fun MushafPageItem(
                 // Hidden text must stay hidden from screen readers too.
                 contentDescription = if (concealment == null) description else null,
                 onTap = onTap,
-                onLongPress = { word -> onLongPress(word.ayahId, word.key) },
+                // The ayah's end marker is not a word: it opens the ayah's actions only.
+                onLongPress = { word -> onLongPress(word.ayahId, word.key, if (word.isAyahEnd) 0 else word.position) },
                 modifier = Modifier.weight(1f).fillMaxWidth().testTag("mushaf_page_$page"),
             )
         } else {

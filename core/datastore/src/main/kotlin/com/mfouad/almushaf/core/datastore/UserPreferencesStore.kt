@@ -58,7 +58,6 @@ class UserPreferencesStore @Inject constructor(
             tajweedColors = p[Keys.TAJWEED] ?: false,
             autoScrollLevel = AutoScrollSpeed.clamp(p[Keys.AUTO_SCROLL_LEVEL] ?: AutoScrollSpeed.DEFAULT_LEVEL),
             autoScrollFollowsAudio = p[Keys.AUTO_SCROLL_FOLLOW] ?: true,
-            videoAutoplayNext = p[Keys.VIDEO_AUTOPLAY_NEXT] ?: true,
             pageTurnStyle = enumOr(p[Keys.PAGE_TURN_STYLE], PageTurnStyle.CURL),
             pageTurnSound = p[Keys.PAGE_TURN_SOUND] ?: true,
             nightSchedule = p[Keys.NIGHT_SCHEDULE] ?: false,
@@ -93,7 +92,6 @@ class UserPreferencesStore @Inject constructor(
     suspend fun setTajweedColors(on: Boolean) = store.edit { it[Keys.TAJWEED] = on }
     suspend fun setAutoScrollLevel(level: Int) = store.edit { it[Keys.AUTO_SCROLL_LEVEL] = AutoScrollSpeed.clamp(level) }
     suspend fun setAutoScrollFollowsAudio(on: Boolean) = store.edit { it[Keys.AUTO_SCROLL_FOLLOW] = on }
-    suspend fun setVideoAutoplayNext(on: Boolean) = store.edit { it[Keys.VIDEO_AUTOPLAY_NEXT] = on }
     suspend fun setPageTurnStyle(style: PageTurnStyle) = store.edit { it[Keys.PAGE_TURN_STYLE] = style.name }
     suspend fun setPageTurnSound(on: Boolean) = store.edit { it[Keys.PAGE_TURN_SOUND] = on }
     suspend fun setNightSchedule(on: Boolean) = store.edit { it[Keys.NIGHT_SCHEDULE] = on }
@@ -128,7 +126,6 @@ class UserPreferencesStore @Inject constructor(
         val TAJWEED = booleanPreferencesKey("tajweed_colors")
         val AUTO_SCROLL_LEVEL = intPreferencesKey("auto_scroll_level")
         val AUTO_SCROLL_FOLLOW = booleanPreferencesKey("auto_scroll_follow_audio")
-        val VIDEO_AUTOPLAY_NEXT = booleanPreferencesKey("video_autoplay_next")
         val PAGE_TURN_STYLE = stringPreferencesKey("page_turn_style")
         val PAGE_TURN_SOUND = booleanPreferencesKey("page_turn_sound")
         val NIGHT_SCHEDULE = booleanPreferencesKey("night_schedule")

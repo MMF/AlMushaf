@@ -23,6 +23,10 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -50,17 +54,8 @@ import com.mfouad.almushaf.core.designsystem.Hairline
 import com.mfouad.almushaf.core.designsystem.LocalIsDark
 import com.mfouad.almushaf.core.designsystem.Motion
 import com.mfouad.almushaf.feature.audio.AudioRoute
-import com.mfouad.almushaf.feature.video.VideoHomeRoute
-import com.mfouad.almushaf.feature.video.VideoHomeScreen
-import com.mfouad.almushaf.feature.video.VideoHomeSection
-import com.mfouad.almushaf.feature.video.VideoPlayerRoute
-import com.mfouad.almushaf.feature.video.VideoPlayerScreen
-import com.mfouad.almushaf.feature.video.VideoSeriesRoute
-import com.mfouad.almushaf.feature.video.VideoSeriesScreen
-import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.OndemandVideo
 import com.mfouad.almushaf.feature.audio.CastButton
 import com.mfouad.almushaf.feature.audio.DownloadsRoute
 import com.mfouad.almushaf.feature.audio.DownloadsScreen
@@ -98,7 +93,7 @@ import com.mfouad.almushaf.feature.tajweed.TajweedScreen
 import com.mfouad.almushaf.feature.tafsir.LibraryScreen
 import com.mfouad.almushaf.feature.tafsir.TafsirSheet
 import com.mfouad.almushaf.feature.tafsir.TafsirSidePane
-import com.mfouad.almushaf.feature.wordtools.WordSheet
+import com.mfouad.almushaf.feature.wordtools.WordContent
 import com.mfouad.almushaf.feature.settings.AboutScreen
 import com.mfouad.almushaf.feature.settings.SettingsRoute
 import com.mfouad.almushaf.feature.settings.SettingsScreen
@@ -111,7 +106,6 @@ private val topLevel = listOf(
     // Not a tab: opens the mushaf at the last place read.
     TopLevel(ReaderRoute(), R.string.nav_mushaf, Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook, "nav_mushaf"),
     TopLevel(SearchRoute(), R.string.nav_search, Icons.Outlined.Search, Icons.Filled.Search, "nav_search"),
-    TopLevel(VideoHomeRoute, R.string.nav_video, Icons.Outlined.OndemandVideo, Icons.Filled.OndemandVideo, "nav_video"),
     TopLevel(SettingsRoute, R.string.nav_settings, Icons.Outlined.Settings, Icons.Filled.Settings, "nav_settings"),
 )
 
@@ -139,6 +133,13 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
         (topLevel.any { destination.hasRoute(it.route::class) } || destination.hasRoute(AudioRoute::class))
 
     SystemBarIcons()
+    // Tablets and unfolded phones: a rail at the side instead of the bottom bar, and lists kept
+    // to a comfortable reading width instead of stretching across the screen.
+    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
+    val inReader = destination?.hasRoute(ReaderRoute::class) == true
+    val openTopLevel: (TopLevel) -> Unit = { item ->
+        if (item.route is ReaderRoute) navController.navigate(ReaderRoute()) else navController.navigateTopLevel(item.route)
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -147,17 +148,15 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
             if (showBar) {
                 Column {
                     MiniPlayer()
-                    Hairline()
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    if (!wide) Hairline()
+                    if (!wide) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                         topLevel.forEach { item ->
                             val selected = destination?.hasRoute(item.route::class) == true
                             NavigationBarItem(
                                 selected = selected,
-                                onClick = {
-                                    if (item.route is ReaderRoute) navController.navigate(ReaderRoute()) else navController.navigateTopLevel(item.route)
-                                },
+                                onClick = { openTopLevel(item) },
                                 icon = { Icon(if (selected) item.selectedIcon else item.icon, null) },
-                                // Six destinations: labels stay on one line.
+                                // Labels stay on one line.
                                 label = { Text(stringResource(item.label), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                                 colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),
                                 modifier = Modifier.testTag(item.tag),
@@ -168,10 +167,33 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
             }
         },
     ) { padding ->
+      androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
+        if (wide && showBar) {
+            androidx.compose.material3.NavigationRail(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.padding(bottom = padding.calculateBottomPadding()).testTag("nav_rail"),
+            ) {
+                androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                topLevel.forEach { item ->
+                    val selected = destination?.hasRoute(item.route::class) == true
+                    androidx.compose.material3.NavigationRailItem(
+                        selected = selected,
+                        onClick = { openTopLevel(item) },
+                        icon = { Icon(if (selected) item.selectedIcon else item.icon, null) },
+                        label = { Text(stringResource(item.label), maxLines = 1) },
+                        colors = androidx.compose.material3.NavigationRailItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),
+                        modifier = Modifier.padding(vertical = 6.dp).testTag(item.tag),
+                    )
+                }
+                androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+            }
+        }
+        androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = androidx.compose.ui.Alignment.TopCenter) {
         NavHost(
             navController = navController,
             startDestination = if (onboardingDone) HomeRoute else OnboardingRoute,
-            modifier = Modifier.fillMaxSize(),
+            // The mushaf uses the whole screen; everything else keeps a readable width.
+            modifier = if (inReader) Modifier.fillMaxSize() else Modifier.fillMaxHeight().widthIn(max = 840.dp).fillMaxWidth(),
             enterTransition = { fadeIn(tween(Motion.STANDARD)) },
             exitTransition = { fadeOut(tween(Motion.QUICK)) },
             popEnterTransition = { fadeIn(tween(Motion.STANDARD)) },
@@ -195,12 +217,6 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                     onOpenKhatmah = { navController.navigate(KhatmahRoute) },
                     onOpenMemorize = { navController.navigate(MemorizeRoute) },
                     onOpenRecitations = { navController.navigateTopLevel(AudioRoute) },
-                    videoSection = {
-                        VideoHomeSection(
-                            onOpen = { navController.navigateTopLevel(VideoHomeRoute) },
-                            onOpenLesson = { series, video -> navController.navigate(VideoPlayerRoute(series, video)) },
-                        )
-                    },
                     modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                 )
             }
@@ -240,20 +256,6 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
             }
             composable<ReviewRoute> { ReviewScreen(onBack = { navController.popBackStack() }) }
             composable<QuizRoute> { QuizScreen(onBack = { navController.popBackStack() }) }
-            composable<VideoHomeRoute> {
-                VideoHomeScreen(
-                    onOpenSeries = { navController.navigate(VideoSeriesRoute(it)) },
-                    onOpenLesson = { series, video -> navController.navigate(VideoPlayerRoute(series, video)) },
-                    modifier = Modifier.padding(padding).consumeWindowInsets(padding),
-                )
-            }
-            composable<VideoSeriesRoute> {
-                VideoSeriesScreen(
-                    onBack = { navController.popBackStack() },
-                    onOpenLesson = { series, video -> navController.navigate(VideoPlayerRoute(series, video)) },
-                )
-            }
-            composable<VideoPlayerRoute> { VideoPlayerScreen(onBack = { navController.popBackStack() }) }
             composable<TajweedRoute> { TajweedScreen(onBack = { navController.popBackStack() }) }
             composable<RemindersRoute> { RemindersScreen(onBack = { navController.popBackStack() }) }
             composable<LibraryRoute> { LibraryScreen(onBack = { navController.popBackStack() }) }
@@ -299,11 +301,10 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                             navController.navigate(TajweedRoute)
                         })
                     },
-                    wordSheet = { ayahId, position, onDismiss ->
-                        WordSheet(
+                    wordContent = { ayahId, position, onDismiss ->
+                        WordContent(
                             ayahId = ayahId,
                             position = position,
-                            onDismiss = onDismiss,
                             onOpenAyah = { surah, ayah ->
                                 onDismiss()
                                 navController.openReader(ReaderRoute(surah = surah, ayah = ayah))
@@ -317,6 +318,8 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                 )
             }
         }
+        }
+      }
     }
 }
 

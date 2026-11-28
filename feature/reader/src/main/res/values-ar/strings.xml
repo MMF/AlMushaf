@@ -66,4 +66,6 @@
     <string name="reader_share_save">حفظ في المعرض</string>
     <string name="reader_share_saved">تم حفظ الصورة</string>
     <string name="reader_share_save_failed">تعذّر حفظ الصورة</string>
+    <string name="reader_tab_ayah">الآية</string>
+    <string name="reader_tab_word">الكلمة</string>
 </resources>

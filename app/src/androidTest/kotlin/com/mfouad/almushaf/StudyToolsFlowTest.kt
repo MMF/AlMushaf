@@ -35,8 +35,10 @@ class StudyToolsFlowTest {
 
     @Test fun aWordOfTheAyahOpensItsMeaningAndGrammar() {
         rule.openReader()
-        // A tap on a word of the page opens the sheet with its whole ayah.
-        rule.onNodeWithTag("mushaf_page_1").performTouchInput { down(center); up() }
+        // A long press on a word opens one sheet: the ayah's actions, and the word in a second tab.
+        rule.onNodeWithTag("mushaf_page_1").performTouchInputLongPress()
+        rule.awaitTag("ayah_actions")
+        rule.clickTag("sheet_tab_word")
         rule.awaitTag("word_sheet")
         rule.onNodeWithTag("word_text").assertIsDisplayed()
         rule.awaitTag("sheet_word_1")

@@ -1,30 +1,11 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.almushaf.android.library)
     alias(libs.plugins.almushaf.hilt)
     alias(libs.plugins.kotlin.serialization)
 }
 
-// The YouTube Data API key never enters the repository: it is read at build time from
-// local.properties (almushaf.youtubeApiKey=...), a -P property, or the environment.
-val youtubeApiKey: String = run {
-    val local = Properties().apply {
-        val f = rootProject.file("local.properties")
-        if (f.exists()) f.inputStream().use { load(it) }
-    }
-    (local.getProperty("almushaf.youtubeApiKey")
-        ?: providers.gradleProperty("almushaf.youtubeApiKey").orNull
-        ?: providers.environmentVariable("ALMUSHAF_YOUTUBE_API_KEY").orNull
-        ?: "").trim()
-}
-
 android {
     namespace = "com.mfouad.almushaf.core.data"
-    buildFeatures { buildConfig = true }
-    defaultConfig {
-        buildConfigField("String", "YOUTUBE_API_KEY", "\"$youtubeApiKey\"")
-    }
 }
 
 dependencies {

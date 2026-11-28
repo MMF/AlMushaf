@@ -23,13 +23,5 @@ object NetworkModule {
     fun libraryPinSource(source: AssetLibraryPinSource): LibraryPinSource = source
 
     @Provides
-    fun videoCatalogSource(source: com.mfouad.almushaf.core.data.video.DefaultVideoCatalogSource): com.mfouad.almushaf.core.data.video.VideoCatalogSource = source
-
-    @Provides
-    @Singleton
-    fun youTubeConfig(@dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context): com.mfouad.almushaf.core.data.video.YouTubeConfig =
-        com.mfouad.almushaf.core.data.video.YouTubeApi.defaultConfig(context)
-
-    @Provides
     fun fontCatalogSource(source: AssetFontCatalogSource): FontCatalogSource = source
 }

@@ -28,9 +28,6 @@
 
 ## Waiting on the owner
 
-- **Video tafsir series:** confirm the candidates in `docs/video-sources.md`; then they go into
-  `downloads/video/catalog.json` and the bundled copy. Create the YouTube API key
-  (`docs/video-tafsir.md`).
 - **Cast:** host `cast-receiver/`, register it, set `almushaf.castAppId` (`cast-receiver/README.md`).
 - **Page fonts in a public repository:** Quran Foundation's developer terms do not allow
   redistributing the fonts publicly. Decide: make the repository private and host the fonts

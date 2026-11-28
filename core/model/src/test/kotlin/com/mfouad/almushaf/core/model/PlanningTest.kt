@@ -264,25 +264,3 @@ class AutoScrollTest {
         assertThat(AutoScrollMath.followOffset(400, 3000, 5000, 5000)).isEqualTo(0f)
     }
 }
-
-class WatchRulesTest {
-    @org.junit.Test fun watchedFromNinetyPercentAndNeverWithoutADuration() {
-        org.junit.Assert.assertFalse(WatchRules.isWatched(899, 1000))
-        org.junit.Assert.assertTrue(WatchRules.isWatched(900, 1000))
-        org.junit.Assert.assertTrue(WatchRules.isWatched(1000, 1000))
-        org.junit.Assert.assertFalse(WatchRules.isWatched(500, 0))
-    }
-
-    @org.junit.Test fun resumesWhereItStoppedOrFromTheStartWhenFinished() {
-        org.junit.Assert.assertEquals(420L, WatchRules.resumeAt(420, 1000))
-        org.junit.Assert.assertEquals(0L, WatchRules.resumeAt(950, 1000))
-        org.junit.Assert.assertEquals(0L, WatchRules.resumeAt(-5, 1000))
-    }
-
-    @org.junit.Test fun positionIsSavedEveryFewSecondsAndAfterASeek() {
-        org.junit.Assert.assertFalse(WatchRules.shouldSave(10_000, 14_999))
-        org.junit.Assert.assertTrue(WatchRules.shouldSave(10_000, 15_000))
-        // A seek backwards is a change worth saving too.
-        org.junit.Assert.assertTrue(WatchRules.shouldSave(60_000, 5_000))
-    }
-}

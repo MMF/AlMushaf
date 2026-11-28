@@ -60,6 +60,8 @@ data class SelectedWord(val position: Int, val text: String)
 data class SelectedAyah(
     val ayahId: Int,
     val key: AyahKey,
+    /** Position of the word that was long-pressed, or 0 when the press was not on a word. */
+    val wordPosition: Int = 0,
     val words: List<SelectedWord> = emptyList(),
     val surahName: Surah?,
     val bookmarked: Boolean,
@@ -218,7 +220,7 @@ class ReaderViewModel @Inject constructor(
 
     // ---- selection and ayah actions
 
-    fun select(ayahId: Int, key: AyahKey) {
+    fun select(ayahId: Int, key: AyahKey, wordPosition: Int = 0) {
         viewModelScope.launch {
             val surah = quran.surah(key.surah)
             _state.update {
@@ -226,6 +228,7 @@ class ReaderViewModel @Inject constructor(
                     selected = SelectedAyah(
                         ayahId = ayahId,
                         key = key,
+                        wordPosition = wordPosition,
                         words = words.words(ayahId),
                         surahName = surah,
                         bookmarked = bookmarks.value.any { b -> !b.isPage && b.ayah == key },

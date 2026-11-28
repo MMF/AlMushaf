@@ -96,7 +96,6 @@ internal fun ReaderListView(
     followAudio: Boolean,
     keepScreenOn: Boolean,
     onAutoScrollLevel: (Int) -> Unit,
-    onWord: (ayahId: Int, position: Int) -> Unit,
     onToggleChrome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -276,16 +275,22 @@ internal fun ReaderListView(
                                         when {
                                             // A coloured letter explains its tajweed rule.
                                             rule != null -> onTajweedRule(rule.rule, ayah.id)
-                                            offset != null -> scope.launch {
-                                                val word = viewModel.wordPositionAt(ayah.id, ayah.text, offset)
-                                                if (word != null) onWord(ayah.id, word) else onToggleChrome()
-                                            }
                                             else -> onToggleChrome()
                                         }
                                     },
-                                    onLongPress = {
+                                    onLongPress = { raw ->
                                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        viewModel.select(ayah.id, ayah.key)
+                                        // A long press on a word opens the ayah's sheet with that word's details beside the actions.
+                                        val position = raw - androidx.compose.ui.geometry.Offset(10.dp.toPx(), 6.dp.toPx())
+                                        val l = layout
+                                        val line = l?.getLineForVerticalPosition(position.y)
+                                        val onText = l != null && line != null &&
+                                            position.x >= l.getLineLeft(line) && position.x <= l.getLineRight(line)
+                                        val offset = if (onText) l?.getOffsetForPosition(position) else null
+                                        scope.launch {
+                                            val word = offset?.let { viewModel.wordPositionAt(ayah.id, ayah.text, it) } ?: 0
+                                            viewModel.select(ayah.id, ayah.key, word)
+                                        }
                                     },
                                 )
                             }

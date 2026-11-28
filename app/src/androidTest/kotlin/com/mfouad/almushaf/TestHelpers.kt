@@ -40,7 +40,7 @@ fun AppRule.showReaderChrome(page: Int) {
     awaitTag("reader_top_bar")
 }
 
-/** Taps the empty lower part of the first page (above the bottom bar): a tap on a word opens the word sheet instead of toggling the bars. */
+/** Taps the empty lower part of the first page (above the bottom bar). */
 fun AppRule.tapPageMargin(page: Int) {
     onNodeWithTag("mushaf_page_$page").performTouchInput { val p = percentOffset(0.5f, 0.80f); down(p); up() }
 }

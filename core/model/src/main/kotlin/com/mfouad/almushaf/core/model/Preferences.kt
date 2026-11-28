@@ -56,8 +56,6 @@ data class UserPreferences(
     val autoScrollLevel: Int = AutoScrollSpeed.DEFAULT_LEVEL,
     /** While a recitation plays, let the automatic scroll keep pace with it. */
     val autoScrollFollowsAudio: Boolean = true,
-    /** After a video lesson ends, start the next one. */
-    val videoAutoplayNext: Boolean = true,
     val pageTurnStyle: PageTurnStyle = PageTurnStyle.CURL,
     /** A soft paper sound on a completed page turn. */
     val pageTurnSound: Boolean = true,

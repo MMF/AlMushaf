@@ -89,8 +89,6 @@ fun HomeScreen(
     onOpenKhatmah: () -> Unit,
     onOpenMemorize: () -> Unit,
     onOpenRecitations: () -> Unit = {},
-    /** The video tafsir entry and its "continue watching" row, supplied by the app. */
-    videoSection: @Composable () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -145,9 +143,6 @@ fun HomeScreen(
                 WirdCard(state.wird, onOpenPage, onOpenKhatmah)
                 MemorizeCard(state.reviewsDue, onOpenMemorize)
             }
-        }
-        item(key = "video") {
-            Column(Modifier.padding(bottom = spacing.lg)) { videoSection() }
         }
         if (!state.loading && !state.download.complete) {
             item(key = "download") {

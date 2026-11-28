@@ -61,5 +61,5 @@ internal fun rememberPageTurnSound(): PageTurnSound {
 internal fun animationsRemoved(context: Context): Boolean =
     Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
-/** Loudness of the page-turn sound, as a share of the system-sounds volume. Kept quiet: 30% of the first version. */
-private const val VOLUME = 0.18f
+/** Loudness of the page-turn sound, as a share of the system-sounds volume. Kept very quiet: lowered twice at the owner's request. */
+private const val VOLUME = 0.07f

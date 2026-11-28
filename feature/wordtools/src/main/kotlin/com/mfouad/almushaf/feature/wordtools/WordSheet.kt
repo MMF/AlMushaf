@@ -74,21 +74,35 @@ fun WordSheet(
     onSearchRoot: (String) -> Unit,
     viewModel: WordViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(ayahId, position) { viewModel.show(ayahId, position) }
-    val quranFont = remember { FontFamily(viewModel.quranTypeface) }
-
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
+        WordContent(ayahId, position, onOpenAyah, onSearchRoot, Modifier.fillMaxHeight(0.9f), viewModel)
+    }
+}
+
+/** The word details on their own, for placing inside another sheet (the ayah's long-press sheet). */
+@Composable
+fun WordContent(
+    ayahId: Int,
+    position: Int,
+    onOpenAyah: (surah: Int, ayah: Int) -> Unit,
+    onSearchRoot: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: WordViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(ayahId, position) { viewModel.show(ayahId, position) }
+    val quranFont = remember { FontFamily(viewModel.quranTypeface) }
+    run {
         val word = state.word
         if (state.words.isEmpty()) {
             Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(28.dp)) }
-            return@ModalBottomSheet
+            return
         }
-        LazyColumn(Modifier.fillMaxWidth().fillMaxHeight(0.9f).navigationBarsPadding().testTag("word_sheet")) {
+        LazyColumn(modifier.fillMaxWidth().navigationBarsPadding().testTag("word_sheet")) {
             item(key = "ayah") { AyahWords(state, quranFont, onSelect = viewModel::select) }
             if (state.topics.isNotEmpty()) {
                 item(key = "topics") { Topics(state, onOpen = viewModel::openTopic) }

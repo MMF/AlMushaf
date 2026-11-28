@@ -136,20 +136,17 @@ Decisions taken while the owner was away. Each can be revisited.
 52. **The Cast receiver id is build configuration** (`almushaf.castAppId` in
     `gradle.properties`). Empty means the app builds without a Cast button.
 
-## Video tafsir
-
-53. **Playlist IDs are never guessed.** Candidates are listed in `docs/video-sources.md` and the
-    catalog stays empty until they are confirmed.
-54. **Video is played only by YouTube's IFrame player**, with its controls, branding and ads.
-    No background playback, no downloads, no picture-in-picture (see `docs/video-tafsir.md`).
-55. **Watch progress and cached lesson lists share one database** (`video.db`). Because it holds
-    progress it is never cleared on upgrade; schema changes need migrations.
-56. **The remote catalog is not checksum-pinned**, unlike Quran content: it is a list of links
-    that is meant to change without an app update. It contains no Quran text.
-57. **Video tafsir is a sixth item in the bottom bar.** Material guidance is three to five; the
-    request asked for it in the main navigation. Say if another item should give way.
-58. **Lesson search matches every word of the query against the title**; a number also finds
-    the lesson with that number.
-59. **The bottom bar has a Mushaf button instead of Recitations** (owner's request). It opens
+53. **The bottom bar has a Mushaf button instead of Recitations** (owner's request). It opens
     the reader at the last place read. Recitations is opened from the home screen's quick
-    actions. With six items there is no exact centre: Mushaf is third, beside the middle.
+    actions. With five items it is the centre one.
+54. **The video tafsir section was removed** at the owner's request (it was built in commit
+    8d8545a and can be restored from there).
+55. **One long press opens one sheet.** A single tap never opens word details (it toggles the
+    bars or turns the page at an edge). A long press on a word opens the ayah's sheet with two
+    tabs: "Ayah" (the actions) and "Word" (the word's details, with the whole ayah). A long
+    press that is not on a word opens the actions alone. This replaces decision 46.
+56. **Wide screens (600 dp and more) use a navigation rail** at the side instead of the bottom
+    bar, lists keep to 840 dp at most, and the mushaf uses the whole screen (two pages in
+    landscape).
+57. **Device tests run on the emulator only** (`ANDROID_SERIAL=emulator-5554`). They erase the
+    app's data and Gradle uninstalls the app afterwards, so they must never run on a phone in use.
