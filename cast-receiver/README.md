@@ -1,5 +1,10 @@
 # AlMushaf Cast receiver
 
+> **Not in use.** The app currently casts through Google's Default Media Receiver, which needs
+> no registration or fee: the TV plays the recitation and shows the surah, reciter and a
+> picture. This folder is the optional custom receiver that would also show the ayah or the
+> mushaf page on the TV. Follow the steps below only if you want that.
+
 The page a Chromecast or Google TV loads when the app casts. It is a static site: three files
 and two fonts, no build step.
 

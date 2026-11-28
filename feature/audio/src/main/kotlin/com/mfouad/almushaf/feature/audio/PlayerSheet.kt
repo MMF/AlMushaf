@@ -75,7 +75,7 @@ fun PlayerSheet(viewModel: PlayerViewModel, onDismiss: () -> Unit) {
                     }
                     CastButton(viewModel = viewModel)
                 }
-                if (cast.connected) {
+                if (cast.connected && cast.customDisplay) {
                     // The phone is the remote for what the TV shows.
                     Chips {
                         TvMode.entries.forEach { mode ->

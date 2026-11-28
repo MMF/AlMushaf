@@ -57,6 +57,8 @@ enum class TvMode { AYAH, PAGE }
 data class CastUiState(
     /** Casting is built into this app (a receiver id is configured and Google Play services are present). */
     val available: Boolean = false,
+    /** A custom receiver is configured, so the TV can show the ayah or the page. With Google's default receiver it shows the surah and reciter only. */
+    val customDisplay: Boolean = false,
     val connected: Boolean = false,
     val deviceName: String? = null,
     val mode: TvMode = TvMode.AYAH,
@@ -170,6 +172,7 @@ class CastController @Inject constructor(
     private val _state = MutableStateFlow(CastUiState())
     val state: StateFlow<CastUiState> = _state.asStateFlow()
 
+    private val customReceiver = BuildConfig.CAST_APP_ID.isNotBlank()
     private var castContext: CastContext? = null
     private var session: CastSession? = null
     private var castPlayer: CastPlayer? = null
@@ -179,14 +182,16 @@ class CastController @Inject constructor(
 
     /** Call once from the activity. Does nothing when no receiver id is configured. */
     fun start() {
-        if (BuildConfig.CAST_APP_ID.isBlank() || castContext != null) return
+        // Without a configured receiver id Google's Default Media Receiver is used: no
+        // registration or fee, audio and standard now-playing on the TV, no mushaf display.
+        if (castContext != null) return
         val cc = try {
             CastContext.getSharedInstance(context)
         } catch (_: RuntimeException) {
             return // Google Play services missing or out of date: casting stays unavailable
         }
         castContext = cc
-        _state.update { it.copy(available = true) }
+        _state.update { it.copy(available = true, customDisplay = customReceiver) }
         cc.sessionManager.addSessionManagerListener(listener, CastSession::class.java)
         engine.onBeforeRemoteLoad = { reciter, surahs ->
             scope.launch {
@@ -325,6 +330,8 @@ class CastController @Inject constructor(
     }
 
     private fun send(message: JsonObject) {
+        // The default receiver does not know this app's messages.
+        if (!customReceiver) return
         val s = session ?: return
         try {
             s.sendMessage(CastMessages.NAMESPACE, message.toString())

@@ -274,3 +274,10 @@ Decisions taken while the owner was away. Each can be revisited.
     8/144; see `docs/content-status.md`), replacing decision 83. No virtue or timing texts are
     shown for any plan (`docs/plan-texts-review.md` is reference only). The "tafkhim" label, the
     tajweed lesson texts and the daily-ayah references are accepted as they are.
+99. **Cast uses Google's Default Media Receiver** (owner's decision): no registration, no fee.
+    The Cast button is always offered where Play services are present. The TV plays the
+    recitation and shows the surah, reciter and picture; it does not show the ayah or the page,
+    and the phone's TV-display controls are hidden. With this receiver the TV fetches the audio
+    itself, so **cast audio is not checksum-verified** (the default receiver cannot do it); on
+    the phone audio is still verified. The custom receiver in `cast-receiver/` stays available:
+    setting `almushaf.castAppId` switches to it. Replaces decisions 51 and 52.
