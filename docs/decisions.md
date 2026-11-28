@@ -242,3 +242,9 @@ Decisions taken while the owner was away. Each can be revisited.
 90. **Splash screen:** the app's emblem on its green, through the platform splash screen API
     (androidx core-splashscreen), leaving with a short fade. No name is drawn under the emblem:
     the platform allows only an image there, and none has been designed.
+91. **The surah-name frame is a picture supplied by the owner** (`core/mushaf/src/main/assets/mushaf/
+    surah_banner.webp`; the file as received is kept in `tools/content-pipeline/sources/artwork/`).
+    Its ornamented ends keep their proportions and only the plain middle stretches, so it fits
+    every page width. On dark pages it goes through the same colour matrix as the tajweed fonts.
+    The drawn banner of decision 79 remains as the fallback. Where the picture comes from and
+    its licence are for the owner to record before release.

@@ -21,6 +21,8 @@ class PageFonts(
     val lineWidthEm: Float,
     /** The page font carries its own colours (tajweed): ink is not applied, and dark pages invert it. */
     val colorGlyphs: Boolean = false,
+    /** The picture of the surah-name frame; without it a simpler frame is drawn. */
+    val banner: android.graphics.Bitmap? = null,
 )
 
 class WordBox(val word: PageWord, val left: Float, val right: Float)

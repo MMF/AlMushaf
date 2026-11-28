@@ -21,6 +21,11 @@ class MushafTypefaces @Inject constructor(
     /** One calligraphic glyph per surah name. */
     val surahNames: Typeface by lazy { Typeface.createFromAsset(context.assets, "mushaf/sura_names_v1.ttf") }
 
+    /** The ornamental frame a surah's name sits in; null if the picture cannot be read. */
+    val surahBanner: android.graphics.Bitmap? by lazy {
+        runCatching { context.assets.open("mushaf/surah_banner.webp").use(android.graphics.BitmapFactory::decodeStream) }.getOrNull()
+    }
+
     fun load(source: FontSource): Typeface? {
         val key = when (source) {
             is FontSource.Asset -> "asset:${source.path}"

@@ -167,6 +167,7 @@ class ReaderViewModel @Inject constructor(
             basmala = basmala,
             lineWidthEm = width,
             colorGlyphs = colour,
+            banner = typefaces.surahBanner,
         )
         val plainBasmala = fontStore.local(mushaf.id, 1)?.let(typefaces::load)
         val local = fontStore.local(mushaf.id, page)?.let(typefaces::load)

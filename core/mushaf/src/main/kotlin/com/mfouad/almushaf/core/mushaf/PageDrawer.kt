@@ -34,6 +34,8 @@ class PageDrawer {
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val path = android.graphics.Path()
+    private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val source = android.graphics.Rect()
     private val rect = RectF()
 
     /**
@@ -136,6 +138,22 @@ class PageDrawer {
         val top = centerY - height / 2f
         val bottom = centerY + height / 2f
         val dark = colors.dark
+        val picture = fonts.banner
+        if (picture != null) {
+            drawBannerPicture(canvas, picture, left, top, right, bottom, dark)
+            // Private-use glyphs lay out left to right, so the name comes first to sit left of "surah".
+            val name = MushafTypefaces.surahNameGlyph(line.line.surah) + MushafTypefaces.SURAH_WORD_GLYPH
+            textPaint.typeface = fonts.surahNames
+            textPaint.textSize = height * 0.5f
+            textPaint.color = colors.ink
+            val nameWidth = textPaint.measureText(name)
+            val metrics = textPaint.fontMetrics
+            canvas.drawText(name, (page.width - nameWidth) / 2f, centerY - (metrics.ascent + metrics.descent) / 2f, textPaint)
+            textPaint.typeface = fonts.page ?: fonts.fallback
+            textPaint.textSize = page.fontSize
+            textPaint.colorFilter = savedFilter
+            return
+        }
         val green = if (dark) 0xFF2A6B45.toInt() else 0xFF46A862.toInt()
         val deep = if (dark) 0xFF123523.toInt() else 0xFF1F6B3B.toInt()
         val pale = if (dark) 0xFF1B241F.toInt() else 0xFFF3F8EC.toInt()
@@ -236,6 +254,36 @@ class PageDrawer {
         textPaint.colorFilter = savedFilter
     }
 
+    /**
+     * Draws the frame picture across the line. Its ornamented ends keep their proportions; only
+     * the plain middle of the cartouche stretches, so the frame fits any page width undistorted.
+     */
+    private fun drawBannerPicture(canvas: Canvas, picture: android.graphics.Bitmap, left: Float, top: Float, right: Float, bottom: Float, dark: Boolean) {
+        bitmapPaint.colorFilter = if (dark) DarkColorGlyphs else null
+        val scale = (bottom - top) / picture.height
+        val capSource = (picture.width * BANNER_CAP).toInt()
+        val cap = capSource * scale
+        val width = right - left
+        if (cap * 2f >= width) {
+            // Narrower than the two ends together: the whole picture, scaled to the width.
+            val h = width * picture.height / picture.width
+            val mid = (top + bottom) / 2f
+            rect.set(left, mid - h / 2f, right, mid + h / 2f)
+            canvas.drawBitmap(picture, null, rect, bitmapPaint)
+            return
+        }
+        source.set(0, 0, capSource, picture.height)
+        rect.set(left, top, left + cap, bottom)
+        canvas.drawBitmap(picture, source, rect, bitmapPaint)
+        source.set(picture.width - capSource, 0, picture.width, picture.height)
+        rect.set(right - cap, top, right, bottom)
+        canvas.drawBitmap(picture, source, rect, bitmapPaint)
+        source.set(capSource, 0, picture.width - capSource, picture.height)
+        // A hair of overlap hides the seams.
+        rect.set(left + cap - 0.5f, top, right - cap + 0.5f, bottom)
+        canvas.drawBitmap(picture, source, rect, bitmapPaint)
+    }
+
     private fun drawBasmala(canvas: Canvas, page: MeasuredPage, line: MeasuredLine, fonts: PageFonts, colors: PageColors) {
         if (fonts.basmala.isEmpty()) return
         val usesGlyphs = fonts.basmalaFont != null
@@ -278,3 +326,6 @@ class Concealment(val revealed: Set<Int>, val firstWordHint: Boolean) {
 
 /** Background for a single word: word-by-word audio tracking. */
 class WordFill(val ayahId: Int, val position: Int, val color: Int)
+
+/** Share of the frame picture, from each end, that holds ornament and is never stretched. */
+private const val BANNER_CAP = 0.45f
