@@ -35,6 +35,21 @@ class ReaderFlowTest {
         rule.onNodeWithTag("mushaf_page_1").assertIsDisplayed()
     }
 
+    @Test fun theMushafButtonOpensTheLastPlaceRead() {
+        rule.clickTag("nav_search")
+        rule.awaitTag("search_field")
+        rule.onNodeWithTag("search_field").performTextInput("2:255")
+        rule.clickTag("search_reference")
+        rule.awaitTag("mushaf_page_42")
+        // The place is saved a moment after a page settles.
+        rule.waitUntil(TIMEOUT) { runBlocking { state.entryPoint.reading().lastRead(com.mfouad.almushaf.core.model.MushafId.HAFS_MADINAH_1422) }?.page == 42 }
+        // Leave the reader, then return with the centre button: same page.
+        androidx.test.espresso.Espresso.pressBack()
+        rule.awaitTag("nav_mushaf")
+        rule.clickTag("nav_mushaf")
+        rule.awaitTag("mushaf_page_42")
+    }
+
     @Test fun tappingThePageTogglesTheChrome() {
         rule.openReader()
         rule.showReaderChrome(1)

@@ -150,3 +150,6 @@ Decisions taken while the owner was away. Each can be revisited.
     request asked for it in the main navigation. Say if another item should give way.
 58. **Lesson search matches every word of the query against the title**; a number also finds
     the lesson with that number.
+59. **The bottom bar has a Mushaf button instead of Recitations** (owner's request). It opens
+    the reader at the last place read. Recitations is opened from the home screen's quick
+    actions. With six items there is no exact centre: Mushaf is third, beside the middle.

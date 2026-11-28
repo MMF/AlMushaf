@@ -58,6 +58,8 @@ import com.mfouad.almushaf.feature.video.VideoPlayerScreen
 import com.mfouad.almushaf.feature.video.VideoSeriesRoute
 import com.mfouad.almushaf.feature.video.VideoSeriesScreen
 import androidx.compose.material.icons.filled.OndemandVideo
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.OndemandVideo
 import com.mfouad.almushaf.feature.audio.CastButton
 import com.mfouad.almushaf.feature.audio.DownloadsRoute
@@ -106,8 +108,9 @@ private data class TopLevel(val route: Any, val label: Int, val icon: ImageVecto
 private val topLevel = listOf(
     TopLevel(HomeRoute, R.string.nav_home, Icons.Outlined.Home, Icons.Filled.Home, "nav_home"),
     TopLevel(IndexRoute(), R.string.nav_index, Icons.Outlined.FormatListNumbered, Icons.Filled.FormatListNumbered, "nav_index"),
+    // Not a tab: opens the mushaf at the last place read.
+    TopLevel(ReaderRoute(), R.string.nav_mushaf, Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook, "nav_mushaf"),
     TopLevel(SearchRoute(), R.string.nav_search, Icons.Outlined.Search, Icons.Filled.Search, "nav_search"),
-    TopLevel(AudioRoute, R.string.nav_audio, Icons.Outlined.Headphones, Icons.Filled.Headphones, "nav_audio"),
     TopLevel(VideoHomeRoute, R.string.nav_video, Icons.Outlined.OndemandVideo, Icons.Filled.OndemandVideo, "nav_video"),
     TopLevel(SettingsRoute, R.string.nav_settings, Icons.Outlined.Settings, Icons.Filled.Settings, "nav_settings"),
 )
@@ -131,7 +134,9 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
     }
     val entry by navController.currentBackStackEntryAsState()
     val destination = entry?.destination
-    val showBar = destination != null && topLevel.any { destination.hasRoute(it.route::class) }
+    // Recitations is opened from the home screen but keeps the bar, as the other sections do.
+    val showBar = destination != null && !destination.hasRoute(ReaderRoute::class) &&
+        (topLevel.any { destination.hasRoute(it.route::class) } || destination.hasRoute(AudioRoute::class))
 
     SystemBarIcons()
 
@@ -148,7 +153,9 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                             val selected = destination?.hasRoute(item.route::class) == true
                             NavigationBarItem(
                                 selected = selected,
-                                onClick = { navController.navigateTopLevel(item.route) },
+                                onClick = {
+                                    if (item.route is ReaderRoute) navController.navigate(ReaderRoute()) else navController.navigateTopLevel(item.route)
+                                },
                                 icon = { Icon(if (selected) item.selectedIcon else item.icon, null) },
                                 // Six destinations: labels stay on one line.
                                 label = { Text(stringResource(item.label), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
@@ -187,6 +194,7 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                     onJump = { navController.navigateTopLevel(IndexRoute(jump = true)) },
                     onOpenKhatmah = { navController.navigate(KhatmahRoute) },
                     onOpenMemorize = { navController.navigate(MemorizeRoute) },
+                    onOpenRecitations = { navController.navigateTopLevel(AudioRoute) },
                     videoSection = {
                         VideoHomeSection(
                             onOpen = { navController.navigateTopLevel(VideoHomeRoute) },

@@ -37,7 +37,7 @@ class SearchAndAudioFlowTest {
     }
 
     @Test fun recitersAndTheirSurahsAreListed() {
-        rule.clickTag("nav_audio")
+        rule.clickTag("quick_recitations")
         rule.awaitTag("reciter_7")
         rule.clickTag("reciter_7")
         rule.awaitTag("audio_surah_1")

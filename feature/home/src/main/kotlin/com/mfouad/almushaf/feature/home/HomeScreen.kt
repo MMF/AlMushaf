@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.NearMe
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -87,6 +88,7 @@ fun HomeScreen(
     onJump: () -> Unit,
     onOpenKhatmah: () -> Unit,
     onOpenMemorize: () -> Unit,
+    onOpenRecitations: () -> Unit = {},
     /** The video tafsir entry and its "continue watching" row, supplied by the app. */
     videoSection: @Composable () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -134,6 +136,7 @@ fun HomeScreen(
                 QuickAction(Icons.Outlined.FormatListNumbered, stringResource(R.string.home_quick_surahs), Modifier.weight(1f).testTag("quick_surahs")) { onOpenIndex(0) }
                 QuickAction(Icons.Outlined.GridView, stringResource(R.string.home_quick_juz), Modifier.weight(1f).testTag("quick_juz")) { onOpenIndex(1) }
                 QuickAction(Icons.Outlined.BookmarkBorder, stringResource(R.string.home_quick_bookmarks), Modifier.weight(1f).testTag("quick_bookmarks")) { onOpenIndex(5) }
+                QuickAction(Icons.Outlined.Headphones, stringResource(R.string.home_quick_recitations), Modifier.weight(1f).testTag("quick_recitations"), onOpenRecitations)
                 QuickAction(Icons.Outlined.NearMe, stringResource(R.string.home_quick_jump), Modifier.weight(1f).testTag("quick_jump"), onJump)
             }
         }
