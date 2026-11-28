@@ -1,5 +1,6 @@
 package com.mfouad.almushaf.feature.plans
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -139,7 +140,8 @@ fun PlansHomeSection(
         Column(Modifier.padding(horizontal = AppTheme.spacing.gutter), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             plans.forEach { o ->
                 AppCard(Modifier.fillMaxWidth().testTag("plan_${o.plan.id}"), onClick = { onOpenPlan(o.plan.id) }) {
-                    Column(Modifier.padding(14.dp)) {
+                    // The card grows smoothly when a plan is started and its buttons appear.
+                    Column(Modifier.animateContentSize().padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(o.title(), style = MaterialTheme.typography.titleMedium)
@@ -243,7 +245,9 @@ fun PlanScreen(
                 Column(Modifier.padding(horizontal = AppTheme.spacing.gutter)) {
                     Text(o.description(), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (o.enabled) {
-                        Text(statusLine(o), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp).testTag("plan_status"))
+                        // The headline is today's state; on a day with nothing due the streak line below says it all.
+                        val headline = if (o.paused || o.khatmah != null || o.doneToday || o.dueToday) statusLine(o) else o.title()
+                        Text(headline, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp).testTag("plan_status"))
                         Text(
                             stringResource(R.string.plans_streak, localizedNumber(o.streak)) + "  ·  " + stringResource(R.string.plans_times_done, localizedNumber(o.history.size)),
                             style = MaterialTheme.typography.bodyMedium, color = AppTheme.extra.gold, modifier = Modifier.testTag("plan_streak"),

@@ -195,10 +195,18 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
             startDestination = if (onboardingDone) HomeRoute else OnboardingRoute,
             // The mushaf uses the whole screen; everything else keeps a readable width.
             modifier = if (inReader) Modifier.fillMaxSize() else Modifier.fillMaxHeight().widthIn(max = 840.dp).fillMaxWidth(),
-            enterTransition = { fadeIn(tween(Motion.STANDARD)) },
+            // Sections of the bar cross-fade; a screen opened from one rises a little as it fades in
+            // and sinks as it leaves, so going deeper and coming back feel like different moves.
+            enterTransition = {
+                if (isTopLevel(targetState.destination)) fadeIn(tween(Motion.STANDARD))
+                else fadeIn(tween(Motion.STANDARD)) + androidx.compose.animation.slideInVertically(tween(Motion.EMPHASIZED)) { it / 24 }
+            },
             exitTransition = { fadeOut(tween(Motion.QUICK)) },
             popEnterTransition = { fadeIn(tween(Motion.STANDARD)) },
-            popExitTransition = { fadeOut(tween(Motion.QUICK)) },
+            popExitTransition = {
+                if (isTopLevel(initialState.destination)) fadeOut(tween(Motion.QUICK))
+                else fadeOut(tween(Motion.QUICK)) + androidx.compose.animation.slideOutVertically(tween(Motion.STANDARD)) { it / 24 }
+            },
         ) {
             composable<OnboardingRoute> {
                 OnboardingScreen(
@@ -351,6 +359,9 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
     }
     }
 }
+
+private fun isTopLevel(destination: androidx.navigation.NavDestination): Boolean =
+    topLevel.any { it.route !is ReaderRoute && destination.hasRoute(it.route::class) }
 
 /** The app's main navigation bar; also shown inside the reader when its bars are visible. */
 @Composable
