@@ -43,8 +43,8 @@ Every dataset the app ships or downloads is listed here with its origin, version
 - Source: King Fahd Glorious Quran Printing Complex, served by verses.quran.foundation
 - Version: QCF V2 (Madinah Mushaf 1421-1422H)
 - Licence: KFGQPC font licence: free to use and distribute, no modification, no sale. **Wording to confirm before release.**
-- File: `manifests/qcf_v2_fonts.sha256 (604 files)`
-- SHA-256: `117ccc774feccd71d42a33e16fc4f60c79de79c26c6c9fac2e0db0df1a38bb7e`
+- File: `downloads/mushaf/hafs_madinah_1422 (604 files; manifests/qcf_v2_fonts.sha256)`
+- SHA-256: `e7fbba5b0ba0c9775bfbb778e942dda89094bbde276bb32a4854b8dfa59f19ac`
 
 ### KFGQPC Uthmanic Hafs font
 
@@ -108,7 +108,7 @@ The source places these words one line off (the line is wider than the page's li
 
 - `core/database/src/main/assets/content/quran.db`: `0ddc302b39bd2122dac8eab13de116d584a9a7893d24492182de50956d54f11e`
 - `core/database/src/main/assets/content/mushaf-hafs_madinah_1422.db`: `1f763651a0acdd553654d75d376e4d1851ee4a1fe2692d9fb0231115b4820f2b`
-- `core/data/src/main/assets/mushaf/hafs_madinah_1422/fonts.json`: `73753cee68d95b611df3d3e8ad6f66fb5e0e3527a05f816ab5434b3bfdaae437`
+- `core/data/src/main/assets/mushaf/hafs_madinah_1422/fonts.json`: `b6409caf556931d8dea0dc18e4cf3b1f95bc4f5a2f0268eeae3dfc7b6d6590ab`
 - `core/audio/src/main/assets/audio/reciters.json`: `51f165bb4844beb42ccd8abffbf90229156d294aee617376513316079f9b88ec`
 
 ## Verification performed on every build

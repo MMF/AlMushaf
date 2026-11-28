@@ -30,14 +30,23 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ```sh
 pip install -r tools/content-pipeline/requirements.txt
-python3 tools/content-pipeline/fetch.py        # download sources into .cache/
+python3 tools/content-pipeline/fetch.py        # only needed to refresh sources/ and downloads/
 python3 tools/content-pipeline/build_packs.py  # verify, build databases, write content/SOURCES.md
 ```
 
-## Content hosting
+## Layout
 
-Page fonts beyond the first juz are downloaded from the `content` branch of this repository
-(a temporary host) and verified by SHA-256 before use.
+```
+app/ core/ feature/ build-logic/   the Android app
+tools/content-pipeline/            scripts that verify sources and build the bundled content
+tools/content-pipeline/sources/    the raw datasets, exactly as downloaded
+downloads/                         files the app fetches on demand (the 604 mushaf page fonts)
+content/                           SOURCES.md and checksum manifests
+docs/                              architecture, decisions, content status, testing
+```
+
+The app downloads page fonts beyond the first juz from `downloads/` in this repository and
+verifies each by SHA-256 before use.
 
 ## Documentation
 

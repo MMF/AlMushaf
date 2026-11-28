@@ -11,7 +11,7 @@ import pathlib
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = ROOT / "feature/wordtools/src/main"
-ar = json.loads((HERE / ".cache/morphology/morphology-terms-ar.json").read_text(encoding="utf-8"))
+ar = json.loads((HERE / "sources/morphology/morphology-terms-ar.json").read_text(encoding="utf-8"))
 
 EN = {
     "types": {"N": "Noun", "PN": "Proper noun", "PRON": "Pronoun", "DEM": "Demonstrative", "REL": "Relative pronoun",

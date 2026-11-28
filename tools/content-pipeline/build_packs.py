@@ -7,6 +7,8 @@ Outputs
   core/data/src/main/assets/mushaf/...                            bundled fonts + font catalogue
   content/SOURCES.md, content/manifests/*.sha256                  provenance
 
+Inputs: tools/content-pipeline/sources/ (raw datasets) and downloads/mushaf/ (page fonts).
+
 The tables are created from Room's exported schema JSON, so the databases always match the
 entities the app compiles against. The script never alters Quran text: it copies source
 strings byte-for-byte and aborts if any verification fails.
@@ -24,7 +26,9 @@ from fontTools.ttLib import TTFont
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-CACHE = HERE / ".cache"
+CACHE = HERE / "sources"
+# The page fonts the app downloads on demand; served from the repository (see FONT_BASE_URL).
+PAGE_FONTS = ROOT / "downloads/mushaf/hafs_madinah_1422"
 SCHEMAS = ROOT / "core/database/schemas"
 DB_ASSETS = ROOT / "core/database/src/main/assets/content"
 MUSHAF_ASSETS = ROOT / "core/data/src/main/assets/mushaf"
@@ -41,9 +45,9 @@ BUNDLED_FONT_PAGES = list(range(1, 22))
 # 2:72: KFGQPC encodes the hamza of "fa-ddara'tum" as a letter (U+0621), Tanzil as a combining
 # hamza (U+0654). Same word, different encoding; any other difference aborts the build.
 KNOWN_SKELETON_DIFFS = ["2:72"]
-# Temporary host: the `content` branch of the project repository holds byte-identical copies of the
-# fonts fetched from verses.quran.foundation (same SHA-256). Change this one line to move host.
-FONT_BASE_URL = "https://raw.githubusercontent.com/MMF/AlMushaf/content/mushaf/hafs_madinah_1422"
+# Host: this repository. downloads/ on the main branch is served through raw.githubusercontent.com.
+# Change this one line to move host.
+FONT_BASE_URL = "https://raw.githubusercontent.com/MMF/AlMushaf/main/downloads/mushaf/hafs_madinah_1422"
 
 sys.path.insert(0, str(HERE))
 from normalize import normalize  # noqa: E402
@@ -412,7 +416,7 @@ def build_mushaf_db(pages: list) -> pathlib.Path:
     ratios = []
     for p in range(1, PAGES + 1):
         lines = page_lines[p - 1]
-        font = TTFont(CACHE / f"fonts/qcf_v2/p{p}.ttf")
+        font = TTFont(PAGE_FONTS / f"p{p}.ttf")
         if p > 2:
             fix_line_breaks(p, font, lines)
         widths = {l: line_width(font, [w["code_v2"] for _, w in ws]) for l, ws in lines.items()}
@@ -482,7 +486,7 @@ def build_fonts(reference_em: float) -> dict:
     pages = []
     total = 0
     for p in range(1, PAGES + 1):
-        f = CACHE / f"fonts/qcf_v2/p{p}.ttf"
+        f = PAGE_FONTS / f"p{p}.ttf"
         size = f.stat().st_size
         total += size
         pages.append({"page": p, "size": size, "sha256": sha256(f)})
@@ -550,14 +554,17 @@ def manifest(name: str, files: list) -> str:
     """Writes a sha256 manifest for a multi-file dataset and returns the manifest's own hash."""
     (CONTENT / "manifests").mkdir(parents=True, exist_ok=True)
     path = CONTENT / "manifests" / f"{name}.sha256"
-    path.write_text("".join(f"{sha256(f)}  {f.relative_to(CACHE)}\n" for f in files))
+    def shown(f: pathlib.Path) -> str:
+        return str(f.relative_to(CACHE)) if CACHE in f.parents else str(f.relative_to(ROOT))
+
+    path.write_text("".join(f"{sha256(f)}  {shown(f)}\n" for f in files))
     return sha256(path)
 
 
 def write_sources(outputs: list) -> None:
     today = datetime.date.today().isoformat()
     page_json = sorted((CACHE / "qdc/pages").glob("*.json"))
-    fonts = sorted((CACHE / "fonts/qcf_v2").glob("*.ttf"), key=lambda f: int(f.stem[1:]))
+    fonts = sorted(PAGE_FONTS.glob("p*.ttf"), key=lambda f: int(f.stem[1:]))
     rows = [
         ("Quran text, Uthmani (verification reference and copy/share text)",
          "Tanzil Project, tanzil.net", "Uthmani v1.1",
@@ -581,7 +588,7 @@ def write_sources(outputs: list) -> None:
          "QCF V2 (Madinah Mushaf 1421-1422H)",
          "KFGQPC font licence: free to use and distribute, no modification, no sale. "
          "**Wording to confirm before release.**",
-         manifest("qcf_v2_fonts", fonts), "manifests/qcf_v2_fonts.sha256 (604 files)"),
+         manifest("qcf_v2_fonts", fonts), "downloads/mushaf/hafs_madinah_1422 (604 files; manifests/qcf_v2_fonts.sha256)"),
         ("KFGQPC Uthmanic Hafs font",
          "King Fahd Glorious Quran Printing Complex, served by verses.quran.foundation",
          "UthmanicHafs1 Ver18",

@@ -20,7 +20,7 @@ What is in the app, what is not, and what needs the owner's confirmation before 
 
 | Content | Source | Notes |
 |---|---|---|
-| Remaining 583 page fonts (about 199 MB) | `content` branch of this repository (temporary host) | Each verified against a SHA-256 recorded at build time; **redistributing the KFGQPC fonts publicly makes confirming their licence more pressing** |
+| Remaining 583 page fonts (about 199 MB) | `downloads/` in this repository | Each verified against a SHA-256 recorded at build time; **redistributing the KFGQPC fonts publicly makes confirming their licence more pressing** |
 | Recitations (surah MP3s) and timings | quranicaudio.com, Quran.com audio API | No checksums published; **recording rights per reciter to confirm** |
 | Tafasir: al-Muyassar, as-Sa'di, Ibn Kathir, at-Tabari, al-Qurtubi, al-Baghawi, Ibn Kathir abridged (English) | Quran.com API v4 | No checksums; **rights per work to confirm** |
 | Translations: Saheeh International, Abdel Haleem, Pickthall, Yusuf Ali, Hilali and Khan, Taqi Usmani | Quran.com API v4 | No checksums; **several are under copyright: confirm permission per work** |

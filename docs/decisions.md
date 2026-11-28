@@ -9,12 +9,14 @@ Decisions taken while the owner was away. Each can be revisited.
 3. **Page-accurate rendering with the 604 KFGQPC page fonts**, drawn on a canvas from per-word
    glyph codes. Identical to print, every word addressable. Fonts total 208 MB, so three are
    bundled and the rest download on demand (see 4).
-4. **Temporary content host on GitHub** (owner's decision). The 604 page fonts sit on the
-   `content` branch of the project repository and are served through raw.githubusercontent.com;
-   each download is verified against a SHA-256 recorded by the pipeline. The first juz (pages
-   1 to 21, 8.7 MB) is bundled in the APK. Raw GitHub is not a CDN and is rate-limited, so this
-   is a stopgap; moving host is a one-line change of the catalogue's base URL. Audio, tafsir and
-   translations still come straight from their sources.
+4. **Content hosted in the repository itself** (owner's decision). The 604 page fonts are in
+   `downloads/` on the main branch and are served through raw.githubusercontent.com; each
+   download is verified against a SHA-256 recorded by the pipeline. The first juz (pages 1 to
+   21, 8.7 MB) is bundled in the APK. Raw GitHub is not a CDN and is rate-limited, so a proper
+   host is still worth having before a wide release; moving is a one-line change of the
+   catalogue's base URL. The raw datasets are kept in `tools/content-pipeline/sources/`, so the
+   content can be rebuilt without the network. Audio, tafsir and translations still come
+   straight from their sources.
 5. **Unicode fallback.** A page whose font is not on the device yet is drawn with the bundled
    KFGQPC Unicode font on the same line breaks, then redrawn when the page font arrives.
 6. **Content pipeline in Python** rather than a JVM CLI: a few hundred lines with fontTools and

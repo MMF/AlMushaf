@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Step 1 of the content pipeline: download raw source datasets into .cache/.
+"""Step 1 of the content pipeline: download raw source datasets into sources/ (and page fonts into downloads/).
 
 Nothing here edits content. Files are stored byte-for-byte as served, and
 build_packs.py records their SHA-256 in content/SOURCES.md.
@@ -12,7 +12,9 @@ import time
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent
-CACHE = ROOT / ".cache"
+CACHE = ROOT / "sources"
+# Files the app downloads on demand live in the repository itself, under downloads/.
+PAGE_FONTS = ROOT.parent.parent / "downloads/mushaf/hafs_madinah_1422"
 API = "https://api.quran.com/api/v4"
 FONT_BASE = "https://verses.quran.foundation/fonts/quran/hafs"
 UA = {"User-Agent": "almushaf-content-pipeline/1.0"}
@@ -50,7 +52,7 @@ def main() -> None:
             f"&word_fields={WORD_FIELDS}&fields={VERSE_FIELDS}",
             CACHE / f"qdc/pages/{p:03d}.json",
         ))
-        jobs.append((f"{FONT_BASE}/v2/ttf/p{p}.ttf", CACHE / f"fonts/qcf_v2/p{p}.ttf"))
+        jobs.append((f"{FONT_BASE}/v2/ttf/p{p}.ttf", PAGE_FONTS / f"p{p}.ttf"))
     jobs.append((f"{FONT_BASE}/uthmanic_hafs/UthmanicHafs1Ver18.ttf", CACHE / "fonts/UthmanicHafs1Ver18.ttf"))
     jobs.append((
         "https://verses.quran.foundation/fonts/quran/surah-names/v1/sura_names.ttf",

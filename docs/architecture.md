@@ -105,7 +105,7 @@ network. A WorkManager job can fetch the whole mushaf for offline use.
 
 ## Content pipeline
 
-`tools/content-pipeline/fetch.py` downloads raw sources into `.cache/` (not committed).
+`tools/content-pipeline/fetch.py` downloads raw sources into `tools/content-pipeline/sources/` and the page fonts into `downloads/` (both committed).
 `build_packs.py` verifies them and writes:
 
 - `core/database/src/main/assets/content/quran.db`, `mushaf-hafs_madinah_1422.db`
