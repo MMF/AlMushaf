@@ -180,3 +180,5 @@ Decisions taken while the owner was away. Each can be revisited.
     reader's appearance sheet. The mushaf page itself still has no colouring (see
     `docs/research-tajweed-and-warsh.md`).
 70. **Five widgets:** continue reading, today's wird, ayah of the day, shortcuts, Hijri date.
+71. **The self-test no longer asks to put ayat in order** (owner's request). It asks to complete
+    an ayah and what comes next.

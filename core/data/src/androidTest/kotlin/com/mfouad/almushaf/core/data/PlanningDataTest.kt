@@ -174,10 +174,8 @@ class MemorisationRepositoryTest {
                     assertThat(q.answerKey.ayah).isEqualTo(q.key.ayah + 1)
                     assertThat(q.answer).isEqualTo(TestDatabases.quranRepository.ayah(q.answerKey)!!.text)
                 }
-                is QuizQuestion.OrderAyat -> {
-                    assertThat(q.shuffled.sorted()).isEqualTo(q.ayat.indices.toList())
-                    assertThat(q.shuffled).isNotEqualTo(q.ayat.indices.toList())
-                }
+                // No longer asked.
+                is QuizQuestion.OrderAyat -> throw AssertionError("ordering questions were removed")
             }
         }
     }

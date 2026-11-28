@@ -181,7 +181,7 @@ fun ReviewScreen(onBack: () -> Unit, viewModel: ReviewViewModel = hiltViewModel(
     }
 }
 
-/** Self-test over the passages in the plan: complete the ayah, what comes next, order the ayat. */
+/** Self-test over the passages in the plan: complete the ayah, what comes next. */
 @Composable
 fun QuizScreen(onBack: () -> Unit, viewModel: QuizViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()

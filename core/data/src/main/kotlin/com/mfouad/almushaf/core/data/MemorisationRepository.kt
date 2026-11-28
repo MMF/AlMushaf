@@ -157,26 +157,19 @@ class MemorisationRepository @Inject constructor(
             val ayah = card.fromAyah + random.nextInt(card.ayahCount)
             val key = AyahKey(card.surah, ayah)
             val id = surah.firstAyahId + ayah - 1
-            when (random.nextInt(3)) {
+            // Two kinds of question. "Put the ayat in order" was removed at the owner's request.
+            when (random.nextInt(2)) {
                 0 -> {
                     val words = quran.words(id)
                     if (words.size < 4) continue
                     val shown = (words.size / 3).coerceIn(2, 4)
                     questions += QuizQuestion.CompleteAyah(key, words.take(shown), words.drop(shown))
                 }
-                1 -> {
+                else -> {
                     if (ayah >= surah.ayahCount) continue
                     val pair = quran.ayahRange(id, id + 1)
                     if (pair.size < 2) continue
                     questions += QuizQuestion.WhatComesNext(key, pair[0].text, pair[1].text, pair[1].key)
-                }
-                else -> {
-                    val size = minOf(4, card.toAyah - ayah + 1)
-                    if (size < 3) continue
-                    val texts = quran.ayahRange(id, id + size - 1).map { it.text }
-                    var order = texts.indices.shuffled(random)
-                    if (order == texts.indices.toList()) order = order.reversed()
-                    questions += QuizQuestion.OrderAyat(key, texts, order)
                 }
             }
         }
