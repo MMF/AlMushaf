@@ -248,3 +248,8 @@ Decisions taken while the owner was away. Each can be revisited.
     every page width. On dark pages it goes through the same colour matrix as the tajweed fonts.
     The drawn banner of decision 79 remains as the fallback. Where the picture comes from and
     its licence are for the owner to record before release.
+92. **The app icon and splash emblem are a photograph of an open mushaf supplied by the owner**
+    (`drawable-nodpi/ic_launcher_photo.png`, cut out of `tools/content-pipeline/sources/artwork/
+    app_icon_source.webp` and set on the app's green). The themed (monochrome) icon keeps the
+    drawn emblem. The photograph's origin and the right to use it as an icon must be confirmed
+    before a store release: an earlier copy carried a retailer's logo.
