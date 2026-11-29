@@ -7,6 +7,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -33,12 +34,13 @@ data class Spacing(
 data class ExtraColors(
     /** Gold used for ornaments, active markers and progress. */
     val gold: Color,
-    /** Hairline separators; replaces elevation shadows throughout the app. */
+    /** Hairline separators (the divider token); replaces elevation shadows throughout the app. */
     val hairline: Color,
 )
 
 val LocalSpacing = staticCompositionLocalOf { Spacing() }
-val LocalExtraColors = staticCompositionLocalOf { ExtraColors(Palette.Gold60, Color(0x1F000000)) }
+val LocalExtraColors = staticCompositionLocalOf { ExtraColors(PaperColors.gold, PaperColors.divider) }
+val LocalAppColors = staticCompositionLocalOf { PaperColors }
 val LocalIsDark = staticCompositionLocalOf { false }
 
 internal val AppShapes = Shapes(
@@ -48,13 +50,6 @@ internal val AppShapes = Shapes(
     large = RoundedCornerShape(20.dp),
     extraLarge = RoundedCornerShape(28.dp),
 )
-
-/** Durations (ms) shared by all motion so the app moves with one rhythm. */
-object Motion {
-    const val QUICK = 150
-    const val STANDARD = 240
-    const val EMPHASIZED = 320
-}
 
 @Composable
 fun isDarkTheme(mode: ThemeMode): Boolean = when (mode) {
@@ -70,25 +65,24 @@ fun AlMushafTheme(
 ) {
     val dark = isDarkTheme(themeMode)
     val colors = when {
-        dark -> DarkColors
-        themeMode == ThemeMode.SEPIA -> SepiaColors
-        else -> LightColors
+        dark -> NightColors
+        themeMode == ThemeMode.SEPIA -> SepiaAppColors
+        else -> PaperColors
     }
-    val extra = if (dark) {
-        ExtraColors(gold = Palette.Gold80, hairline = Color(0x24FFFFFF))
-    } else {
-        ExtraColors(gold = Palette.Gold60, hairline = Color(0x1F3B2F1E))
-    }
+    val scheme = remember(colors) { colors.toColorScheme() }
     CompositionLocalProvider(
         LocalSpacing provides Spacing(),
-        LocalExtraColors provides extra,
+        LocalAppColors provides colors,
+        LocalExtraColors provides ExtraColors(gold = colors.gold, hairline = colors.divider),
         LocalIsDark provides dark,
     ) {
-        MaterialTheme(colorScheme = colors, typography = AppTypography, shapes = AppShapes, content = content)
+        MaterialTheme(colorScheme = scheme, typography = AppTypography, shapes = AppShapes, content = content)
     }
 }
 
 object AppTheme {
+    val colors: AppColors
+        @Composable get() = LocalAppColors.current
     val spacing: Spacing
         @Composable get() = LocalSpacing.current
     val extra: ExtraColors

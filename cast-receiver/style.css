@@ -3,12 +3,12 @@
 @font-face { font-family: "SurahNames"; src: url("fonts/sura_names_v1.ttf"); }
 
 :root {
-  --bg: #0f1411;
-  --bg-2: #16201a;
+  --bg: #14110e;
+  --bg-2: #1d1915;
   --ink: #ece8dd;
-  --muted: #8f9a92;
+  --muted: #ada398;
   --gold: #d9bc7f;
-  --green: #8fd3b5;
+  --green: #cca077;
   --highlight: rgba(143, 211, 181, 0.16);
   --word: rgba(217, 188, 127, 0.30);
 }

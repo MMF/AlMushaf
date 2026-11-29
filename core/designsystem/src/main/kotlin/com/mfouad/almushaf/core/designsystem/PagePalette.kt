@@ -28,29 +28,31 @@ data class PagePalette(
             PageBackground.BLACK -> Black
         }
 
+        // Retuned with the app themes: the page is Paper by day and Night by night, and
+        // sepia and true black keep the same ink and gold relationships.
         val White = PagePalette(
-            background = Color(0xFFFFFFFF), ink = Color(0xFF111111), accent = Color(0xFF8A6A2F),
-            muted = Color(0xFF6F6B60), selection = Color(0x330F4C3A), isDark = false,
+            background = Color(0xFFFFFFFF), ink = Color(0xFF1C1612), accent = Color(0xFF94701F),
+            muted = Color(0xFF6B6157), selection = Color(0x33664C37), isDark = false,
         )
         val Cream = PagePalette(
-            background = Color(0xFFFBF6EA), ink = Color(0xFF1B1A16), accent = Color(0xFF8A6A2F),
-            muted = Color(0xFF746E5F), selection = Color(0x330F4C3A), isDark = false,
+            background = Color(0xFFFBF7EE), ink = Color(0xFF1C1612), accent = Color(0xFF94701F),
+            muted = Color(0xFF6B6157), selection = Color(0x33664C37), isDark = false,
         )
         val Sepia = PagePalette(
-            background = Color(0xFFF0E2C4), ink = Color(0xFF3A2C19), accent = Color(0xFF8A5A1F),
-            muted = Color(0xFF7A6846), selection = Color(0x408A5A1F), isDark = false,
+            background = Color(0xFFF2E6CC), ink = Color(0xFF2E2618), accent = Color(0xFF8A5F1C),
+            muted = Color(0xFF6E5E44), selection = Color(0x408A5F1C), isDark = false,
         )
         val Green = PagePalette(
-            background = Color(0xFFE6F1E6), ink = Color(0xFF14281C), accent = Color(0xFF1F6650),
-            muted = Color(0xFF56705F), selection = Color(0x401F6650), isDark = false,
+            background = Color(0xFFE7F1EA), ink = Color(0xFF12261F), accent = Color(0xFF0F5C4A),
+            muted = Color(0xFF4F6A5E), selection = Color(0x400F5C4A), isDark = false,
         )
         val Dark = PagePalette(
-            background = Color(0xFF1A1E1B), ink = Color(0xFFE6E3DA), accent = Color(0xFFD9BC7F),
-            muted = Color(0xFF9AA39C), selection = Color(0x408FD3B5), isDark = true,
+            background = Color(0xFF14110E), ink = Color(0xFFEFE8DB), accent = Color(0xFFD9B56A),
+            muted = Color(0xFFADA398), selection = Color(0x40CCA077), isDark = true,
         )
         val Black = PagePalette(
-            background = Color(0xFF000000), ink = Color(0xFFD8D6CE), accent = Color(0xFFC9AC70),
-            muted = Color(0xFF858C86), selection = Color(0x4D8FD3B5), isDark = true,
+            background = Color(0xFF000000), ink = Color(0xFFDAD6CA), accent = Color(0xFFC9A85F),
+            muted = Color(0xFF948B81), selection = Color(0x4DCCA077), isDark = true,
         )
     }
 }
@@ -58,8 +60,8 @@ data class PagePalette(
 /** User-selectable colours for bookmarks and highlights; index is what gets stored. */
 object MarkerColors {
     val bookmark: List<Color> = listOf(
-        Color(0xFFB8935A), // gold
-        Color(0xFF1F6650), // green
+        Color(0xFFB8893A), // gold
+        Color(0xFF0F5C4A), // emerald
         Color(0xFFB3554B), // clay red
         Color(0xFF4A6FA5), // blue
         Color(0xFF7B5EA7), // violet

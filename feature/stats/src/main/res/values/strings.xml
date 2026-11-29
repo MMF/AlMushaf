@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stats_title">Reading statistics</string>
+    <string name="stats_today">Today</string>
+    <string name="stats_minutes_short">%1$s min</string>
+    <string name="stats_hours_minutes_short">%1$s h %2$s min</string>
+    <string name="stats_of_goal">of %1$s</string>
+    <string name="stats_goal_met">Today’s goal reached</string>
+    <string name="stats_goal_left">%1$s to today’s goal</string>
+    <string name="stats_no_goal">No daily goal set</string>
+    <plurals name="stats_pages">
+        <item quantity="one">%1$s page</item>
+        <item quantity="other">%1$s pages</item>
+    </plurals>
+    <string name="stats_goal_title">Daily goal</string>
+    <string name="stats_goal_none">None</string>
+    <string name="stats_streak">Days in a row</string>
+    <string name="stats_longest_streak">Longest run</string>
+    <plurals name="stats_days">
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+    <string name="stats_chart_title">Reading time per day</string>
+    <string name="stats_range_week">7 days</string>
+    <string name="stats_range_month">30 days</string>
+    <string name="stats_chart_goal">Goal</string>
+    <string name="stats_chart_day">%1$s · %2$s</string>
+    <string name="stats_chart_description">Reading time over the last %1$s days, %2$s in all</string>
+    <string name="stats_week_total">This week</string>
+    <string name="stats_week_average">Daily average</string>
+    <string name="stats_week_days">Days read</string>
+    <string name="stats_days_of_seven">%1$s of 7</string>
+    <string name="stats_week_pages">Pages this week</string>
+    <string name="stats_best_day">Most in a day</string>
+    <string name="stats_all_time">All reading</string>
+    <string name="stats_more_than_last_week">%1$s more than the week before</string>
+    <string name="stats_less_than_last_week">%1$s less than the week before</string>
+    <string name="stats_empty_title">Nothing recorded yet</string>
+    <string name="stats_empty_body">Time is counted while the mushaf is open in front of you. Open it and read, and your days will appear here.</string>
+    <string name="stats_how_title">How this is counted</string>
+    <string name="stats_how_body">Only time with the mushaf open and in use is counted: it stops after five minutes without a touch or a page turn, and when you leave the reader. A page counts once it has been open for twenty seconds. Listening without the mushaf open is not counted. Everything stays on this device.</string>
+    <string name="stats_clear">Clear statistics</string>
+    <string name="stats_clear_title">Clear reading statistics?</string>
+    <string name="stats_clear_body">All recorded reading time and pages will be removed. Bookmarks, notes and khatmat are not affected.</string>
+    <string name="stats_minutes_unit">min</string>
+</resources>

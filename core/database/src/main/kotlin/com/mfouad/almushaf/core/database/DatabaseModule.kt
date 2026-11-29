@@ -83,6 +83,9 @@ object DatabaseModule {
     fun planDao(db: UserDatabase): com.mfouad.almushaf.core.database.user.PlanDao = db.planDao()
 
     @Provides
+    fun readingStatsDao(db: UserDatabase): com.mfouad.almushaf.core.database.user.ReadingStatsDao = db.readingStatsDao()
+
+    @Provides
     fun backupDao(db: UserDatabase): BackupDao = db.backupDao()
 }
 

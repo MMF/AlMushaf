@@ -1,5 +1,6 @@
 package com.mfouad.almushaf.feature.reader
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -117,11 +118,10 @@ internal fun ReaderBottomBar(
     /** The app's main navigation (home, index, mushaf, search, settings), supplied by the app. */
     navBar: @Composable () -> Unit = {},
 ) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.97f), modifier = Modifier.testTag("reader_bottom_bar")) {
-        Column {
-            Hairline()
-            // The page slider was removed at the owner's request; pages are reached from the index.
-            navBar()
-        }
+    // The bar draws its own background, hairline and the rise around its centre button, which
+    // reaches above this box: nothing here may clip it.
+    Box(Modifier.testTag("reader_bottom_bar")) {
+        // The page slider was removed at the owner's request; pages are reached from the index.
+        navBar()
     }
 }

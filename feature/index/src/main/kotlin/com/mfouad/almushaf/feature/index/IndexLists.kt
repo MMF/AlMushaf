@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,7 +50,40 @@ import androidx.compose.ui.unit.sp
 import com.mfouad.almushaf.core.data.PageInfo
 import com.mfouad.almushaf.core.designsystem.AppTheme
 import com.mfouad.almushaf.core.designsystem.Hairline
+import com.mfouad.almushaf.core.designsystem.Motion
+import com.mfouad.almushaf.core.designsystem.currentLocale
+import com.mfouad.almushaf.core.designsystem.formatNumber
 import com.mfouad.almushaf.core.designsystem.NumberBadge
+import com.mfouad.almushaf.core.designsystem.StarBadge
+import com.mfouad.almushaf.core.designsystem.drawDiamond
+import com.mfouad.almushaf.core.designsystem.rememberEnterStagger
+import com.mfouad.almushaf.core.designsystem.staggeredEnter
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
+import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.mfouad.almushaf.core.designsystem.displayName
 import com.mfouad.almushaf.core.designsystem.isArabicUi
 import com.mfouad.almushaf.core.designsystem.localizedNumber
@@ -63,20 +97,21 @@ private val ListPadding = PaddingValues(bottom = 24.dp)
 private fun IndexRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    divider: Boolean = true,
     leading: @Composable () -> Unit,
     trailing: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
     Column(modifier.clickable(role = Role.Button, onClick = onClick)) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(horizontal = AppTheme.spacing.gutter, vertical = 10.dp),
+            Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = AppTheme.spacing.gutter, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             leading()
             Box(Modifier.weight(1f).padding(horizontal = 14.dp)) { content() }
             trailing()
         }
-        Hairline(Modifier.padding(start = 74.dp))
+        if (divider) Hairline(Modifier.padding(start = 78.dp, end = AppTheme.spacing.gutter))
     }
 }
 
@@ -84,50 +119,183 @@ private fun IndexRow(
 private fun PageNumber(page: Int) {
     Text(
         text = localizedNumber(page),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelLarge,
+        color = AppTheme.colors.textSecondary,
         textAlign = TextAlign.End,
     )
 }
 
+/**
+ * The surahs under the juz each one begins in. The number sits in an eight-point star, the name
+ * is in the mushaf's own calligraphy, and what else there is to say stays quiet beside them.
+ */
 @Composable
-internal fun SurahList(rows: List<SurahRow>, nameTypeface: Typeface, onOpenPage: (SurahRow) -> Unit) {
+internal fun SurahList(rows: List<SurahRow>, juzOfPage: (Int) -> Int, nameTypeface: Typeface, onOpenPage: (SurahRow) -> Unit) {
     val nameFont = remember(nameTypeface) { FontFamily(nameTypeface) }
-    val showCalligraphy = !isArabicUi()
-    LazyColumn(Modifier.fillMaxSize().testTag("surah_list"), contentPadding = ListPadding) {
-        items(rows, key = { it.surah.number }) { row ->
-            val place = stringResource(
-                if (row.surah.revelationPlace == RevelationPlace.MAKKAH) DesignR.string.common_makki else DesignR.string.common_madani,
-            )
-            val count = pluralStringResource(DesignR.plurals.common_ayah_count, row.surah.ayahCount, localizedNumber(row.surah.ayahCount))
-            IndexRow(
-                onClick = { onOpenPage(row) },
-                modifier = Modifier.testTag("surah_${row.surah.number}"),
-                leading = { NumberBadge(localizedNumber(row.surah.number)) },
-                trailing = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (showCalligraphy) {
-                            // The Arabic name in calligraphy, for readers using the English interface.
+    val arabic = isArabicUi()
+    val listState = rememberLazyListState()
+    val stagger = rememberEnterStagger()
+    val locale = currentLocale()
+    val groups = remember(rows, juzOfPage(1)) { rows.groupBy { juzOfPage(it.page) }.toSortedMap() }
+    // What the fast scroller's bubble says at each item of the list: the juz that item is in.
+    val juzAtItem = remember(groups) { groups.flatMap { (juz, inJuz) -> List(inJuz.size + 1) { juz } } }
+
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize().testTag("surah_list"), state = listState, contentPadding = ListPadding) {
+            groups.forEach { (juz, inJuz) ->
+                stickyHeader(key = "juz$juz") { JuzHeader(juz) }
+                itemsIndexed(inJuz, key = { _, row -> row.surah.number }) { i, row ->
+                    val place = stringResource(
+                        if (row.surah.revelationPlace == RevelationPlace.MAKKAH) DesignR.string.common_makki else DesignR.string.common_madani,
+                    )
+                    val count = pluralStringResource(DesignR.plurals.common_ayah_count, row.surah.ayahCount, localizedNumber(row.surah.ayahCount))
+                    IndexRow(
+                        onClick = { onOpenPage(row) },
+                        modifier = Modifier.testTag("surah_${row.surah.number}").staggeredEnter(stagger, row.surah.number - 1),
+                        // The next juz's heading draws the line after the last surah of this one.
+                        divider = i < inJuz.lastIndex,
+                        leading = { StarBadge(localizedNumber(row.surah.number)) },
+                        trailing = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (!arabic) {
+                                    // The Arabic name in calligraphy, for readers using the English interface.
+                                    SurahCalligraphy(row.surah.number, nameFont, 28.sp, Modifier.padding(end = 14.dp))
+                                }
+                                PageNumber(row.page)
+                            }
+                        },
+                    ) {
+                        Column {
+                            if (arabic) {
+                                // In Arabic the calligraphy is the name; the plain name is what TalkBack reads.
+                                val name = row.surah.displayName()
+                                SurahCalligraphy(row.surah.number, nameFont, 30.sp, Modifier.semantics { contentDescription = name })
+                            } else {
+                                Text(
+                                    row.surah.displayName(),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = AppTheme.colors.text,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                             Text(
-                                text = MushafTypefaces.surahNameGlyph(row.surah.number),
-                                style = TextStyle(fontFamily = nameFont, fontSize = 26.sp, color = MaterialTheme.colorScheme.onSurface),
-                                modifier = Modifier.padding(end = 14.dp).clearAndSetSemantics {},
+                                "$place  ·  $count",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = AppTheme.colors.textSecondary,
+                                maxLines = 1,
                             )
                         }
-                        PageNumber(row.page)
                     }
-                },
-            ) {
-                Column {
-                    Text(row.surah.displayName(), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        "$place  ·  $count",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                    )
                 }
             }
+        }
+        FastScroller(
+            state = listState,
+            label = { index -> juzAtItem.getOrNull(index)?.let { formatNumber(it, locale) }.orEmpty() },
+            modifier = Modifier.align(Alignment.CenterEnd),
+        )
+    }
+}
+
+/** A surah's name as one glyph of the surah-name font. */
+@Composable
+private fun SurahCalligraphy(surah: Int, font: FontFamily, size: TextUnit, modifier: Modifier = Modifier) {
+    Text(
+        text = MushafTypefaces.surahNameGlyph(surah),
+        style = TextStyle(fontFamily = font, fontSize = size, color = AppTheme.colors.text),
+        maxLines = 1,
+        modifier = modifier,
+    )
+}
+
+/** Stays at the top of the list while its juz is on screen. */
+@Composable
+private fun JuzHeader(juz: Int) {
+    val gold = AppTheme.colors.gold
+    Row(
+        Modifier.fillMaxWidth().background(AppTheme.colors.background).padding(horizontal = AppTheme.spacing.gutter, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Canvas(Modifier.size(8.dp)) { drawDiamond(Offset(size.width / 2, size.height / 2), size.width / 2, gold) }
+        Text(
+            stringResource(DesignR.string.common_juz, localizedNumber(juz)),
+            style = MaterialTheme.typography.labelLarge,
+            color = AppTheme.colors.goldInk,
+            modifier = Modifier.padding(horizontal = AppTheme.spacing.sm).semantics { heading() },
+        )
+        Hairline(Modifier.weight(1f))
+    }
+}
+
+/**
+ * A handle at the edge of a long list. It shows while the list moves; dragging it moves through
+ * the whole list at once, with a star beside it saying where the list has got to.
+ */
+@Composable
+internal fun FastScroller(state: LazyListState, label: (firstVisibleItem: Int) -> String, modifier: Modifier = Modifier) {
+    val colors = AppTheme.colors
+    val scope = rememberCoroutineScope()
+    var dragging by remember { mutableStateOf(false) }
+    var trackHeight by remember { mutableIntStateOf(0) }
+    val total = state.layoutInfo.totalItemsCount
+    val visible = state.layoutInfo.visibleItemsInfo.size
+    if (total == 0 || visible >= total) return
+
+    val active = dragging || state.isScrollInProgress
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(active) {
+        if (active) {
+            shown = true
+        } else {
+            delay(1200)
+            shown = false
+        }
+    }
+    val alpha by animateFloatAsState(if (shown) 1f else 0f, Motion.fade(), label = "scroller")
+    val thumb = 52.dp
+    val fraction = (state.firstVisibleItemIndex.toFloat() / (total - visible).coerceAtLeast(1)).coerceIn(0f, 1f)
+    val density = LocalDensity.current
+    val travel = with(density) { (trackHeight - thumb.toPx()).coerceAtLeast(0f) }
+
+    Box(
+        modifier
+            .fillMaxHeight()
+            .width(28.dp)
+            .padding(vertical = 8.dp)
+            .onSizeChanged { trackHeight = it.height }
+            .graphicsLayer { this.alpha = alpha }
+            .pointerInput(total, visible) {
+                detectVerticalDragGestures(
+                    onDragStart = { dragging = true },
+                    onDragEnd = { dragging = false },
+                    onDragCancel = { dragging = false },
+                ) { change, _ ->
+                    change.consume()
+                    val f = ((change.position.y - thumb.toPx() / 2) / (size.height - thumb.toPx())).coerceIn(0f, 1f)
+                    scope.launch { state.scrollToItem((f * (total - visible)).roundToInt()) }
+                }
+            }
+            .clearAndSetSemantics {},
+    ) {
+        Box(
+            Modifier
+                .align(Alignment.TopCenter)
+                .offset { IntOffset(0, (travel * fraction).roundToInt()) }
+                .size(width = 5.dp, height = thumb)
+                .clip(CircleShape)
+                .background(if (dragging) colors.gold else colors.textSecondary.copy(alpha = 0.55f)),
+        )
+        if (dragging) {
+            StarBadge(
+                text = label(state.firstVisibleItemIndex),
+                emphasized = true,
+                size = 52.dp,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .offset { IntOffset(-64.dp.roundToPx(), (travel * fraction).roundToInt()) }
+                    .wrapContentSize(unbounded = true),
+            )
         }
     }
 }

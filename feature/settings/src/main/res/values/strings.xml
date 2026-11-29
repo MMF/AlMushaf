@@ -38,7 +38,7 @@
     <string name="about_data_title">Page layout and metadata</string>
     <string name="about_data_body">Quran.com / Quran Foundation: per-page word layout, juz, hizb and quarter divisions, surah names.</string>
     <string name="about_ui_font_title">Interface typeface</string>
-    <string name="about_ui_font_body">IBM Plex Sans Arabic, SIL Open Font License 1.1.</string>
+    <string name="about_ui_font_body">IBM Plex Sans Arabic for text and Reem Kufi for titles, both under the SIL Open Font License 1.1.</string>
     <string name="about_privacy_title">Privacy</string>
     <string name="about_privacy_body">The app collects nothing. It connects to the internet only to download content you ask for, and works fully offline once that content is on your device.</string>
     <string name="settings_library">Tafsir and translations</string>
@@ -48,7 +48,7 @@
     <string name="about_audio_title">Recitations, tafsir and translations</string>
     <string name="about_audio_body">Recitations and their timings, tafasir and translations are served by Quran.com (Quran Foundation) and quranicaudio.com. Each work belongs to its author or publisher.</string>
     <string name="settings_reminders">Reminders</string>
-    <string name="settings_reminders_manage">Daily wird, Friday al-Kahf, memorisation review</string>
+    <string name="settings_reminders_manage">Daily wird, Surat al-Kahf, memorisation review</string>
     <string name="settings_learn">Learn</string>
     <string name="settings_tajweed">Tajweed rules and lessons</string>
     <string name="settings_backup">Backup</string>
@@ -85,11 +85,11 @@
     <string name="settings_about_group">About the app</string>
     <string name="settings_privacy">Privacy policy</string>
     <string name="settings_tajweed_colors">Tajweed colours in the ayah list</string>
-    <string name="privacy_intro">AlMushaf has no accounts, no advertising and no analytics. This policy describes exactly what the app keeps and what it sends. Last updated: 28 November 2026.</string>
+    <string name="privacy_intro">AlMushaf has no accounts, no advertising and no analytics. This policy describes exactly what the app keeps and what it sends. Last updated: 29 November 2026.</string>
     <string name="privacy_collect_title">What we collect</string>
     <string name="privacy_collect_body">Nothing. The makers of the app receive no information about you or about how you use the app. There are no accounts, no advertising identifiers, no analytics and no crash reports sent to us.</string>
     <string name="privacy_device_title">What stays on your device</string>
-    <string name="privacy_device_body">Your last-read place, bookmarks, highlights, notes, khatmah and memorisation plans, reminders, search history and settings are stored only on your device. They leave it only if you export a backup yourself, to a place you choose. Uninstalling the app or clearing its data deletes them.</string>
+    <string name="privacy_device_body">Your last-read place, bookmarks, highlights, notes, khatmah and memorisation plans, reminders, search history, how long you read each day and settings are stored only on your device. They leave it only if you export a backup yourself, to a place you choose. Uninstalling the app or clearing its data deletes them.</string>
     <string name="privacy_network_title">When the app uses the internet</string>
     <string name="privacy_network_body">Only to download content you ask for: mushaf pages, tafsir, translations and recitation timings from GitHub (raw.githubusercontent.com), and recitation audio from quranicaudio.com. As with any download, those servers see your IP address and the file requested; their own privacy policies apply. The app sends them nothing else, and works offline once the content is on your device.</string>
     <string name="privacy_permissions_title">Permissions</string>
@@ -105,4 +105,5 @@
     <string name="privacy_bluetooth_body">Only if you choose a Bluetooth device as your car in Settings: the app asks for the Bluetooth permission to list your paired devices, and remembers the one you pick so it can offer car mode when that device connects. The device\'s name and address stay on your phone. Listening in a car through Android Auto is handled by the Android Auto app on your phone.</string>
     <string name="about_gloss_title">Arabic word meanings</string>
     <string name="about_gloss_body">“As-Siraj fi Bayan Gharib al-Qur’an” by Dr. Muhammad ibn Abd al-Aziz al-Khudayri, as published by QuranEnc.com (Arabic: meanings of words). The text is shown unchanged. It explains difficult words and phrases only, about 6,000 of them.</string>
+    <string name="settings_tour">Tour of the app</string>
 </resources>

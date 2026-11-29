@@ -156,12 +156,13 @@ class CarModeViewModel @Inject constructor(
     fun setCarBluetooth(address: String, name: String) = viewModelScope.launch { preferences.setCarBluetooth(address, name) }
 }
 
-private val CarBackground = Color(0xFF050807)
-private val CarSurface = Color(0xFF16201B)
+// Car mode is always dark: the Night tokens, on a background a shade nearer black for the road at night.
+private val CarBackground = Color(0xFF070605)
+private val CarSurface = com.mfouad.almushaf.core.designsystem.NightColors.heroBottom
 private val CarInk = Color(0xFFFFFFFF)
-private val CarMuted = Color(0xFFB8C4BC)
-private val CarAccent = Color(0xFF8FD3B5)
-private val CarGold = Color(0xFFE2C98E)
+private val CarMuted = com.mfouad.almushaf.core.designsystem.NightColors.onHeroSecondary
+private val CarAccent = com.mfouad.almushaf.core.designsystem.NightColors.primary
+private val CarGold = com.mfouad.almushaf.core.designsystem.NightColors.gold
 
 /**
  * A player for the road, for cars without Android Auto: dark and high-contrast, three very
@@ -238,7 +239,7 @@ fun CarModeScreen(sleep: Boolean, onExit: () -> Unit, viewModel: CarModeViewMode
                         BigButton(
                             if (playback.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                             stringResource(if (playback.playing) R.string.car_pause else R.string.car_play),
-                            big, CarAccent, Color(0xFF05241A), "car_play_pause", viewModel::playPause,
+                            big, CarAccent, com.mfouad.almushaf.core.designsystem.NightColors.onPrimary, "car_play_pause", viewModel::playPause,
                         )
                     }
                     BigButton(Icons.Filled.SkipNext, stringResource(R.string.car_next), big * 0.72f, CarSurface, CarInk, "car_next", viewModel::nextAyah)

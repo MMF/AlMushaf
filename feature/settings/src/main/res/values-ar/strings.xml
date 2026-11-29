@@ -36,7 +36,7 @@
     <string name="about_data_title">تخطيط الصفحات والبيانات</string>
     <string name="about_data_body">Quran.com / Quran Foundation: مواضع الكلمات في كل صفحة، وتقسيم الأجزاء والأحزاب والأرباع، وأسماء السور.</string>
     <string name="about_ui_font_title">خط الواجهة</string>
-    <string name="about_ui_font_body">IBM Plex Sans Arabic، برخصة SIL Open Font License 1.1.</string>
+    <string name="about_ui_font_body">IBM Plex Sans Arabic للنصوص و Reem Kufi للعناوين، وكلاهما برخصة SIL Open Font License 1.1.</string>
     <string name="about_privacy_title">الخصوصية</string>
     <string name="about_privacy_body">لا يجمع التطبيق أي بيانات. يتصل بالإنترنت فقط لتحميل المحتوى الذي تطلبه، ويعمل كاملًا دون اتصال بعد وجود المحتوى على جهازك.</string>
     <string name="settings_library">التفاسير والترجمات</string>
@@ -46,7 +46,7 @@
     <string name="about_audio_title">التلاوات والتفاسير والترجمات</string>
     <string name="about_audio_body">التلاوات وتوقيتاتها والتفاسير والترجمات مقدَّمة من Quran.com (Quran Foundation) و quranicaudio.com، وحقوق كل عمل لمؤلفه أو ناشره.</string>
     <string name="settings_reminders">التنبيهات</string>
-    <string name="settings_reminders_manage">الورد اليومي، كهف الجمعة، مراجعة الحفظ</string>
+    <string name="settings_reminders_manage">الورد اليومي، سورة الكهف، مراجعة الحفظ</string>
     <string name="settings_learn">تعلّم</string>
     <string name="settings_tajweed">أحكام التجويد ودروسه</string>
     <string name="settings_backup">النسخ الاحتياطي</string>
@@ -83,11 +83,11 @@
     <string name="settings_about_group">حول التطبيق</string>
     <string name="settings_privacy">سياسة الخصوصية</string>
     <string name="settings_tajweed_colors">ألوان التجويد في عرض الآيات</string>
-    <string name="privacy_intro">لا يحتوي تطبيق المصحف على حسابات ولا إعلانات ولا أدوات تحليل. توضّح هذه السياسة بدقة ما يحتفظ به التطبيق وما يرسله. آخر تحديث: ٢٨ نوفمبر ٢٠٢٦.</string>
+    <string name="privacy_intro">لا يحتوي تطبيق المصحف على حسابات ولا إعلانات ولا أدوات تحليل. توضّح هذه السياسة بدقة ما يحتفظ به التطبيق وما يرسله. آخر تحديث: ٢٩ نوفمبر ٢٠٢٦.</string>
     <string name="privacy_collect_title">ما الذي نجمعه</string>
     <string name="privacy_collect_body">لا شيء. لا يتلقى القائمون على التطبيق أي معلومات عنك أو عن طريقة استخدامك له. لا حسابات، ولا معرّفات إعلانية، ولا تحليلات، ولا تقارير أعطال تُرسل إلينا.</string>
     <string name="privacy_device_title">ما يبقى على جهازك</string>
-    <string name="privacy_device_body">موضع القراءة الأخير، والعلامات، والتظليل، والملاحظات، وخطط الختمة والحفظ، والتذكيرات، وسجل البحث، والإعدادات: كلها محفوظة على جهازك فقط. ولا تغادره إلا إذا صدّرت نسخة احتياطية بنفسك إلى مكان تختاره. حذف التطبيق أو مسح بياناته يحذفها.</string>
+    <string name="privacy_device_body">موضع القراءة الأخير، والعلامات، والتظليل، والملاحظات، وخطط الختمة والحفظ، والتذكيرات، وسجل البحث، ومدة قراءتك في كل يوم، والإعدادات: كلها محفوظة على جهازك فقط. ولا تغادره إلا إذا صدّرت نسخة احتياطية بنفسك إلى مكان تختاره. حذف التطبيق أو مسح بياناته يحذفها.</string>
     <string name="privacy_network_title">متى يستخدم التطبيق الإنترنت</string>
     <string name="privacy_network_body">فقط لتنزيل المحتوى الذي تطلبه: صفحات المصحف والتفاسير والترجمات وتوقيتات التلاوة من GitHub (raw.githubusercontent.com)، وملفات التلاوة الصوتية من quranicaudio.com. وكأي تنزيل، ترى تلك الخوادم عنوان IP الخاص بك والملف المطلوب، وتسري عليها سياسات الخصوصية الخاصة بها. لا يرسل التطبيق إليها شيئًا آخر، ويعمل دون اتصال بعد وجود المحتوى على جهازك.</string>
     <string name="privacy_permissions_title">الأذونات</string>
@@ -103,4 +103,5 @@
     <string name="privacy_bluetooth_body">فقط إذا اخترت جهاز بلوتوث على أنه سيارتك من الإعدادات: يطلب التطبيق إذن البلوتوث لعرض أجهزتك المقترنة، ويحفظ الجهاز الذي تختاره ليعرض وضع السيارة عند اتصاله. اسم الجهاز وعنوانه يبقيان على هاتفك. أما الاستماع في السيارة عبر Android Auto فيتولاه تطبيق Android Auto على هاتفك.</string>
     <string name="about_gloss_title">معاني الكلمات بالعربية</string>
     <string name="about_gloss_body">«السراج في بيان غريب القرآن» للدكتور محمد بن عبد العزيز الخضيري، كما نشره موقع موسوعة القرآن الكريم QuranEnc.com (اللغة العربية - معاني الكلمات). النص معروض كما هو دون تغيير، وهو يشرح الكلمات والعبارات الغريبة فقط، وعددها نحو ستة آلاف.</string>
+    <string name="settings_tour">جولة في التطبيق</string>
 </resources>

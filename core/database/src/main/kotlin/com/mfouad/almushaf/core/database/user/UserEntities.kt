@@ -194,3 +194,17 @@ data class PlanReadingEntity(
     val day: Long,
     val page: Int,
 )
+
+/** Time spent reading on one day (an epoch day in the device's time zone), in seconds. */
+@Entity(tableName = "reading_time")
+data class ReadingTimeEntity(
+    @PrimaryKey val day: Long,
+    val seconds: Int,
+)
+
+/** A page rested on long enough to count as read on a day; one row however often it is returned to. */
+@Entity(tableName = "reading_page", primaryKeys = ["day", "page"])
+data class ReadingPageEntity(
+    val day: Long,
+    val page: Int,
+)

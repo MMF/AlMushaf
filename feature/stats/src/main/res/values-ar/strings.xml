@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stats_title">إحصاءات القراءة</string>
+    <string name="stats_today">اليوم</string>
+    <string name="stats_minutes_short">%1$s د</string>
+    <string name="stats_hours_minutes_short">%1$s س %2$s د</string>
+    <string name="stats_of_goal">من %1$s</string>
+    <string name="stats_goal_met">بلغت هدف اليوم</string>
+    <string name="stats_goal_left">بقي %1$s لبلوغ هدف اليوم</string>
+    <string name="stats_no_goal">لم يُحدَّد هدف يومي</string>
+    <plurals name="stats_pages">
+        <item quantity="zero">لا صفحات</item>
+        <item quantity="one">صفحة واحدة</item>
+        <item quantity="two">صفحتان</item>
+        <item quantity="few">%1$s صفحات</item>
+        <item quantity="many">%1$s صفحة</item>
+        <item quantity="other">%1$s صفحة</item>
+    </plurals>
+    <string name="stats_goal_title">الهدف اليومي</string>
+    <string name="stats_goal_none">بلا هدف</string>
+    <string name="stats_streak">أيام متتالية</string>
+    <string name="stats_longest_streak">أطول مواظبة</string>
+    <plurals name="stats_days">
+        <item quantity="zero">لا أيام</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%1$s أيام</item>
+        <item quantity="many">%1$s يومًا</item>
+        <item quantity="other">%1$s يوم</item>
+    </plurals>
+    <string name="stats_chart_title">وقت القراءة في كل يوم</string>
+    <string name="stats_range_week">٧ أيام</string>
+    <string name="stats_range_month">٣٠ يومًا</string>
+    <string name="stats_chart_goal">الهدف</string>
+    <string name="stats_chart_day">%1$s · %2$s</string>
+    <string name="stats_chart_description">وقت القراءة في آخر %1$s يومًا، ومجموعه %2$s</string>
+    <string name="stats_week_total">هذا الأسبوع</string>
+    <string name="stats_week_average">المتوسط اليومي</string>
+    <string name="stats_week_days">أيام القراءة</string>
+    <string name="stats_days_of_seven">%1$s من ٧</string>
+    <string name="stats_week_pages">صفحات الأسبوع</string>
+    <string name="stats_best_day">أكثر يوم</string>
+    <string name="stats_all_time">مجموع القراءة</string>
+    <string name="stats_more_than_last_week">أكثر من الأسبوع السابق بـ%1$s</string>
+    <string name="stats_less_than_last_week">أقل من الأسبوع السابق بـ%1$s</string>
+    <string name="stats_empty_title">لم يُسجَّل شيء بعد</string>
+    <string name="stats_empty_body">يُحسب الوقت والمصحف مفتوح أمامك. افتحه واقرأ، وستظهر أيامك هنا.</string>
+    <string name="stats_how_title">كيف يُحسب هذا</string>
+    <string name="stats_how_body">لا يُحسب إلا الوقت والمصحف مفتوح ومستعمل: يتوقف العدّ بعد خمس دقائق دون لمس أو تقليب صفحة، وعند الخروج من المصحف. وتُحسب الصفحة إذا بقيت مفتوحة عشرين ثانية. الاستماع دون فتح المصحف لا يُحسب. كل ذلك يبقى على هذا الجهاز.</string>
+    <string name="stats_clear">مسح الإحصاءات</string>
+    <string name="stats_clear_title">مسح إحصاءات القراءة؟</string>
+    <string name="stats_clear_body">سيُحذف كل ما سُجّل من وقت القراءة وصفحاتها. العلامات والملاحظات والختمات لا تتأثر.</string>
+    <string name="stats_minutes_unit">دقيقة</string>
+</resources>

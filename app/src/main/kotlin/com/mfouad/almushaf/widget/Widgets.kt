@@ -1,5 +1,7 @@
 package com.mfouad.almushaf.widget
 
+import com.mfouad.almushaf.core.designsystem.NightColors
+import com.mfouad.almushaf.core.designsystem.PaperColors
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -75,13 +77,14 @@ interface WidgetEntryPoint {
 private fun entryPoint(context: Context) = EntryPointAccessors.fromApplication(context.applicationContext, WidgetEntryPoint::class.java)
 
 /** Widget palette: the app's green and paper, with a night variant. */
-private val Background = ColorProvider(day = Color(0xFFFBF6EA), night = Color(0xFF1A1E1B))
-private val Ink = ColorProvider(day = Color(0xFF1C1B17), night = Color(0xFFE6E3DA))
-private val Muted = ColorProvider(day = Color(0xFF746E5F), night = Color(0xFF9AA39C))
-private val Accent = ColorProvider(day = Color(0xFF0F4C3A), night = Color(0xFF8FD3B5))
-private val Tile = ColorProvider(day = Color(0xFFEFE8D8), night = Color(0xFF262C28))
-private val OnAccent = ColorProvider(day = Color(0xFFFFFFFF), night = Color(0xFF0B2A20))
-private val Gold = ColorProvider(day = Color(0xFF8A6A2F), night = Color(0xFFD9BC7F))
+// The app's own tokens, by day and by night.
+private val Background = ColorProvider(day = PaperColors.background, night = NightColors.surface)
+private val Ink = ColorProvider(day = PaperColors.text, night = NightColors.text)
+private val Muted = ColorProvider(day = PaperColors.textSecondary, night = NightColors.textSecondary)
+private val Accent = ColorProvider(day = PaperColors.primary, night = NightColors.primary)
+private val Tile = ColorProvider(day = PaperColors.raised, night = NightColors.raised)
+private val OnAccent = ColorProvider(day = PaperColors.onPrimary, night = NightColors.onPrimary)
+private val Gold = ColorProvider(day = PaperColors.goldInk, night = NightColors.goldInk)
 
 private fun open(context: Context, destination: String, page: Int? = null): Intent =
     Intent(context, MainActivity::class.java)
@@ -150,7 +153,7 @@ class WirdWidget : GlanceAppWidget() {
                         progress = status.khatmah.fraction,
                         modifier = GlanceModifier.fillMaxWidth().height(4.dp),
                         color = Accent,
-                        backgroundColor = ColorProvider(day = Color(0x220F4C3A), night = Color(0x338FD3B5)),
+                        backgroundColor = ColorProvider(day = PaperColors.primarySoft, night = NightColors.primarySoft),
                     )
                     Spacer(GlanceModifier.height(4.dp))
                     Text(

@@ -28,4 +28,16 @@
     <string name="home_memorize_clear">Nothing due for review today</string>
     <string name="home_memorize_due">%1$s passages to review today</string>
     <string name="home_daily_ayah">Ayah of the day</string>
+    <string name="home_khatmah_pages">%1$s of %2$s pages</string>
+    <plurals name="home_khatmah_days_left">
+        <item quantity="one">%1$s day left</item>
+        <item quantity="other">%1$s days left</item>
+    </plurals>
+    <string name="home_khatmah_percent">%1$s%%</string>
+    <string name="home_quick_memorize">Memorise</string>
+    <string name="home_page_preview">The page you stopped at</string>
+    <string name="home_reading_title">Reading today</string>
+    <string name="home_reading_of_goal">%1$s of %2$s min</string>
+    <string name="home_reading_minutes">%1$s min</string>
+    <string name="home_reading_streak">%1$s days in a row</string>
 </resources>

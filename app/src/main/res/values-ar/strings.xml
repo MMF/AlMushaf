@@ -26,4 +26,10 @@
     <string name="car_notification_title">سيارتك متصلة</string>
     <string name="car_notification_text">اضغط لفتح وضع السيارة</string>
     <string name="car_channel">السيارة</string>
+    <string name="nav_mushaf_continue">المصحف، متابعة القراءة</string>
+    <string name="nav_wird_progress">ورد اليوم %1$s٪</string>
+    <string name="nav_mushaf_menu">طرق أخرى لفتح المصحف</string>
+    <string name="nav_menu_last_read">آخر ما قرأت</string>
+    <string name="nav_menu_bookmarks">العلامات</string>
+    <string name="nav_menu_go_to">انتقال إلى صفحة</string>
 </resources>

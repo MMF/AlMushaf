@@ -67,4 +67,7 @@
     <string name="audio_cast_translation">الترجمة على التلفاز</string>
     <string name="audio_cast_translation_hint">سطر ترجمة تحت الآية</string>
     <string name="audio_car_mode">وضع السيارة</string>
+    <string name="audio_ayah_of">الآية %1$s من %2$s</string>
+    <string name="audio_collapse">إغلاق المشغّل</string>
+    <string name="audio_options">الاستماع</string>
 </resources>

@@ -94,11 +94,32 @@ class UserMigrationTest {
         }
     }
 
+    @Test fun migrate4To5KeepsKhatmatAndAddsReadingStatistics() {
+        helper.createDatabase(name, 4).use { db ->
+            db.execSQL("INSERT INTO khatmah (name, start_day, goal_days, start_page, end_page, current_page, completed_day, created_at) VALUES ('kept', 1, 30, 1, 604, 40, NULL, 1)")
+        }
+        helper.runMigrationsAndValidate(name, 5, true, UserMigrations.MIGRATION_4_5).use { db ->
+            db.query("SELECT name, current_page FROM khatmah").use { c ->
+                assertThat(c.moveToFirst()).isTrue()
+                assertThat(c.getString(0)).isEqualTo("kept")
+                assertThat(c.getInt(1)).isEqualTo(40)
+            }
+            db.execSQL("INSERT INTO reading_time (day, seconds) VALUES (20000, 600)")
+            db.execSQL("INSERT INTO reading_page (day, page) VALUES (20000, 3)")
+            for (table in listOf("reading_time", "reading_page")) {
+                db.query("SELECT COUNT(*) FROM $table").use { c ->
+                    c.moveToFirst()
+                    assertThat(c.getInt(0)).isEqualTo(1)
+                }
+            }
+        }
+    }
+
     @Test fun migratesFromTheFirstVersionToTheLatest() {
         helper.createDatabase(name, 1).use { db ->
             db.execSQL("INSERT INTO note (surah, ayah, text, created_at, updated_at) VALUES (2, 255, 'kept', 1, 1)")
         }
-        helper.runMigrationsAndValidate(name, 4, true, *UserMigrations.ALL).use { db ->
+        helper.runMigrationsAndValidate(name, 5, true, *UserMigrations.ALL).use { db ->
             db.query("SELECT text FROM note").use { c ->
                 c.moveToFirst()
                 assertThat(c.getString(0)).isEqualTo("kept")

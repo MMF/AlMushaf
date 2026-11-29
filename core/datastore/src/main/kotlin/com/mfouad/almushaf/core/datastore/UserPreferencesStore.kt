@@ -42,6 +42,7 @@ class UserPreferencesStore @Inject constructor(
             mushaf = p[Keys.MUSHAF]?.let(::MushafId) ?: MushafId.HAFS_MADINAH_1422,
             readerMode = enumOr(p[Keys.READER_MODE], ReaderMode.PAGE),
             keepScreenOn = p[Keys.KEEP_SCREEN_ON] ?: true,
+            readingGoalMinutes = p[Keys.READING_GOAL_MINUTES] ?: com.mfouad.almushaf.core.model.ReadingStats.DEFAULT_GOAL,
             listFontScale = p[Keys.LIST_FONT_SCALE] ?: 1f,
             secondaryFontScale = p[Keys.SECONDARY_FONT_SCALE] ?: 1f,
             downloadOverWifiOnly = p[Keys.WIFI_ONLY] ?: false,
@@ -81,6 +82,7 @@ class UserPreferencesStore @Inject constructor(
     suspend fun setMushaf(id: MushafId) = store.edit { it[Keys.MUSHAF] = id.value }
     suspend fun setReaderMode(mode: ReaderMode) = store.edit { it[Keys.READER_MODE] = mode.name }
     suspend fun setKeepScreenOn(on: Boolean) = store.edit { it[Keys.KEEP_SCREEN_ON] = on }
+    suspend fun setReadingGoalMinutes(minutes: Int) = store.edit { it[Keys.READING_GOAL_MINUTES] = minutes.coerceIn(0, 600) }
     suspend fun setListFontScale(scale: Float) = store.edit { it[Keys.LIST_FONT_SCALE] = scale.coerceIn(0.7f, 2f) }
     suspend fun setSecondaryFontScale(scale: Float) =
         store.edit { it[Keys.SECONDARY_FONT_SCALE] = scale.coerceIn(0.7f, 2f) }
@@ -124,6 +126,7 @@ class UserPreferencesStore @Inject constructor(
         val MUSHAF = stringPreferencesKey("mushaf")
         val READER_MODE = stringPreferencesKey("reader_mode")
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
+        val READING_GOAL_MINUTES = intPreferencesKey("reading_goal_minutes")
         val LIST_FONT_SCALE = floatPreferencesKey("list_font_scale")
         val SECONDARY_FONT_SCALE = floatPreferencesKey("secondary_font_scale")
         val WIFI_ONLY = booleanPreferencesKey("download_wifi_only")

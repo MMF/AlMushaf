@@ -6,7 +6,13 @@ import com.mfouad.almushaf.core.audio.PlaybackEngine
 import com.mfouad.almushaf.core.audio.PlaybackState
 import com.mfouad.almushaf.core.audio.Reciter
 import com.mfouad.almushaf.core.audio.ReciterRepository
+import android.graphics.Typeface
 import com.mfouad.almushaf.core.audio.RepeatSettings
+import com.mfouad.almushaf.core.audio.TimingRepository
+import com.mfouad.almushaf.core.mushaf.MushafTypefaces
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.mapLatest
 import com.mfouad.almushaf.core.audio.cast.CastController
 import com.mfouad.almushaf.core.audio.cast.CastUiState
 import com.mfouad.almushaf.core.audio.cast.TvMode
@@ -31,7 +37,26 @@ class PlayerViewModel @Inject constructor(
     private val quran: QuranRepository,
     private val preferences: UserPreferencesStore,
     private val castController: CastController,
+    private val timings: TimingRepository,
+    typefaces: MushafTypefaces,
 ) : ViewModel() {
+
+    /** The surah names in calligraphy, for the player's artwork. */
+    val surahNameTypeface: Typeface = typefaces.surahNames
+
+    /**
+     * Where each ayah of the surah being recited begins, as a fraction of its length: the ticks
+     * on the player's progress line. Empty while the timings are unknown.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val ayahMarks: StateFlow<List<Float>> = engine.state
+        .map { Triple(it.reciter?.id, it.surah, it.durationMs) }
+        .distinctUntilChanged()
+        .mapLatest { (reciter, surah, duration) ->
+            if (reciter == null || surah == 0 || duration <= 0) return@mapLatest emptyList()
+            timings.get(reciter, surah)?.ayat.orEmpty().map { (it.fromMs.toFloat() / duration).coerceIn(0f, 1f) }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Cast availability, connection and what the TV is showing. */
     val cast: StateFlow<CastUiState> = castController.state

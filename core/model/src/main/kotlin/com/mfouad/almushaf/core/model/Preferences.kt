@@ -70,6 +70,8 @@ data class UserPreferences(
     /** Minutes after midnight. */
     val nightStartMinutes: Int = 20 * 60,
     val nightEndMinutes: Int = 6 * 60,
+    /** Minutes of reading a day the reader aims for; 0 when no goal is set. */
+    val readingGoalMinutes: Int = ReadingStats.DEFAULT_GOAL,
 ) {
     /** The theme to show at [minuteOfDay], taking the night schedule into account. */
     fun themeAt(minuteOfDay: Int): ThemeMode = when {

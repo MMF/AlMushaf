@@ -1,6 +1,6 @@
 # Privacy policy
 
-AlMushaf has no accounts, no advertising and no analytics. This policy describes exactly what the app keeps and what it sends. Last updated: 28 November 2026.
+AlMushaf has no accounts, no advertising and no analytics. This policy describes exactly what the app keeps and what it sends. Last updated: 29 November 2026.
 
 ## What we collect
 
@@ -8,7 +8,7 @@ Nothing. The makers of the app receive no information about you or about how you
 
 ## What stays on your device
 
-Your last-read place, bookmarks, highlights, notes, khatmah and memorisation plans, reminders, search history and settings are stored only on your device. They leave it only if you export a backup yourself, to a place you choose. Uninstalling the app or clearing its data deletes them.
+Your last-read place, bookmarks, highlights, notes, khatmah and memorisation plans, reminders, search history, how long you read each day and settings are stored only on your device. They leave it only if you export a backup yourself, to a place you choose. Uninstalling the app or clearing its data deletes them.
 
 ## When the app uses the internet
 

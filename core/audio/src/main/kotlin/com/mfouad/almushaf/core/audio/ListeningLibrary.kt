@@ -339,7 +339,7 @@ class ListeningLibrary @Inject constructor(
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.shader = LinearGradient(0f, 0f, size.toFloat(), size.toFloat(), 0xFF0F4C3A.toInt(), 0xFF0A3629.toInt(), Shader.TileMode.CLAMP)
+        paint.shader = LinearGradient(0f, 0f, size.toFloat(), size.toFloat(), 0xFF664C37.toInt(), 0xFF33251D.toInt(), Shader.TileMode.CLAMP)
         canvas.drawRect(0f, 0f, size.toFloat(), size.toFloat(), paint)
         paint.shader = null
         paint.style = Paint.Style.STROKE

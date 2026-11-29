@@ -28,4 +28,10 @@
     <string name="car_notification_title">Your car is connected</string>
     <string name="car_notification_text">Tap to open car mode</string>
     <string name="car_channel">Car</string>
+    <string name="nav_mushaf_continue">AlMushaf, continue reading</string>
+    <string name="nav_wird_progress">Today’s wird %1$s%%</string>
+    <string name="nav_mushaf_menu">More ways into the mushaf</string>
+    <string name="nav_menu_last_read">Last read</string>
+    <string name="nav_menu_bookmarks">Bookmarks</string>
+    <string name="nav_menu_go_to">Go to page</string>
 </resources>

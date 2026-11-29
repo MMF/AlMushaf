@@ -302,6 +302,27 @@ interface PlanDao {
     suspend fun reminders(planId: String): List<ReminderEntity>
 }
 
+/** Reading time and pages read, a row per day. */
+@Dao
+interface ReadingStatsDao {
+    @Query("INSERT INTO reading_time (day, seconds) VALUES (:day, :seconds) ON CONFLICT(day) DO UPDATE SET seconds = seconds + :seconds")
+    suspend fun addSeconds(day: Long, seconds: Int)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addPage(page: ReadingPageEntity)
+
+    @Query("SELECT * FROM reading_time ORDER BY day")
+    fun observeTime(): Flow<List<ReadingTimeEntity>>
+
+    @Query("SELECT day, COUNT(*) AS pages FROM reading_page GROUP BY day")
+    fun observePages(): Flow<List<PagesOnDay>>
+
+    @Query("DELETE FROM reading_time") suspend fun clearTime()
+    @Query("DELETE FROM reading_page") suspend fun clearPages()
+}
+
+data class PagesOnDay(val day: Long, val pages: Int)
+
 /** Whole-table reads and writes for backup and restore. */
 @Dao
 interface BackupDao {
@@ -315,6 +336,8 @@ interface BackupDao {
     @Query("SELECT * FROM memo_card") suspend fun memoCards(): List<MemoCardEntity>
     @Query("SELECT * FROM memo_review") suspend fun memoReviews(): List<MemoReviewEntity>
     @Query("SELECT * FROM reminder") suspend fun reminders(): List<ReminderEntity>
+    @Query("SELECT * FROM reading_time") suspend fun readingTime(): List<ReadingTimeEntity>
+    @Query("SELECT * FROM reading_page") suspend fun readingPages(): List<ReadingPageEntity>
 
     @Query("DELETE FROM last_read") suspend fun clearLastRead()
     @Query("DELETE FROM bookmark") suspend fun clearBookmarks()
@@ -326,6 +349,8 @@ interface BackupDao {
     @Query("DELETE FROM memo_review") suspend fun clearMemoReviews()
     @Query("DELETE FROM memo_card") suspend fun clearMemoCards()
     @Query("DELETE FROM reminder") suspend fun clearReminders()
+    @Query("DELETE FROM reading_time") suspend fun clearReadingTime()
+    @Query("DELETE FROM reading_page") suspend fun clearReadingPages()
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertLastRead(rows: List<LastReadEntity>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertFolders(rows: List<BookmarkFolderEntity>)
@@ -337,6 +362,8 @@ interface BackupDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertMemoCards(rows: List<MemoCardEntity>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertMemoReviews(rows: List<MemoReviewEntity>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertReminders(rows: List<ReminderEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertReadingTime(rows: List<ReadingTimeEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertReadingPages(rows: List<ReadingPageEntity>)
 
     /** Replaces everything the user has with the contents of a backup, all or nothing. */
     @Transaction
@@ -351,10 +378,17 @@ interface BackupDao {
         memoCards: List<MemoCardEntity>,
         memoReviews: List<MemoReviewEntity>,
         reminders: List<ReminderEntity>,
+        /** Null for a backup made before reading time was recorded: what is on the device is then kept. */
+        readingTime: List<ReadingTimeEntity>? = null,
+        readingPages: List<ReadingPageEntity>? = null,
     ) {
         clearBookmarks(); clearFolders(); clearNotes(); clearHighlights(); clearLastRead()
         clearKhatmahLogs(); clearKhatmat(); clearMemoReviews(); clearMemoCards(); clearReminders()
         insertLastRead(lastRead); insertFolders(folders); insertBookmarks(bookmarks); insertNotes(notes); insertHighlights(highlights)
         insertKhatmat(khatmat); insertKhatmahLogs(khatmahLogs); insertMemoCards(memoCards); insertMemoReviews(memoReviews); insertReminders(reminders)
+        if (readingTime != null) {
+            clearReadingTime(); clearReadingPages()
+            insertReadingTime(readingTime); insertReadingPages(readingPages.orEmpty())
+        }
     }
 }

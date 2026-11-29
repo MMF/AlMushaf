@@ -2,7 +2,7 @@
 
 | Where | Kind | What it covers |
 |---|---|---|
-| `core/model` (JVM) | unit | Arabic normalisation, search query building and highlighting, HTML cleaning, khatmah planning, spaced repetition, reminder scheduling |
+| `core/model` (JVM) | unit | Reading statistics (streaks, week and month, goal) and the reading clock (idle, pause, sleep); Arabic normalisation, search query building and highlighting, HTML cleaning, khatmah planning, spaced repetition, reminder scheduling |
 | `core/database` (device) | migration | User database 1 to 2, 2 to 3 and 1 to 3 with data preserved, validated against Room's exported schemas |
 | `core/data` (device) | integration | Bundled Quran database (counts, divisions, word alignment); all 604 page layouts; reading position and history; bookmarks, notes, highlights; font download with checksum acceptance and rejection; search (text, exact phrase, filters, root, lemma, references, history); word tools; tafsir library against a mock server; khatmah; memorisation and quiz; backup and restore; tajweed spans |
 | `core/mushaf` (device) | integration | Page measuring (flush lines, right-to-left order, centring, spacing, hit-testing, fallback font) and drawing |
@@ -34,6 +34,33 @@ network other than the tafsir screenshot.
 land in `app/build/outputs/connected_android_test_additional_output/`. To record or update
 references, run the tests and copy the captures you accept into the goldens folder. They are
 tied to the project emulator (Medium Phone, 1080x2400, started with `-gpu host`).
+
+### Tablet
+
+A tablet emulator, `Tablet_10in_API_37` (2560x1600, landscape), is used for the wide layouts:
+the navigation rail, the two-page mushaf and lists kept to a reading width. Start it on port
+5556 and run the same suite with `ANDROID_SERIAL=emulator-5556`. On a new emulator, run
+`adb shell settings put secure immersive_mode_confirmations confirmed` once: otherwise the
+system's "Viewing full screen" notice covers the reader the first time and takes focus from
+the tests. The reference screenshots are phone-sized, so on the tablet the four compared
+screens fail with "size differs"; that is expected.
+
+### Captures for design review
+
+`RedesignCaptures.kt` records Home, Index and the player with some reading behind them, in Paper
+and Night. It is skipped in a normal run because the player needs a real recitation from the
+network. To record:
+
+```sh
+ANDROID_SERIAL=emulator-5554 ./gradlew :app:connectedDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.captures=true \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.mfouad.almushaf.RedesignCapturesPaperEnglish,com.mfouad.almushaf.RedesignCapturesNightArabic,com.mfouad.almushaf.RedesignCapturesPaperArabic
+```
+
+The first class to run after a fresh install comes out in English whatever language it asks
+for (the per-app language set before the first activity does not take), so the English class
+is listed first. The pictures land with the other captures; the accepted ones are kept in
+`docs/redesign/`.
 
 ## Room migrations
 

@@ -20,6 +20,9 @@ interface TestEntryPoint {
     fun userDatabase(): UserDatabase
     fun annotations(): AnnotationRepository
     fun reading(): ReadingRepository
+    fun readingStats(): com.mfouad.almushaf.core.data.ReadingStatsRepository
+    fun readingStatsDao(): com.mfouad.almushaf.core.database.user.ReadingStatsDao
+    fun khatmat(): com.mfouad.almushaf.core.data.KhatmahRepository
     fun engine(): com.mfouad.almushaf.core.audio.PlaybackEngine
     fun library(): com.mfouad.almushaf.core.audio.ListeningLibrary
     fun playlist(): com.mfouad.almushaf.core.audio.PlaylistPlayer

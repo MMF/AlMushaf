@@ -23,6 +23,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -218,14 +220,19 @@ fun RemindersScreen(onBack: () -> Unit, viewModel: RemindersViewModel = hiltView
             item(key = "add") {
                 Column(Modifier.padding(horizontal = AppTheme.spacing.gutter, vertical = 16.dp)) {
                     Text(stringResource(R.string.reminders_add), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ReminderType.entries.forEach { type ->
+                    // The kinds do not all fit on a narrow screen: the row scrolls rather than squeezing the last one.
+                    Row(
+                        Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        // A plan's reminders are set on the plan's own screen, not added bare from here.
+                        ReminderType.entries.filter { it != ReminderType.PLAN }.forEach { type ->
                             AssistChip(
                                 onClick = {
                                     ensureNotifications()
                                     viewModel.add(type)
                                 },
-                                label = { Text(stringResource(type.shortLabelRes())) },
+                                label = { Text(stringResource(type.shortLabelRes()), maxLines = 1, softWrap = false) },
                                 modifier = Modifier.testTag("add_${type.name}"),
                             )
                         }

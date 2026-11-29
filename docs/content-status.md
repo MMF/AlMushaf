@@ -15,6 +15,7 @@ What is in the app, what is not, and what needs the owner's confirmation before 
 | Tajweed rule positions | Quran.com API v4 | **Confirm**; text itself not shipped |
 | Reciter catalogue (13 reciters) | Quran.com audio API | **Confirm** |
 | Interface font | IBM Plex Sans Arabic | SIL OFL 1.1 |
+| Title font | Reem Kufi (variable), from the Google Fonts repository | SIL OFL 1.1; licence text in `content/licenses/ReemKufi-OFL.txt`. Reserved font name "Josefin Sans" is not used |
 
 ## Downloaded at the user's request
 

@@ -3,24 +3,12 @@ package com.mfouad.almushaf
 import android.app.Activity
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FormatListNumbered
-import androidx.compose.material.icons.filled.Headphones
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.FormatListNumbered
-import androidx.compose.material.icons.outlined.Headphones
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -28,9 +16,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,7 +36,20 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.mfouad.almushaf.core.designsystem.AppIcons
+import com.mfouad.almushaf.core.designsystem.AppTheme
 import com.mfouad.almushaf.core.designsystem.Hairline
+import com.mfouad.almushaf.core.designsystem.LocalAnimatedVisibilityScope
+import com.mfouad.almushaf.core.designsystem.LocalSharedTransitionScope
 import com.mfouad.almushaf.core.designsystem.LocalIsDark
 import com.mfouad.almushaf.core.designsystem.Motion
 import com.mfouad.almushaf.feature.audio.AudioRoute
@@ -61,8 +59,6 @@ import com.mfouad.almushaf.feature.plans.PlanRoute
 import com.mfouad.almushaf.feature.plans.PlanScreen
 import com.mfouad.almushaf.feature.plans.PlansHomeSection
 import androidx.navigation.toRoute
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import com.mfouad.almushaf.feature.audio.CastButton
 import com.mfouad.almushaf.feature.audio.DownloadsRoute
 import com.mfouad.almushaf.feature.audio.DownloadsScreen
@@ -105,20 +101,28 @@ import com.mfouad.almushaf.feature.settings.AboutScreen
 import com.mfouad.almushaf.feature.settings.SettingsRoute
 import com.mfouad.almushaf.feature.settings.SettingsScreen
 
-private data class TopLevel(val route: Any, val label: Int, val icon: ImageVector, val selectedIcon: ImageVector, val tag: String)
+private data class TopLevel(val route: Any, val label: Int, val icon: ImageVector, val filled: ImageVector, val tag: String)
 
 private val topLevel = listOf(
-    TopLevel(HomeRoute, R.string.nav_home, Icons.Outlined.Home, Icons.Filled.Home, "nav_home"),
-    TopLevel(IndexRoute(), R.string.nav_index, Icons.Outlined.FormatListNumbered, Icons.Filled.FormatListNumbered, "nav_index"),
+    TopLevel(HomeRoute, R.string.nav_home, AppIcons.Home, AppIcons.HomeFilled, "nav_home"),
+    TopLevel(IndexRoute(), R.string.nav_index, AppIcons.Index, AppIcons.IndexFilled, "nav_index"),
     // Not a tab: opens the mushaf at the last place read.
-    TopLevel(ReaderRoute(), R.string.nav_mushaf, Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook, "nav_mushaf"),
-    TopLevel(SearchRoute(), R.string.nav_search, Icons.Outlined.Search, Icons.Filled.Search, "nav_search"),
-    TopLevel(SettingsRoute, R.string.nav_settings, Icons.Outlined.Settings, Icons.Filled.Settings, "nav_settings"),
+    TopLevel(ReaderRoute(), R.string.nav_mushaf, AppIcons.Mushaf, AppIcons.Mushaf, "nav_mushaf"),
+    TopLevel(SearchRoute(), R.string.nav_search, AppIcons.Search, AppIcons.SearchFilled, "nav_search"),
+    TopLevel(SettingsRoute, R.string.nav_settings, AppIcons.Settings, AppIcons.SettingsFilled, "nav_settings"),
 )
+
+/** A destination that tells its content which visibility scope it is drawn in, for shared elements. */
+private inline fun <reified T : Any> androidx.navigation.NavGraphBuilder.screen(
+    noinline content: @Composable androidx.compose.animation.AnimatedContentScope.(androidx.navigation.NavBackStackEntry) -> Unit,
+) = composable<T> { entry ->
+    androidx.compose.runtime.CompositionLocalProvider(LocalAnimatedVisibilityScope provides this) { content(entry) }
+}
 
 @Composable
 fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
     val navController = rememberNavController()
+    val playerExpanded = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
 
     // A reminder or widget asked for a specific place. Ignored during first-run onboarding.
     LaunchedEffect(link) {
@@ -153,18 +157,41 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
         if (item.route is ReaderRoute) navController.navigate(ReaderRoute()) else navController.navigateTopLevel(item.route)
     }
 
+    // The long-press menu of the bar's centre button.
+    val openShortcut: (MushafShortcut) -> Unit = { shortcut ->
+        when (shortcut) {
+            MushafShortcut.LAST_READ -> navController.openReader(ReaderRoute())
+            MushafShortcut.BOOKMARKS -> navController.navigateTopLevel(IndexRoute(tab = 5))
+            MushafShortcut.GO_TO -> navController.navigateTopLevel(IndexRoute(jump = true))
+        }
+    }
+
     androidx.compose.runtime.CompositionLocalProvider(
         com.mfouad.almushaf.feature.audio.LocalOpenCarMode provides { navController.navigate(CarModeRoute()) { launchSingleTop = true } },
     ) {
+    // One shared-transition layout for the whole app: the page miniature grows into the reader,
+    // and the mini player into the player, across whatever lies between them.
+    androidx.compose.animation.SharedTransitionLayout {
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalSharedTransitionScope provides this,
+        com.mfouad.almushaf.feature.audio.LocalPlayerExpanded provides playerExpanded,
+    ) {
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            if (showBar) {
+            // The bar leaves downwards as the reader opens and returns the same way.
+            androidx.compose.animation.AnimatedVisibility(
+                visible = showBar,
+                enter = androidx.compose.animation.slideInVertically(Motion.spatial()) { it } + fadeIn(Motion.fade()),
+                exit = androidx.compose.animation.slideOutVertically(Motion.fade()) { it } + fadeOut(Motion.quick()),
+            ) {
                 Column {
-                    MiniPlayer()
-                    if (!wide) Hairline()
-                    if (!wide) MainNavBar(destination, openTopLevel)
+                    // When something is playing, the mini player keeps clear of the rise around the
+                    // bar's centre button, which reaches up into this column.
+                    MiniPlayer(if (wide) Modifier else Modifier.padding(bottom = 16.dp))
+                    if (!wide) MainNavBar(destination, openTopLevel, openShortcut)
                 }
             }
         },
@@ -181,7 +208,7 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                     androidx.compose.material3.NavigationRailItem(
                         selected = selected,
                         onClick = { openTopLevel(item) },
-                        icon = { TopLevelIcon(item, selected) },
+                        icon = { Icon(if (selected) item.filled else item.icon, null) },
                         label = { Text(stringResource(item.label), maxLines = 1) },
                         colors = androidx.compose.material3.NavigationRailItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),
                         modifier = Modifier.padding(vertical = 6.dp).testTag(item.tag),
@@ -199,26 +226,37 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
             // Sections of the bar cross-fade; a screen opened from one rises a little as it fades in
             // and sinks as it leaves, so going deeper and coming back feel like different moves.
             enterTransition = {
-                if (isTopLevel(targetState.destination)) fadeIn(tween(Motion.STANDARD))
-                else fadeIn(tween(Motion.STANDARD)) + androidx.compose.animation.slideInVertically(tween(Motion.EMPHASIZED)) { it / 24 }
+                if (isTopLevel(targetState.destination)) fadeIn(Motion.fade())
+                else fadeIn(Motion.fade()) + androidx.compose.animation.slideInVertically(Motion.emphasized()) { it / 24 }
             },
-            exitTransition = { fadeOut(tween(Motion.QUICK)) },
-            popEnterTransition = { fadeIn(tween(Motion.STANDARD)) },
+            exitTransition = { fadeOut(Motion.quick()) },
+            popEnterTransition = { fadeIn(Motion.fade()) },
             popExitTransition = {
-                if (isTopLevel(initialState.destination)) fadeOut(tween(Motion.QUICK))
-                else fadeOut(tween(Motion.QUICK)) + androidx.compose.animation.slideOutVertically(tween(Motion.STANDARD)) { it / 24 }
+                if (isTopLevel(initialState.destination)) fadeOut(Motion.quick())
+                else fadeOut(Motion.quick()) + androidx.compose.animation.slideOutVertically(Motion.fade()) { it / 24 }
             },
         ) {
-            composable<OnboardingRoute> {
+            screen<OnboardingRoute> {
                 OnboardingScreen(
-                    onDone = {
-                        navController.navigate(HomeRoute) { popUpTo<OnboardingRoute> { inclusive = true } }
-                        // Straight to the Quran: reading starts within seconds of the first launch.
-                        navController.navigate(ReaderRoute(page = 1))
+                    // The first-run choices are made: now the welcome journey, which can be skipped.
+                    onDone = { navController.navigate(com.mfouad.almushaf.feature.onboarding.JourneyRoute()) { popUpTo<OnboardingRoute> { inclusive = true } } },
+                )
+            }
+            screen<com.mfouad.almushaf.feature.onboarding.JourneyRoute> { entry ->
+                val replay = entry.toRoute<com.mfouad.almushaf.feature.onboarding.JourneyRoute>().replay
+                com.mfouad.almushaf.feature.onboarding.WelcomeJourneyScreen(
+                    onFinish = {
+                        if (replay) {
+                            navController.popBackStack()
+                        } else {
+                            navController.navigate(HomeRoute) { popUpTo(navController.graph.id) { inclusive = true } }
+                            // Straight to the Quran: reading starts within seconds of the first launch.
+                            navController.navigate(ReaderRoute(page = 1))
+                        }
                     },
                 )
             }
-            composable<HomeRoute> {
+            screen<HomeRoute> {
                 HomeScreen(
                     onContinue = { navController.navigate(ReaderRoute()) },
                     onOpenPage = { navController.navigate(ReaderRoute(page = it)) },
@@ -227,6 +265,7 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                     onOpenKhatmah = { navController.navigate(KhatmahRoute) },
                     onOpenMemorize = { navController.navigate(MemorizeRoute) },
                     onOpenRecitations = { navController.navigateTopLevel(AudioRoute) },
+                    onOpenStats = { navController.navigate(com.mfouad.almushaf.feature.stats.StatsRoute) { launchSingleTop = true } },
                     onOpenAyah = { surah, ayah -> navController.navigate(ReaderRoute(surah = surah, ayah = ayah)) },
                     plansSection = {
                         PlansHomeSection(
@@ -238,7 +277,7 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                     modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                 )
             }
-            composable<IndexRoute> { backStackEntry ->
+            screen<IndexRoute> { backStackEntry ->
                 val route = backStackEntry.toRoute<IndexRoute>()
                 IndexScreen(
                     initialTab = route.tab,
@@ -248,26 +287,33 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                     modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                 )
             }
-            composable<SettingsRoute> {
+            screen<SettingsRoute> {
                 SettingsScreen(
                     reciterAvatar = { com.mfouad.almushaf.feature.audio.ReciterAvatar(it, size = 40.dp) },
                     carSettings = { com.mfouad.almushaf.feature.plans.CarBluetoothSetting() },
                     onOpenAbout = { navController.navigate(AboutRoute) },
                     onOpenPrivacy = { navController.navigate(com.mfouad.almushaf.feature.settings.PrivacyRoute) },
+                    onOpenTour = { navController.navigate(com.mfouad.almushaf.feature.onboarding.JourneyRoute(replay = true)) { launchSingleTop = true } },
                     onOpenLibrary = { navController.navigate(LibraryRoute) },
                     onOpenReminders = { navController.navigate(RemindersRoute) },
                     onOpenTajweed = { navController.navigate(TajweedRoute) },
                     modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                 )
             }
-            composable<KhatmahRoute> {
+            screen<com.mfouad.almushaf.feature.stats.StatsRoute> {
+                com.mfouad.almushaf.feature.stats.StatsScreen(
+                    onBack = { navController.popBackStack() },
+                    onRead = { navController.navigate(ReaderRoute()) { launchSingleTop = true } },
+                )
+            }
+            screen<KhatmahRoute> {
                 KhatmahScreen(
                     onBack = { navController.popBackStack() },
                     onRead = { page -> navController.navigate(ReaderRoute(page = page)) { launchSingleTop = true } },
                     onOpenReminders = { navController.navigate(RemindersRoute) },
                 )
             }
-            composable<MemorizeRoute> {
+            screen<MemorizeRoute> {
                 MemorizeScreen(
                     onBack = { navController.popBackStack() },
                     onStartReview = { navController.navigate(ReviewRoute) },
@@ -275,9 +321,9 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                     onOpenAyah = { surah, ayah -> navController.openReader(ReaderRoute(surah = surah, ayah = ayah)) },
                 )
             }
-            composable<ReviewRoute> { ReviewScreen(onBack = { navController.popBackStack() }) }
-            composable<QuizRoute> { QuizScreen(onBack = { navController.popBackStack() }) }
-            composable<PlanRoute> { entry ->
+            screen<ReviewRoute> { ReviewScreen(onBack = { navController.popBackStack() }) }
+            screen<QuizRoute> { QuizScreen(onBack = { navController.popBackStack() }) }
+            screen<PlanRoute> { entry ->
                 PlanScreen(
                     planId = entry.toRoute<PlanRoute>().planId,
                     onBack = { navController.popBackStack() },
@@ -285,44 +331,44 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                     onListen = { sleep -> if (sleep) navController.navigate(CarModeRoute(sleep = true)) },
                 )
             }
-            composable<CarModeRoute> { entry ->
+            screen<CarModeRoute> { entry ->
                 CarModeScreen(sleep = entry.toRoute<CarModeRoute>().sleep, onExit = { navController.popBackStack() })
             }
-            composable<TajweedRoute> { TajweedScreen(onBack = { navController.popBackStack() }) }
-            composable<RemindersRoute> { RemindersScreen(onBack = { navController.popBackStack() }) }
-            composable<LibraryRoute> { LibraryScreen(onBack = { navController.popBackStack() }) }
-            composable<com.mfouad.almushaf.feature.settings.PrivacyRoute> {
+            screen<TajweedRoute> { TajweedScreen(onBack = { navController.popBackStack() }) }
+            screen<RemindersRoute> { RemindersScreen(onBack = { navController.popBackStack() }) }
+            screen<LibraryRoute> { LibraryScreen(onBack = { navController.popBackStack() }) }
+            screen<com.mfouad.almushaf.feature.settings.PrivacyRoute> {
                 com.mfouad.almushaf.feature.settings.PrivacyScreen(onBack = { navController.popBackStack() })
             }
-            composable<AboutRoute> { AboutScreen(onBack = { navController.popBackStack() }) }
-            composable<SearchRoute> {
+            screen<AboutRoute> { AboutScreen(onBack = { navController.popBackStack() }) }
+            screen<SearchRoute> {
                 SearchScreen(
                     onOpenAyah = { surah, ayah -> navController.openReader(ReaderRoute(surah = surah, ayah = ayah)) },
                     modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                 )
             }
-            composable<AudioRoute> {
+            screen<AudioRoute> {
                 RecitersScreen(
                     onOpenReciter = { navController.navigate(ReciterRoute(it)) },
                     onOpenDownloads = { navController.navigate(DownloadsRoute) },
                     modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                 )
             }
-            composable<ReciterRoute> {
+            screen<ReciterRoute> {
                 Column(Modifier.fillMaxSize()) {
                     Box(Modifier.weight(1f)) { ReciterScreen(onBack = { navController.popBackStack() }) }
                     MiniPlayer(Modifier.navigationBarsPadding())
                 }
             }
-            composable<DownloadsRoute> { DownloadsScreen(onBack = { navController.popBackStack() }) }
-            composable<ReaderRoute> {
+            screen<DownloadsRoute> { DownloadsScreen(onBack = { navController.popBackStack() }) }
+            screen<ReaderRoute> {
                 ReaderScreen(
                     onBack = { navController.popBackStack() },
                     onOpenIndex = { navController.navigate(IndexRoute()) },
                     miniPlayer = { MiniPlayer() },
                     castButton = { CastButton() },
                     // The same bar as everywhere else, so any section is one tap from the page.
-                    navBar = { MainNavBar(destination, openTopLevel) },
+                    navBar = { MainNavBar(destination, openTopLevel, openShortcut) },
                     tafsir = { key, asPane, onClose, onAyahChanged ->
                         val manage = { navController.navigate(LibraryRoute) }
                         if (asPane) {
@@ -358,44 +404,34 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
         }
       }
     }
+    // The full player lies over everything, the reader included.
+    com.mfouad.almushaf.feature.audio.PlayerOverlay()
     }
-}
-
-/** A section's symbol; the mushaf is shown as the photograph of the open book. */
-@Composable
-private fun TopLevelIcon(item: TopLevel, selected: Boolean) {
-    if (item.route is ReaderRoute) {
-        androidx.compose.foundation.Image(
-            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_mushaf_photo),
-            contentDescription = null,
-            modifier = Modifier.size(30.dp),
-        )
-    } else {
-        Icon(if (selected) item.selectedIcon else item.icon, null)
+    }
+    }
     }
 }
 
 private fun isTopLevel(destination: androidx.navigation.NavDestination): Boolean =
     topLevel.any { it.route !is ReaderRoute && destination.hasRoute(it.route::class) }
 
-/** The app's main navigation bar; also shown inside the reader when its bars are visible. */
+/** The app's main navigation bar (see MainNavBar.kt), wired to the destinations. */
 @Composable
-private fun MainNavBar(destination: androidx.navigation.NavDestination?, onOpen: (TopLevel) -> Unit) {
-    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-        topLevel.forEach { item ->
-            val selected = destination?.hasRoute(item.route::class) == true
-            NavigationBarItem(
-                selected = selected,
-                // Already in the mushaf: its own item does nothing there.
-                onClick = { if (!(selected && item.route is ReaderRoute)) onOpen(item) },
-                icon = { TopLevelIcon(item, selected) },
-                // Labels stay on one line.
-                label = { Text(stringResource(item.label), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
-                colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),
-                modifier = Modifier.testTag(item.tag),
-            )
-        }
-    }
+private fun MainNavBar(
+    destination: androidx.navigation.NavDestination?,
+    onOpen: (TopLevel) -> Unit,
+    onShortcut: (MushafShortcut) -> Unit,
+) {
+    val centre = topLevel.indexOfFirst { it.route is ReaderRoute }
+    val selected = topLevel.indexOfFirst { destination?.hasRoute(it.route::class) == true }
+    MainNavBar(
+        items = topLevel.map { NavItem(it.tag, it.label, it.icon, it.filled, it.tag) },
+        centre = centre,
+        selectedIndex = selected,
+        // Already in the mushaf: its own button does nothing there.
+        onOpen = { index -> if (!(index == selected && index == centre)) onOpen(topLevel[index]) },
+        onShortcut = onShortcut,
+    )
 }
 
 /** Switches between the bottom-bar sections, keeping each one's state. */
@@ -422,15 +458,32 @@ private fun NavHostController.openReader(route: ReaderRoute) {
     }
 }
 
-/** Dark or light system-bar icons to match the app theme (the reader manages its own). */
+/**
+ * Dark or light system-bar icons to match the app theme (the reader manages its own). The app's
+ * theme is not always the system's, and the window is given the system's icons again when the
+ * splash screen hands over and when the app returns to the front, so they are set again then.
+ */
 @Composable
 private fun SystemBarIcons() {
     val dark = LocalIsDark.current
     val view = LocalView.current
-    SideEffect {
-        val window = (view.context as? Activity)?.window ?: return@SideEffect
-        val controller = WindowCompat.getInsetsController(window, view)
-        controller.isAppearanceLightStatusBars = !dark
-        controller.isAppearanceLightNavigationBars = !dark
+    val apply = {
+        (view.context as? Activity)?.window?.let { window ->
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !dark
+            controller.isAppearanceLightNavigationBars = !dark
+        }
+        Unit
+    }
+    LaunchedEffect(dark) {
+        // Once now, and again after the splash screen has left.
+        repeat(4) {
+            apply()
+            kotlinx.coroutines.delay(300)
+        }
+    }
+    androidx.lifecycle.compose.LifecycleResumeEffect(dark) {
+        apply()
+        onPauseOrDispose {}
     }
 }

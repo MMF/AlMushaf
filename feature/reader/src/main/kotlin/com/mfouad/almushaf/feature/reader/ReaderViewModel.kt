@@ -98,12 +98,74 @@ class ReaderViewModel @Inject constructor(
     private val tajweed: TajweedRepository,
     private val cast: CastController,
     private val plans: com.mfouad.almushaf.core.data.PlanRepository,
+    private val readingStats: com.mfouad.almushaf.core.data.ReadingStatsRepository,
 ) : ViewModel() {
+
+    // Reading time: counted while a page is in front of someone who is plausibly reading it.
+    private val readingClock = com.mfouad.almushaf.core.model.ReadingClock()
+    private var timedPage = 0
+    private var secondsOnPage = 0
+
+    private var visiblePage = 0
+    private var timingJob: Job? = null
+
+    /** A page turned or the screen was touched; [page] is the page now on screen (0 = unchanged). */
+    fun readingActivity(page: Int = 0) {
+        if (page > 0) visiblePage = page
+        readingClock.activity(android.os.SystemClock.elapsedRealtime())
+    }
+
+    /** The reader is in front: count from now, a tick every few seconds. */
+    fun readingResumed() {
+        readingActivity()
+        timingJob?.cancel()
+        timingJob = viewModelScope.launch {
+            while (true) {
+                delay(com.mfouad.almushaf.core.model.ReadingClock.TICK_MS)
+                readingTick(visiblePage)
+            }
+        }
+    }
+
+    /** The reader left the front: nothing counts until it is back. */
+    fun readingPaused() {
+        // What was read since the last tick is kept.
+        readingTick(visiblePage)
+        timingJob?.cancel()
+        timingJob = null
+        readingClock.pause()
+    }
+
+    /**
+     * Runs every few seconds while the reader is in front. Adds the time since the last run
+     * to today's reading, and counts [page] as read once it has been on screen long enough.
+     * Following a recitation counts as reading without a touch.
+     */
+    private fun readingTick(page: Int) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (playback.value.playing && preferences.value.followAudio) readingClock.activity(now)
+        val seconds = readingClock.tick(now)
+        if (seconds <= 0 || page <= 0) return
+        if (page != timedPage) {
+            timedPage = page
+            secondsOnPage = 0
+        }
+        val before = secondsOnPage
+        secondsOnPage += seconds
+        val limit = com.mfouad.almushaf.core.model.ReadingClock.PAGE_SECONDS
+        viewModelScope.launch {
+            readingStats.addSeconds(seconds)
+            if (before < limit && secondsOnPage >= limit) readingStats.addPage(page)
+        }
+    }
 
     /** What the reciter is on right now; drives ayah and word highlighting and page following. */
     val playback: StateFlow<PlaybackState> = engine.state
 
     private val route = savedStateHandle.toRoute<ReaderRoute>()
+
+    /** Opened without a destination: resumes at the last place read. */
+    val resumes: Boolean = route.page == 0 && route.surah == 0
 
     private val _state = MutableStateFlow(ReaderUiState())
     val state: StateFlow<ReaderUiState> = _state.asStateFlow()
@@ -232,6 +294,8 @@ class ReaderViewModel @Inject constructor(
     }
 
     fun onAyahSettled(key: AyahKey) {
+        // Scrolling the ayah list is reading.
+        readingActivity()
         val s = _state.value
         if (!s.ready) return
         saveJob?.cancel()

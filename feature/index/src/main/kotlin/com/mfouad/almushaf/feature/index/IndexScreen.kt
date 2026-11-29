@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -15,8 +13,6 @@ import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,7 +25,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.ui.unit.Dp
+import com.mfouad.almushaf.core.designsystem.AppIcons
 import com.mfouad.almushaf.core.designsystem.AppTheme
+import com.mfouad.almushaf.core.designsystem.Hairline
+import com.mfouad.almushaf.core.designsystem.ScreenHeader
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,29 +54,44 @@ fun IndexScreen(
 
     Scaffold(
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = AppTheme.colors.background,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            Column {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.index_title)) },
-                    actions = {
-                        IconButton(onClick = { showJump = true }, modifier = Modifier.testTag("index_jump")) {
-                            Icon(Icons.Outlined.NearMe, stringResource(R.string.index_jump))
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-                )
+            Column(Modifier.background(AppTheme.colors.background)) {
+                ScreenHeader(title = stringResource(R.string.index_title)) {
+                    IconButton(onClick = { showJump = true }, modifier = Modifier.testTag("index_jump")) {
+                        Icon(AppIcons.Jump, stringResource(R.string.index_jump), tint = AppTheme.colors.text)
+                    }
+                }
                 PrimaryScrollableTabRow(
                     selectedTabIndex = pagerState.currentPage,
-                    containerColor = MaterialTheme.colorScheme.background,
+                    containerColor = AppTheme.colors.background,
                     edgePadding = AppTheme.spacing.md,
-                    divider = { com.mfouad.almushaf.core.designsystem.Hairline() },
+                    // A short gold bar that slides under the open tab.
+                    indicator = {
+                        TabRowDefaults.PrimaryIndicator(
+                            modifier = Modifier.tabIndicatorOffset(pagerState.currentPage, matchContentSize = true),
+                            width = Dp.Unspecified,
+                            height = 3.dp,
+                            color = AppTheme.colors.gold,
+                        )
+                    },
+                    divider = { Hairline() },
                 ) {
                     tabs.forEachIndexed { i, tab ->
+                        val selected = pagerState.currentPage == i
                         Tab(
-                            selected = pagerState.currentPage == i,
+                            selected = selected,
                             onClick = { scope.launch { pagerState.animateScrollToPage(i) } },
-                            text = { Text(stringResource(tab.titleRes()), maxLines = 1) },
+                            selectedContentColor = AppTheme.colors.primary,
+                            unselectedContentColor = AppTheme.colors.textSecondary,
+                            text = {
+                                Text(
+                                    stringResource(tab.titleRes()),
+                                    maxLines = 1,
+                                    style = if (selected) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelLarge,
+                                )
+                            },
                             modifier = Modifier.testTag("index_tab_${tab.name}"),
                         )
                     }
@@ -87,7 +105,12 @@ fun IndexScreen(
             beyondViewportPageCount = 0,
         ) { page ->
             when (tabs[page]) {
-                IndexTab.SURAHS -> SurahList(data.surahs, viewModel.surahNameTypeface, onOpenPage = { onOpenAyah(it.surah.number, 0) })
+                IndexTab.SURAHS -> SurahList(
+                    rows = data.surahs,
+                    juzOfPage = { p -> data.pages.getOrNull(p - 1)?.juz ?: 0 },
+                    nameTypeface = viewModel.surahNameTypeface,
+                    onOpenPage = { onOpenAyah(it.surah.number, 0) },
+                )
                 IndexTab.JUZ -> JuzList(data.juzs, viewModel.quranTypeface) { onOpenAyah(it.surah.number, it.ayah) }
                 IndexTab.QUARTERS -> QuarterList(data.quarters, viewModel.quranTypeface) { onOpenAyah(it.surah.number, it.ayah) }
                 IndexTab.PAGES -> PageGrid(data.pages, onOpenPage)

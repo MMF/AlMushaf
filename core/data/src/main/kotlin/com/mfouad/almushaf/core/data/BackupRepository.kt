@@ -10,6 +10,8 @@ import com.mfouad.almushaf.core.database.user.LastReadEntity
 import com.mfouad.almushaf.core.database.user.MemoCardEntity
 import com.mfouad.almushaf.core.database.user.MemoReviewEntity
 import com.mfouad.almushaf.core.database.user.NoteEntity
+import com.mfouad.almushaf.core.database.user.ReadingPageEntity
+import com.mfouad.almushaf.core.database.user.ReadingTimeEntity
 import com.mfouad.almushaf.core.database.user.ReminderEntity
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -35,7 +37,12 @@ data class BackupFile(
     val memoCards: List<MemoCardRow> = emptyList(),
     val memoReviews: List<MemoReviewRow> = emptyList(),
     val reminders: List<ReminderRow> = emptyList(),
+    /** Reading time per day; null in backups made before it was recorded. */
+    val readingTime: List<ReadingTimeRow>? = null,
+    val readingPages: List<ReadingPageRow>? = null,
 ) {
+    @Serializable data class ReadingTimeRow(val day: Long, val seconds: Int)
+    @Serializable data class ReadingPageRow(val day: Long, val page: Int)
     @Serializable data class LastReadRow(val mushaf: String, val page: Int, val surah: Int, val ayah: Int, val updatedAt: Long)
     @Serializable data class FolderRow(val id: Long, val name: String, val createdAt: Long)
     @Serializable data class BookmarkRow(val id: Long, val surah: Int, val ayah: Int, val isPage: Boolean, val color: Int, val folderId: Long? = null, val createdAt: Long)
@@ -118,6 +125,8 @@ class BackupRepository @Inject constructor(
                 },
                 memoReviews = dao.memoReviews().map { BackupFile.MemoReviewRow(it.id, it.cardId, it.day, it.grade) },
                 reminders = dao.reminders().filter { it.planId == null }.map { BackupFile.ReminderRow(it.id, it.type, it.hour, it.minute, it.daysMask, it.enabled, it.khatmahId) },
+                readingTime = dao.readingTime().map { BackupFile.ReadingTimeRow(it.day, it.seconds) },
+                readingPages = dao.readingPages().map { BackupFile.ReadingPageRow(it.day, it.page) },
             ),
         )
     }
@@ -155,6 +164,8 @@ class BackupRepository @Inject constructor(
             },
             memoReviews = backup.memoReviews.map { MemoReviewEntity(it.id, it.cardId, it.day, it.grade) },
             reminders = backup.reminders.map { ReminderEntity(it.id, it.type, it.hour, it.minute, it.daysMask, it.enabled, it.khatmahId) },
+            readingTime = backup.readingTime?.map { ReadingTimeEntity(it.day, it.seconds) },
+            readingPages = backup.readingPages?.map { ReadingPageEntity(it.day, it.page) },
         )
         RestoreResult.Restored(backup.itemCount)
     }
@@ -167,6 +178,8 @@ class BackupRepository @Inject constructor(
             b.lastRead.all { ayah(it.surah, it.ayah) && it.page in 1..700 } &&
             b.khatmat.all { it.startPage in 1..700 && it.endPage >= it.startPage && it.goalDays >= 1 } &&
             b.memoCards.all { ayah(it.surah, it.fromAyah) && it.toAyah >= it.fromAyah } &&
-            b.reminders.all { it.hour in 0..23 && it.minute in 0..59 }
+            b.reminders.all { it.hour in 0..23 && it.minute in 0..59 } &&
+            b.readingTime.orEmpty().all { it.day > 0 && it.seconds in 0..86_400 } &&
+            b.readingPages.orEmpty().all { it.day > 0 && it.page in 1..700 }
     }
 }

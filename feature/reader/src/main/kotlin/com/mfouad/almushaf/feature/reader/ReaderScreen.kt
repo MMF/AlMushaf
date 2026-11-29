@@ -68,7 +68,9 @@ import com.mfouad.almushaf.core.designsystem.LocalIsDark
 import com.mfouad.almushaf.core.designsystem.MarkerColors
 import com.mfouad.almushaf.core.designsystem.Motion
 import com.mfouad.almushaf.core.designsystem.PagePalette
+import com.mfouad.almushaf.core.designsystem.SharedKeys
 import com.mfouad.almushaf.core.designsystem.UiFontFamily
+import com.mfouad.almushaf.core.designsystem.sharedSurface
 import com.mfouad.almushaf.core.designsystem.displayName
 import com.mfouad.almushaf.core.designsystem.localizedNumber
 import com.mfouad.almushaf.core.model.AyahKey
@@ -142,9 +144,18 @@ fun ReaderScreen(
     var tajweedRule by rememberSaveable { mutableIntStateOf(-1) }
     var tajweedAyahId by rememberSaveable { mutableIntStateOf(0) }
 
+    // Reading time: counted only while the reader is in front, and stopped when it is left alone.
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        viewModel.readingResumed()
+        onPauseOrDispose { viewModel.readingPaused() }
+    }
+    LaunchedEffect(currentPage, chromeVisible, state.selected, prefs.readerMode, tafsirSurah) { viewModel.readingActivity(currentPage) }
+
     ReaderWindowEffects(chromeVisible = chromeVisible, pageIsDark = palette.isDark, appIsDark = appDark, keepScreenOn = prefs.keepScreenOn)
 
-    Row(Modifier.fillMaxSize()) {
+    // Opened to resume reading, the reader grows out of the page miniature on the home screen.
+    val shared = if (viewModel.resumes) Modifier.sharedSurface(SharedKeys.READER_PAGE) else Modifier
+    Row(Modifier.fillMaxSize().then(shared)) {
     Box(Modifier.weight(1f).fillMaxHeight().background(palette.background)) {
         if (state.ready) {
             if (currentPage == 0) currentPage = state.initialPage
@@ -276,8 +287,9 @@ fun ReaderScreen(
                 }
                 AnimatedVisibility(
                     visible = chromeVisible,
-                    enter = fadeIn(tween(Motion.STANDARD)) + expandVertically(tween(Motion.STANDARD)),
-                    exit = fadeOut(tween(Motion.QUICK)) + shrinkVertically(tween(Motion.STANDARD)),
+                    // Slides, not grows: growing would clip the rise around the bar's centre button.
+                    enter = fadeIn(tween(Motion.STANDARD)) + slideInVertically(tween(Motion.STANDARD)) { it / 2 },
+                    exit = fadeOut(tween(Motion.QUICK)) + slideOutVertically(tween(Motion.STANDARD)) { it / 2 },
                 ) {
                   Column {
                     // Auto-scroll (ayah list only): start, pause and speed, just above the bar.
@@ -368,7 +380,7 @@ fun ReaderScreen(
 }
 
 /** Height reserved at the bottom of the page while the mini player is showing. */
-private val MiniPlayerSpace = 64.dp
+private val MiniPlayerSpace = 76.dp
 
 internal fun pageOfAyah(pages: List<PageInfo>, ayahId: Int): Int {
     var lo = 0

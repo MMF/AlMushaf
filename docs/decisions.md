@@ -315,3 +315,109 @@ Decisions taken while the owner was away. Each can be revisited.
      Arabic); the signing key has been backed up by the owner.
 109. **The ruqyah plan recites al-A'raf 7:117–119** (owner's choice between Ibn Baz's two lists),
      not 106–122. The `content` branch has been deleted by the owner.
+110. **Visual and motion redesign, step 1 (owner's brief, 29 November 2026): "a modern illuminated
+     manuscript".** The design system was rebuilt in `core/designsystem` (colour tokens for Paper,
+     Night and Sepia, a two-family type scale, ornaments and icons drawn in code, motion tokens,
+     shared-element helpers; see `docs/design-system.md`) and three screens were redrawn on it:
+     Home, Index and the audio player. The rest follow screen by screen after the owner approves
+     this step. Work is on the `redesign` branch.
+111. **Titles are set in Reem Kufi** (SIL OFL 1.1), text stays in IBM Plex Sans Arabic. A Kufic
+     display face was chosen over a Naskh or Ruqaa one because early Quran headings were Kufic and
+     it sits well beside geometric ornament. Surah names keep the surah-name glyph font.
+112. **The navigation bar's mushaf item is a drawn icon on an emerald seal**, not the photograph of
+     decision 102, because the brief asks for one drawn icon set and no pictures. The app icon and
+     splash still use the photograph of decision 92 until their turn in the rollout.
+113. **The player is a full screen that the mini player grows into**, not a bottom sheet, and now
+     has the transport (previous, play/pause, next), progress through the surah with a tick where
+     each ayah begins, and the surah's name. Every option of the old sheet is kept, with the same
+     test tags. Its artwork is a drawn medallion and it shows no portrait; the reciter list in the
+     player is text only. Portraits elsewhere (decision 96) are untouched for now. Progress is
+     shown, not dragged: seeking by dragging would be a new feature.
+114. **The home screen's memorisation card became a tile of the quick-action grid** (three across,
+     two down), with the number of reviews due as a badge; what the card said is read by TalkBack
+     as the tile's state. A khatmah card was added under the wird card: the wird ring now shows
+     today's portion and the khatmah card shows the whole.
+115. **The index lists surahs under sticky juz headings** (the juz each surah begins in) and has a
+     fast scroller. In Arabic the surah's name is shown in calligraphy only, with the plain name
+     as its accessibility label; in English the plain name leads and the calligraphy follows.
+116. **Opened to resume reading, the reader grows out of the page miniature on the home screen**
+     (a shared element); opened at a chosen page or ayah it fades in as before. The miniature is
+     the real page drawn small with the page's own font when it is on the device.
+117. **Predictive back is switched on** (`android:enableOnBackInvokedCallback`).
+118. **Reading themes were retuned to the new palette** (`PagePalette`): colours only. Page glyphs,
+     layout and text are unchanged. The reference screenshots are not yet re-recorded; that waits
+     for the owner's approval of the design.
+119. **Reading statistics** (owner's request, 29 November 2026). The app records how long the
+     mushaf is open and in use each day, and which pages were rested on, and shows it on a
+     statistics screen opened from a card on the home screen: today against a daily goal, days
+     in a row, a bar for each of the last 7 or 30 days, and totals. What counts:
+     - Time is counted only while the reader is in front, in ten-second steps, and stops after
+       five minutes without a touch, a page turn or a scroll. Following a recitation with
+       "follow the recitation" on counts as reading without a touch.
+     - A page counts once it has been open for twenty seconds; a page counts once a day.
+     - A day counts towards "days in a row" from one minute of reading. Today not yet read does
+       not break the run.
+     - Listening without the mushaf open, and time in tafsir or memorisation screens, is not
+       counted.
+     The daily goal is the reader's own choice (none, 5 to 60 minutes; 10 by default). The
+     screen's words report what happened and nothing more: no statement of virtue or reward is
+     shown, in keeping with decision 98. Everything is in the user database on the device
+     (version 5, tables `reading_time` and `reading_page`), is included in the backup file, and
+     can be cleared from the screen. A backup made before this version leaves the statistics on
+     the device as they are. The privacy policy names it. Calculation is in
+     `core/model/ReadingStats.kt`, with unit tests.
+120. **The primary colour is the brown of the surah-name frame, not emerald** (owner's request,
+     29 November 2026). The values were measured from the frame picture: `#664C37` (primary in
+     Paper and Sepia), `#281D18` (its outline; the deep tone), `#CCA077` (its tan field; primary
+     in Night). The hero card, medallion, play button, selection fills and the page's selection
+     tint follow. Gold accents, backgrounds and text are unchanged, so Night keeps the slightly
+     green darks of the original brief. The app icon and splash still carry the old green.
+121. **Brown everywhere, no green left** (owner, 29 November 2026: "reflect in all screens").
+     Following decision 120: the Night theme's backgrounds, surfaces and dividers, which were
+     slightly green in the original brief, are now warm (`#14110E`, `#1D1915`, `#28211B`), and
+     the grey-green text tones of Paper and Night are warm neutrals. Colours that were written
+     into screens instead of read from the tokens were moved onto them: the settings header, car
+     mode, the home-screen widgets, the artwork shown by the system's media controls, the splash
+     background, the hosted privacy pages and the Cast receiver. Two greens remain on purpose,
+     because the reader chooses them: the "green tint" page background and the green bookmark
+     colour.
+122. **Owner's requests, 29 November 2026 (afternoon):**
+     - The Friday reminder is called "سورة الكهف" ("Surat al-Kahf"), not "كهف الجمعة".
+     - **The splash screen stays for two seconds** on a cold start, whatever the device's speed.
+       Rotating the screen or returning from the background does not show it again.
+     - **The launcher icon is the mushaf on a white square with rounded corners**, drawn inside
+       the icon on the app's brown, because the outer shape of an icon (circle, squircle) is
+       the launcher's choice and cannot be set by the app. The picture is generated from the
+       owner's photograph (`ic_launcher_tile.png`). Replaces the white background of decision 92.
+     - **A welcome journey** of five pages (welcome, reading, understanding, listening, keeping
+       it up) is shown once, after the first-run choices of language, mushaf and reminder, and
+       before the first page. It can be skipped from any page, and Settings → "جولة في
+       التطبيق" shows it again. It comes after the language step so that it is read in the
+       language just chosen. Every line names something the app does today; it states no virtue.
+       Someone who already finished the first-run choices before this version is not shown it
+       unasked.
+     - **Reminders:** a bare "plan" reminder is no longer offered on the reminders screen (it
+       appeared under the review label); plan reminders are set on each plan's own screen.
+123. **The launcher icon is the mushaf, large, on an all-white background** (owner, 29 November
+     2026, after seeing the white square on brown of decision 122 on the phone). The book is 58
+     of the icon's 108 units wide, against about 44 inside the square. The launcher still
+     chooses the outer shape.
+124. **The splash is drawn by the app** (owner, 29 November 2026: the flat brown was too solid).
+     The system's splash screen can show only a flat colour and an icon, so it is reduced to
+     the app's brown for the instant before the first frame, and the app then draws its own for
+     two seconds, counted from when it is first drawn: the brown field with the star-and-cross
+     lattice of the home card, the mushaf rising 18dp into the centre as it fades in, and the
+     app's name below. It is shown from a cold start only. Replaces the two-second hold of
+     decision 122 and the system splash icon and wordmark of decisions 90 and 101.
+125. **The bottom navigation bar was redrawn** (owner's brief, 29 November 2026; `MainNavBar.kt`).
+     The mushaf button is raised a third above the bar and seated in a rise of the bar's own
+     edge, with the hairline following the curve and a very soft shadow above it. A thin gold
+     ring around the button shows today's wird (pale track; a darker arc from the top,
+     clockwise, moving when progress changes; the track alone when no khatmah is running). The
+     button has its label on the line of the others. A tap opens the last place read; a long
+     press offers last read, bookmarks and go to page. The open section has a filled icon and
+     a bolder label, and its pill slides between sections. TalkBack reads the button as
+     "المصحف، متابعة القراءة" with the wird as a percentage. The bar is laid out at its flat
+     height and the rise is drawn above it, so nothing around it may clip: the reader's bars now
+     slide in rather than grow. Tablets keep the side rail on the main screens; the bar appears
+     there inside the reader. Replaces the seal of decision 112.

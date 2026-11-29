@@ -26,7 +26,14 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.Dispatchers
+import com.mfouad.almushaf.core.model.LineType
+import com.mfouad.almushaf.core.model.PageBackground
+import com.mfouad.almushaf.core.model.PageLayout
+import com.mfouad.almushaf.core.mushaf.PageFonts
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -48,6 +55,9 @@ data class HomeUiState(
     val reviewsDue: Int? = null,
 )
 
+/** What the continue card's miniature draws: the page itself, with whatever font is on the device. */
+class PageMiniature(val page: Int, val layout: PageLayout, val fonts: PageFonts, val background: PageBackground)
+
 /** Today's ayah: one of a fixed list of references, the same one the home-screen widget shows. */
 data class DailyAyahUi(val key: AyahKey, val surah: Surah?, val text: String)
 
@@ -62,8 +72,13 @@ class HomeViewModel @Inject constructor(
     private val preferences: UserPreferencesStore,
     khatmat: KhatmahRepository,
     memorisation: MemorisationRepository,
-    typefaces: MushafTypefaces,
+    private val typefaces: MushafTypefaces,
+    readingStats: com.mfouad.almushaf.core.data.ReadingStatsRepository,
 ) : ViewModel() {
+
+    /** Today's reading time, goal and days in a row, for the card that opens the statistics. */
+    val readingToday: StateFlow<com.mfouad.almushaf.core.model.ReadingSummary?> =
+        readingStats.summary.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val plans = combine(khatmat.all, memorisation.overview) { all, overview ->
         all.firstOrNull { !it.khatmah.finished } to overview.takeIf { it.cards.isNotEmpty() }?.dueToday?.size
@@ -109,6 +124,37 @@ class HomeViewModel @Inject constructor(
         }
     }.combine(plans) { state, (wird, due) -> state.copy(wird = wird, reviewsDue = due) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
+
+    /**
+     * The page the continue card opens, drawn small: the same layout and font the reader uses.
+     * Follows the last-read place, so it is always the page the card will open.
+     */
+    val miniature: StateFlow<PageMiniature?> = state
+        .filter { !it.loading }
+        .map { it.lastRead?.page ?: 1 }
+        .distinctUntilChanged()
+        .combine(preferences.preferences.map { it.mushaf to it.pageBackground }.distinctUntilChanged()) { page, (id, background) ->
+            val layout = mushafRepository.page(id, page) ?: return@combine null
+            val basmala = mushafRepository.page(id, 1)?.lines
+                ?.firstOrNull { it.type == LineType.AYAH }?.words
+                ?.filter { it.key == AyahKey(1, 1) && !it.isAyahEnd }.orEmpty()
+            PageMiniature(
+                page = page,
+                layout = layout,
+                fonts = PageFonts(
+                    page = fonts.local(id, page)?.let(typefaces::load),
+                    fallback = typefaces.unicodeHafs,
+                    surahNames = typefaces.surahNames,
+                    basmalaFont = fonts.local(id, 1)?.let(typefaces::load),
+                    basmala = basmala,
+                    lineWidthEm = fonts.catalog(id).lineWidthEm,
+                    banner = typefaces.surahBanner,
+                ),
+                background = background,
+            )
+        }
+        .flowOn(Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun startDownload() {
         viewModelScope.launch {

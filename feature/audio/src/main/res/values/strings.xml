@@ -67,4 +67,7 @@
     <string name="audio_cast_translation">Translation on TV</string>
     <string name="audio_cast_translation_hint">A line of translation under the ayah</string>
     <string name="audio_car_mode">Car mode</string>
+    <string name="audio_ayah_of">Ayah %1$s of %2$s</string>
+    <string name="audio_collapse">Close the player</string>
+    <string name="audio_options">Listening</string>
 </resources>

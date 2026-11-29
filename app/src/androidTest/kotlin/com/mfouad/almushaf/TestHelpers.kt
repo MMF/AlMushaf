@@ -75,3 +75,10 @@ fun AppRule.scrollHomeTo(tag: String) {
         }
     }
 }
+
+/**
+ * The first page that comes into view when the reader, open at page 1, is turned once: page 2
+ * on a phone, page 3 where two pages are shown side by side (tablets in landscape).
+ */
+fun AppRule.pageAfterTheFirstTurn(): Int = if (exists("mushaf_page_2")) 3 else 2
+

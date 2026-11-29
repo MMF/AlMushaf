@@ -108,6 +108,7 @@ fun SettingsScreen(
     carSettings: @Composable () -> Unit = {},
     onOpenAbout: () -> Unit,
     onOpenPrivacy: () -> Unit = {},
+    onOpenTour: () -> Unit = {},
     onOpenLibrary: () -> Unit,
     onOpenReminders: () -> Unit,
     onOpenTajweed: () -> Unit,
@@ -156,20 +157,20 @@ fun SettingsScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp).testTag("settings")) {
             val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
-            // Who you are talking to: the app's name and version, on its own green card.
+            // Who you are talking to: the app's name and version, on its own card in the app's primary colour.
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.gutter).padding(top = 4.dp)
                     .clip(MaterialTheme.shapes.large)
-                    .background(Brush.linearGradient(listOf(Color(0xFF0F4C3A), Color(0xFF0A3629))))
+                    .background(Brush.verticalGradient(listOf(AppTheme.colors.heroTop, AppTheme.colors.heroBottom)))
                     .padding(20.dp).testTag("settings_header"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(52.dp).clip(CircleShape).background(Color(0x26FFFFFF)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.AutoMirrored.Outlined.MenuBook, null, tint = Color(0xFFE9D6A6), modifier = Modifier.size(28.dp))
+                Box(Modifier.size(52.dp).clip(CircleShape).background(AppTheme.colors.onHero.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+                    Icon(com.mfouad.almushaf.core.designsystem.AppIcons.Mushaf, null, tint = AppTheme.colors.heroGold, modifier = Modifier.size(28.dp))
                 }
                 Column(Modifier.padding(start = 16.dp)) {
-                    Text(stringResource(R.string.settings_app_name), style = MaterialTheme.typography.titleLarge, color = Color.White)
-                    Text(stringResource(R.string.settings_version, version), style = MaterialTheme.typography.bodyMedium, color = Color(0xCCFFFFFF))
+                    Text(stringResource(R.string.settings_app_name), style = MaterialTheme.typography.titleLarge, color = AppTheme.colors.onHero)
+                    Text(stringResource(R.string.settings_version, version), style = MaterialTheme.typography.bodyMedium, color = AppTheme.colors.onHeroSecondary)
                 }
             }
             Group(stringResource(R.string.settings_language), Icons.Outlined.Language) {
@@ -361,6 +362,8 @@ fun SettingsScreen(
                 LinkRow(stringResource(R.string.settings_clear_history)) { viewModel.clearHistory() }
             }
             Group(stringResource(R.string.settings_about_group), Icons.Outlined.Info) {
+                // The welcome journey again, for whoever skipped it or wants a reminder of what is here.
+                LinkRow(stringResource(R.string.settings_tour), tag = "settings_tour", onClick = onOpenTour)
                 LinkRow(stringResource(R.string.settings_privacy), tag = "settings_privacy", onClick = onOpenPrivacy)
                 RowDivider()
                 LinkRow(stringResource(R.string.settings_about), tag = "settings_about", onClick = onOpenAbout)

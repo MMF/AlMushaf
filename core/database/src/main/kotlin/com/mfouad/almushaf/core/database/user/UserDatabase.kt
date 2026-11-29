@@ -22,8 +22,10 @@ import androidx.room.RoomDatabase
         PlanStateEntity::class,
         PlanCompletionEntity::class,
         PlanReadingEntity::class,
+        ReadingTimeEntity::class,
+        ReadingPageEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class UserDatabase : RoomDatabase() {
@@ -35,6 +37,7 @@ abstract class UserDatabase : RoomDatabase() {
     abstract fun memorisationDao(): MemorisationDao
     abstract fun reminderDao(): ReminderDao
     abstract fun planDao(): PlanDao
+    abstract fun readingStatsDao(): ReadingStatsDao
     abstract fun backupDao(): BackupDao
 
     companion object {

@@ -39,11 +39,13 @@ class MainActivity : AppCompatActivity() {
     private var askedNotifications = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // The splash screen hands over to the app's theme; it leaves with a short fade.
-        val splash = installSplashScreen()
-        splash.setOnExitAnimationListener { provider ->
-            provider.view.animate().alpha(0f).setDuration(220L).withEndAction { provider.remove() }.start()
-        }
+        // The system's splash is only a flat colour here and leaves as soon as the first frame
+        // is ready; the app's own splash (SplashOverlay) is what is seen, and takes over from it
+        // with the same colour, so nothing is seen to change.
+        installSplashScreen()
+        // Shown from a cold start only: a rotation or a return from the background brings a
+        // saved state with it.
+        val showSplash = mutableStateOf(splashEnabled && savedInstanceState == null)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // One small read so the first frame already has the right theme and start destination.
@@ -86,8 +88,34 @@ class MainActivity : AppCompatActivity() {
                     link = link.value,
                     onLinkHandled = { link.value = null },
                 )
+                // Counted from the moment the splash is first drawn, by the real clock: a slow
+                // start must not use up its time before it is seen.
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    if (showSplash.value) {
+                        // Wait until it has actually been drawn.
+                        androidx.compose.runtime.withFrameNanos { }
+                        androidx.compose.runtime.withFrameNanos { }
+                        lifecycleScope.launch {
+                            delay(splashMillis)
+                            showSplash.value = false
+                        }
+                    }
+                }
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = showSplash.value,
+                    enter = androidx.compose.animation.EnterTransition.None,
+                    exit = androidx.compose.animation.fadeOut(com.mfouad.almushaf.core.designsystem.Motion.emphasized()),
+                ) { SplashOverlay() }
             }
         }
+    }
+
+    companion object {
+        /** Tests switch the splash off so that they do not each wait two seconds behind it. */
+        @JvmStatic var splashEnabled: Boolean = true
+
+        /** How long the splash shows; the test of the splash itself lengthens it to look at it. */
+        @JvmStatic var splashMillis: Long = SPLASH_MS
     }
 
     private fun minuteOfDay(): Int = LocalTime.now().let { it.hour * 60 + it.minute }

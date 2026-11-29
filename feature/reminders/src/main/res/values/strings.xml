@@ -7,7 +7,7 @@
     <string name="reminders_kahf">Surat al-Kahf, every Friday</string>
     <string name="reminders_review">Memorisation review, every day</string>
     <string name="reminders_wird_short">Daily wird</string>
-    <string name="reminders_kahf_short">Friday al-Kahf</string>
+    <string name="reminders_kahf_short">Surat al-Kahf</string>
     <string name="reminders_review_short">Review</string>
     <string name="reminders_change_time">Change time</string>
     <string name="reminders_notifications_off">Notifications are turned off for AlMushaf, so reminders cannot appear.</string>

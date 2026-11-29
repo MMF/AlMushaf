@@ -24,4 +24,5 @@
     <string name="common_delete">حذف</string>
     <string name="common_done">تم</string>
     <string name="common_ok">موافق</string>
+    <string name="common_read">اقرأ</string>
 </resources>

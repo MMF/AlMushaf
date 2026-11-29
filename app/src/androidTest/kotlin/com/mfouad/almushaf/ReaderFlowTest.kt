@@ -27,10 +27,12 @@ class ReaderFlowTest {
     @Test fun opensOnTheFirstPageAndPagesRightToLeft() {
         rule.openReader()
         rule.onNodeWithTag("mushaf_page_1").assertIsDisplayed()
+        // A wide screen shows two pages at once, so a turn moves on by two.
+        val next = rule.pageAfterTheFirstTurn()
         // The next page of a mushaf lies to the left: the finger drags the page to the right.
         rule.onNodeWithTag("mushaf_pager").performTouchInput { swipeRight() }
-        rule.awaitTag("mushaf_page_2")
-        rule.onNodeWithTag("mushaf_page_2").assertIsDisplayed()
+        rule.awaitTag("mushaf_page_$next")
+        rule.onNodeWithTag("mushaf_page_$next").assertIsDisplayed()
         rule.onNodeWithTag("mushaf_pager").performTouchInput { swipeLeft() }
         rule.waitUntil(TIMEOUT) { rule.exists("mushaf_page_1") }
         rule.onNodeWithTag("mushaf_page_1").assertIsDisplayed()
@@ -177,14 +179,17 @@ class ReaderFlowTest {
 
     @Test fun readingPositionIsRememberedForContinueReading() {
         rule.openReader()
+        val next = rule.pageAfterTheFirstTurn()
         rule.onNodeWithTag("mushaf_pager").performTouchInput { swipeRight() }
-        rule.awaitTag("mushaf_page_2")
+        rule.awaitTag("mushaf_page_$next")
+        // With two pages showing, either of them may be the one recorded.
         rule.waitUntil(TIMEOUT) {
-            runBlocking { state.entryPoint.reading().lastRead(MushafId.HAFS_MADINAH_1422) }?.page == 2
+            runBlocking { state.entryPoint.reading().lastRead(MushafId.HAFS_MADINAH_1422) }?.page in next..next + 1
         }
         rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         rule.awaitTag("continue_reading")
-        rule.openReader(page = 2)
-        rule.onNodeWithTag("mushaf_page_2").assertIsDisplayed()
+        rule.clickTag("continue_reading")
+        rule.awaitTag("mushaf_page_$next")
+        rule.onNodeWithTag("mushaf_page_$next").assertIsDisplayed()
     }
 }
