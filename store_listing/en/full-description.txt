@@ -1,0 +1,42 @@
+AlMushaf is an app for reading the Quran as it is printed in the Madinah Mushaf, page for page and line for line, with what helps you recite, understand and keep it up. No advertising, no accounts, and nothing collected about you.
+
+READ
+• The pages of the Madinah Mushaf (Hafs from Asim, 604 pages) in the King Fahd Complex fonts
+• The page as printed, or one ayah under another with the text as large as you like
+• Page colours: white, cream, sepia, green, dark and black
+• Remembers your place and returns you to it in one tap
+• An index of surahs, juz, hizb, quarters, pages and sajdas
+• Bookmarks in colours and folders, highlights, and notes on ayat
+• Share an ayah as text or as a picture
+
+LISTEN
+• Recitations by a range of reciters: murattal, mujawwad and teaching styles
+• The page follows the reciter, and the ayah being recited is marked
+• Repeat an ayah, or leave a pause after each to recite it back
+• Recitation speed and a sleep timer
+• Download recitations to listen without a connection
+• A car mode with large controls, Android Auto, and casting to a TV
+
+UNDERSTAND
+• Arabic tafsir: al-Muyassar, as-Sa'di, Ibn Kathir, at-Tabari, al-Qurtubi, al-Baghawi
+• Translations of the meanings in English
+• Tap a word for its meaning, root, form and where else it occurs
+• Tajweed colours, with a lesson for each rule
+• Search by word, phrase, root or reference
+
+KEEP IT UP
+• Plan a khatmah over the time you choose and get a portion for each day
+• Ready-made plans: Surah al-Kahf on Friday, Surah al-Mulk before sleep, Ayat al-Kursi and the last three surahs, and more
+• Reminders at the times you choose
+• Reading statistics: how long you read each day, a daily goal you set, and your days in a row
+• Memorisation review with spaced repetition
+• Home-screen widgets
+
+YOUR PRIVACY
+• No advertising, no accounts, no analytics
+• Everything you create stays on your device, and you can back it up to a file
+• The app uses the internet only to download the pages, tafsir and recitations you ask for, and works offline after that
+
+In Arabic and English, on phones and tablets, in light and dark.
+
+The Quran text comes from verified sources and is checked against them when the app is built. The source of every piece of content is listed inside the app.
