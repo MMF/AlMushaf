@@ -32,7 +32,10 @@ What is done in the code, and what only the owner can do, before this goes to a 
 4. **Device testing** with the manual checklists in `docs/testing.md`: page curl, tajweed
    colours on Android 9 and older (monochrome there), Android Auto in a car, car mode, Cast,
    widgets on a home screen, reminders after reboot.
-5. **Privacy policy** reviewed and hosted at a public address for the store listing.
+5. **Privacy policy:** reviewed; the store address is
+   https://mmf.github.io/AlMushaf/store_listing/privacy-policy.html (Arabic:
+   `privacy-policy-ar.html` beside it). Switch on GitHub Pages for the repository
+   (`store_listing/README.md`) so the address answers.
 6. **Store listing:** screenshots, descriptions in both languages, content rating, data-safety
    form (answers follow from the privacy policy: no data collected or shared).
 7. **Version:** `versionCode` 1 / `versionName` 0.1.0 in `app/build.gradle.kts`; raise both for
