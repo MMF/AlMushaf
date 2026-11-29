@@ -40,8 +40,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -484,7 +482,7 @@ private fun MoreCard(viewModel: PlayerViewModel, onCollapse: () -> Unit) {
                 },
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("player_car_mode"),
             ) {
-                Icon(Icons.Outlined.DirectionsCar, null, Modifier.size(20.dp))
+                Icon(AppIcons.Car, null, Modifier.size(20.dp))
                 Text(stringResource(R.string.audio_car_mode), Modifier.padding(start = 8.dp))
             }
         }

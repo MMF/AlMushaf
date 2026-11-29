@@ -421,3 +421,21 @@ Decisions taken while the owner was away. Each can be revisited.
      height and the rise is drawn above it, so nothing around it may clip: the reader's bars now
      slide in rather than grow. Tablets keep the side rail on the main screens; the bar appears
      there inside the reader. Replaces the seal of decision 112.
+126. **Rollout of the redesign, first pass** (owner: "go ahead", 29 November 2026).
+     - Every screen now uses the app's own icons; no Material icon is left in the app. Thirty-odd
+       icons were added to `AppIcons` for it.
+     - Every chip is the app's pill (`AppFilterChip`, `AppAssistChip`).
+     - Settings and Recitations have the large header of Home and Index.
+     - The reader's top bar is translucent, the page bookmark drops in as a ribbon with a light
+       haptic, and **the page slider is back**, with a mark where each juz begins, the page and
+       juz shown while dragging, and a tick as the handle crosses a juz. This reverses decision
+       94, as the redesign brief asked.
+     - Downloads has an empty state; completing a khatmah shows the medallion with one haptic.
+     - Titles on inner screens stay in the Kufi face (owner's choice).
+     - On the home card the surah's name is in the mushaf's calligraphy in Arabic, as in the
+       index (owner's request).
+     - The privacy policy's Contact section gives `almushaf.app@gmail.com` beside the
+       repository's issues page, in the app and in every copy of the policy.
+     Not yet redrawn: the ayah action sheet and word sheet, search, tafsir, plans, memorisation
+     and onboarding beyond their new colours, icons and chips; loading skeletons; the index row
+     growing into its page; the ayah highlight fading in; the celebration on finishing a wird.

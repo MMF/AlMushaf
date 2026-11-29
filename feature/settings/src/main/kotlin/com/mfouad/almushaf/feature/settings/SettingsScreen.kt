@@ -1,5 +1,7 @@
 package com.mfouad.almushaf.feature.settings
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
+import com.mfouad.almushaf.core.designsystem.AppFilterChip
 import android.net.Uri
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.TimePicker
@@ -35,11 +37,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -64,23 +63,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import com.mfouad.almushaf.core.designsystem.AppCard
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.FormatColorFill
-import androidx.compose.material.icons.outlined.AutoStories
-import androidx.compose.material.icons.outlined.ChromeReaderMode
-import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material.icons.outlined.LibraryBooks
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.NotificationsNone
-import androidx.compose.material.icons.outlined.Backup
-import androidx.compose.material.icons.outlined.MoreHoriz
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -149,10 +132,7 @@ fun SettingsScreen(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.settings_title)) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-            )
+            com.mfouad.almushaf.core.designsystem.ScreenHeader(title = stringResource(R.string.settings_title))
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp).testTag("settings")) {
@@ -173,16 +153,16 @@ fun SettingsScreen(
                     Text(stringResource(R.string.settings_version, version), style = MaterialTheme.typography.bodyMedium, color = AppTheme.colors.onHeroSecondary)
                 }
             }
-            Group(stringResource(R.string.settings_language), Icons.Outlined.Language) {
+            Group(stringResource(R.string.settings_language), AppIcons.Globe) {
                 val arabic = isArabicUi()
                 ChipRow {
-                    FilterChip(
+                    AppFilterChip(
                         selected = arabic,
                         onClick = { viewModel.setLanguage(AppLanguage.ARABIC) },
                         label = { Text(stringResource(R.string.settings_language_ar)) },
                         modifier = Modifier.testTag("lang_ar"),
                     )
-                    FilterChip(
+                    AppFilterChip(
                         selected = !arabic,
                         onClick = { viewModel.setLanguage(AppLanguage.ENGLISH) },
                         label = { Text(stringResource(R.string.settings_language_en)) },
@@ -190,10 +170,10 @@ fun SettingsScreen(
                     )
                 }
             }
-            Group(stringResource(R.string.settings_theme), Icons.Outlined.Palette) {
+            Group(stringResource(R.string.settings_theme), AppIcons.Palette) {
                 ChipRow {
                     ThemeMode.entries.forEach { mode ->
-                        FilterChip(
+                        AppFilterChip(
                             selected = prefs.themeMode == mode,
                             onClick = { viewModel.setTheme(mode) },
                             label = { Text(stringResource(mode.labelRes())) },
@@ -202,7 +182,7 @@ fun SettingsScreen(
                     }
                 }
             }
-            Group(stringResource(R.string.settings_night), Icons.Outlined.DarkMode) {
+            Group(stringResource(R.string.settings_night), AppIcons.Sleep) {
                 SwitchRow(
                     title = stringResource(R.string.settings_night_schedule),
                     checked = prefs.nightSchedule,
@@ -214,7 +194,7 @@ fun SettingsScreen(
                     ValueRow(stringResource(R.string.settings_night_until), formatMinutes(prefs.nightEndMinutes), "night_end") { timeFor = 2 }
                 }
             }
-            Group(stringResource(R.string.settings_defaults), Icons.Outlined.Tune) {
+            Group(stringResource(R.string.settings_defaults), AppIcons.Settings) {
                 val arabic = isArabicUi()
                 ValueRow(
                     stringResource(R.string.settings_default_mushaf),
@@ -237,10 +217,10 @@ fun SettingsScreen(
                     "default_translation",
                 ) { picker = 4 }
             }
-            Group(stringResource(R.string.settings_page_background), Icons.Outlined.FormatColorFill) {
+            Group(stringResource(R.string.settings_page_background), AppIcons.Highlight) {
                 ChipRow {
                     PageBackground.entries.forEach { bg ->
-                        FilterChip(
+                        AppFilterChip(
                             selected = prefs.pageBackground == bg,
                             onClick = { viewModel.setPageBackground(bg) },
                             label = { Text(stringResource(bg.labelRes())) },
@@ -249,10 +229,10 @@ fun SettingsScreen(
                     }
                 }
             }
-            Group(stringResource(R.string.settings_page_turn), Icons.Outlined.AutoStories) {
+            Group(stringResource(R.string.settings_page_turn), AppIcons.Mushaf) {
                 ChipRow {
                     PageTurnStyle.entries.forEach { style ->
-                        FilterChip(
+                        AppFilterChip(
                             selected = prefs.pageTurnStyle == style,
                             onClick = { viewModel.setPageTurnStyle(style) },
                             label = {
@@ -271,7 +251,7 @@ fun SettingsScreen(
                     }
                 }
             }
-            Group(stringResource(R.string.settings_reading), Icons.Outlined.ChromeReaderMode) {
+            Group(stringResource(R.string.settings_reading), AppIcons.PageView) {
                 SwitchRow(
                     title = stringResource(R.string.settings_keep_screen_on),
                     checked = prefs.keepScreenOn,
@@ -294,7 +274,7 @@ fun SettingsScreen(
                     )
                 }
             }
-            Group(stringResource(R.string.settings_offline), Icons.Outlined.CloudDownload) {
+            Group(stringResource(R.string.settings_offline), AppIcons.Download) {
                 Column(Modifier.padding(horizontal = AppTheme.spacing.gutter)) {
                     Text(
                         stringResource(
@@ -332,17 +312,17 @@ fun SettingsScreen(
                     tag = "wifi_only",
                 )
             }
-            Group(stringResource(R.string.settings_car), Icons.Outlined.DirectionsCar) { carSettings() }
-            Group(stringResource(R.string.settings_library), Icons.Outlined.LibraryBooks) {
+            Group(stringResource(R.string.settings_car), AppIcons.Car) { carSettings() }
+            Group(stringResource(R.string.settings_library), AppIcons.Library) {
                 LinkRow(stringResource(R.string.settings_library_manage), tag = "settings_library", onClick = onOpenLibrary)
             }
-            Group(stringResource(R.string.settings_learn), Icons.Outlined.School) {
+            Group(stringResource(R.string.settings_learn), AppIcons.Lessons) {
                 LinkRow(stringResource(R.string.settings_tajweed), tag = "settings_tajweed", onClick = onOpenTajweed)
             }
-            Group(stringResource(R.string.settings_reminders), Icons.Outlined.NotificationsNone) {
+            Group(stringResource(R.string.settings_reminders), AppIcons.Bell) {
                 LinkRow(stringResource(R.string.settings_reminders_manage), tag = "settings_reminders", onClick = onOpenReminders)
             }
-            Group(stringResource(R.string.settings_backup), Icons.Outlined.Backup) {
+            Group(stringResource(R.string.settings_backup), AppIcons.Backup) {
                 Text(
                     stringResource(R.string.settings_backup_hint),
                     style = MaterialTheme.typography.bodyMedium,
@@ -358,10 +338,10 @@ fun SettingsScreen(
                     }
                 }
             }
-            Group(stringResource(R.string.settings_more), Icons.Outlined.MoreHoriz) {
+            Group(stringResource(R.string.settings_more), AppIcons.MoreHorizontal) {
                 LinkRow(stringResource(R.string.settings_clear_history)) { viewModel.clearHistory() }
             }
-            Group(stringResource(R.string.settings_about_group), Icons.Outlined.Info) {
+            Group(stringResource(R.string.settings_about_group), AppIcons.Info) {
                 // The welcome journey again, for whoever skipped it or wants a reminder of what is here.
                 LinkRow(stringResource(R.string.settings_tour), tag = "settings_tour", onClick = onOpenTour)
                 LinkRow(stringResource(R.string.settings_privacy), tag = "settings_privacy", onClick = onOpenPrivacy)
@@ -566,7 +546,7 @@ private fun ValueRow(title: String, value: String, tag: String, onClick: () -> U
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
         }
-        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(AppIcons.ChevronForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -602,7 +582,7 @@ private fun LinkRow(title: String, tag: String = "", onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(AppIcons.ChevronForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

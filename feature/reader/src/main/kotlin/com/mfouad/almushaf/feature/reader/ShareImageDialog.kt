@@ -1,5 +1,7 @@
 package com.mfouad.almushaf.feature.reader
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
+import com.mfouad.almushaf.core.designsystem.AppFilterChip
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
@@ -20,13 +22,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -135,7 +132,7 @@ internal fun ShareImageDialog(viewModel: ReaderViewModel, surah: Surah, startAya
         Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().safeDrawingPadding().testTag("share_image")) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onDismiss) { Icon(Icons.Outlined.Close, stringResource(DesignR.string.common_close)) }
+                    IconButton(onClick = onDismiss) { Icon(AppIcons.Close, stringResource(DesignR.string.common_close)) }
                     Text(stringResource(R.string.reader_share), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).padding(start = 8.dp))
                     TextButton(
                         onClick = {
@@ -170,10 +167,10 @@ internal fun ShareImageDialog(viewModel: ReaderViewModel, surah: Surah, startAya
                             modifier = Modifier.weight(1f),
                         )
                         IconButton(onClick = { endAyah-- }, enabled = endAyah > startAyah, modifier = Modifier.testTag("share_fewer")) {
-                            Icon(Icons.Filled.Remove, stringResource(R.string.reader_share_fewer))
+                            Icon(AppIcons.Minus, stringResource(R.string.reader_share_fewer))
                         }
                         IconButton(onClick = { endAyah++ }, enabled = endAyah < lastAllowed, modifier = Modifier.testTag("share_more")) {
-                            Icon(Icons.Filled.Add, stringResource(R.string.reader_share_more))
+                            Icon(AppIcons.Add, stringResource(R.string.reader_share_more))
                         }
                     }
                 }
@@ -182,7 +179,7 @@ internal fun ShareImageDialog(viewModel: ReaderViewModel, surah: Surah, startAya
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     ShareBackground.entries.forEach { bg ->
-                        FilterChip(
+                        AppFilterChip(
                             selected = background == bg,
                             onClick = { background = bg },
                             label = {
@@ -200,7 +197,7 @@ internal fun ShareImageDialog(viewModel: ReaderViewModel, surah: Surah, startAya
                         )
                     }
                     ShareSize.entries.forEach { s ->
-                        FilterChip(
+                        AppFilterChip(
                             selected = size == s,
                             onClick = { size = s },
                             label = {

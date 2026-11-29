@@ -1,5 +1,6 @@
 package com.mfouad.almushaf.feature.audio
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -7,8 +8,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -53,7 +52,7 @@ fun ReciterAvatar(reciter: Reciter?, modifier: Modifier = Modifier, size: Dp = 4
             // The name is always written beside the picture, so the picture itself is not announced.
             Image(bitmap = b, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(size))
         } else {
-            Icon(Icons.Outlined.Person, null, Modifier.size(size * 0.55f), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(AppIcons.Person, null, Modifier.size(size * 0.55f), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

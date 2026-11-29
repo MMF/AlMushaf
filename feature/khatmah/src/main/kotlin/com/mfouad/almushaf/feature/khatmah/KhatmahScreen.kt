@@ -1,5 +1,7 @@
 package com.mfouad.almushaf.feature.khatmah
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
+import com.mfouad.almushaf.core.designsystem.AppFilterChip
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,20 +19,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -91,11 +85,11 @@ fun KhatmahScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.khatmah_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(DesignR.string.common_back)) }
+                    IconButton(onClick = onBack) { Icon(AppIcons.ArrowBack, stringResource(DesignR.string.common_back)) }
                 },
                 actions = {
                     IconButton(onClick = onOpenReminders, modifier = Modifier.testTag("khatmah_reminders")) {
-                        Icon(Icons.Outlined.Notifications, stringResource(R.string.khatmah_reminders))
+                        Icon(AppIcons.Bell, stringResource(R.string.khatmah_reminders))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
@@ -104,7 +98,7 @@ fun KhatmahScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { creating = true },
-                icon = { Icon(Icons.Outlined.Add, null) },
+                icon = { Icon(AppIcons.Add, null) },
                 text = { Text(stringResource(R.string.khatmah_new)) },
                 modifier = Modifier.testTag("khatmah_new"),
             )
@@ -162,7 +156,14 @@ fun KhatmahScreen(
     if (justCompleted != null) {
         AlertDialog(
             onDismissRequest = viewModel::dismissCompletion,
-            icon = { Icon(Icons.Filled.CheckCircle, null, tint = AppTheme.extra.gold, modifier = Modifier.size(40.dp)) },
+            // A quiet celebration: the medallion with a tick in it, and one haptic.
+            icon = {
+                val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+                androidx.compose.runtime.LaunchedEffect(Unit) { com.mfouad.almushaf.core.designsystem.Haptics.success(haptic) }
+                com.mfouad.almushaf.core.designsystem.Medallion(Modifier.size(96.dp)) {
+                    Icon(AppIcons.Check, null, tint = AppTheme.colors.onHero, modifier = Modifier.size(34.dp))
+                }
+            },
             title = { Text(stringResource(R.string.khatmah_completed_title), textAlign = TextAlign.Center) },
             text = { Text(stringResource(R.string.khatmah_completed_body), textAlign = TextAlign.Center) },
             confirmButton = { TextButton(onClick = viewModel::dismissCompletion) { Text(stringResource(DesignR.string.common_done)) } },
@@ -192,7 +193,7 @@ private fun ActiveCard(status: KhatmahStatus, viewModel: KhatmahViewModel, onRea
                     )
                     if (status.streak > 0) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                            Icon(Icons.Outlined.LocalFireDepartment, null, tint = AppTheme.extra.gold, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.Streak, null, tint = AppTheme.extra.gold, modifier = Modifier.size(16.dp))
                             Text(
                                 pluralStringResource(R.plurals.khatmah_streak, status.streak, localizedNumber(status.streak)),
                                 style = MaterialTheme.typography.labelMedium,
@@ -203,7 +204,7 @@ private fun ActiveCard(status: KhatmahStatus, viewModel: KhatmahViewModel, onRea
                 }
                 Box {
                     IconButton(onClick = { menu = true }, modifier = Modifier.testTag("khatmah_menu_${k.id}")) {
-                        Icon(Icons.Outlined.MoreVert, stringResource(R.string.khatmah_options))
+                        Icon(AppIcons.More, stringResource(R.string.khatmah_options))
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.khatmah_reached)) }, onClick = {
@@ -281,7 +282,7 @@ private fun CompletedCard(status: KhatmahStatus, onDelete: () -> Unit) {
     val date = k.completedDay?.let { epochDayToDate(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)) }.orEmpty()
     AppCard(Modifier.fillMaxWidth()) {
         Row(Modifier.padding(AppTheme.spacing.lg), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.CheckCircle, null, tint = AppTheme.extra.gold)
+            Icon(AppIcons.CheckCircle, null, tint = AppTheme.extra.gold)
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                 Text(k.name.ifBlank { stringResource(R.string.khatmah_default_name) }, style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.khatmah_completed_on, date), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -320,7 +321,7 @@ private fun NewKhatmahDialog(onDismiss: () -> Unit, onCreate: (String, Int) -> U
                 Text(stringResource(R.string.khatmah_goal), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(R.string.khatmah_goal_days, R.string.khatmah_goal_pages, R.string.khatmah_goal_juz).forEachIndexed { i, label ->
-                        FilterChip(
+                        AppFilterChip(
                             selected = mode == i,
                             onClick = {
                                 mode = i

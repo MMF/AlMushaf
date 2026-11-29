@@ -1,5 +1,6 @@
 package com.mfouad.almushaf.feature.tajweed
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
 import android.graphics.Typeface
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,9 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -198,7 +196,7 @@ fun TajweedScreen(onBack: () -> Unit, viewModel: TajweedViewModel = hiltViewMode
             TopAppBar(
                 title = { Text(stringResource(R.string.tajweed_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(DesignR.string.common_back)) }
+                    IconButton(onClick = onBack) { Icon(AppIcons.ArrowBack, stringResource(DesignR.string.common_back)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
@@ -312,7 +310,7 @@ fun TajweedRuleSheet(
                         )
                     }
                     IconButton(onClick = { viewModel.listen(example.ayah.key) }) {
-                        Icon(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.tajweed_listen))
+                        Icon(AppIcons.Volume, stringResource(R.string.tajweed_listen))
                     }
                 }
                 Hairline(Modifier.padding(horizontal = AppTheme.spacing.gutter, vertical = 6.dp))

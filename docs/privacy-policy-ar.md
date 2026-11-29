@@ -32,4 +32,4 @@
 
 ## التواصل
 
-للأسئلة والبلاغات: github.com/MMF/AlMushaf (Issues).
+للأسئلة والبلاغات: almushaf.app@gmail.com، أو github.com/MMF/AlMushaf (Issues).

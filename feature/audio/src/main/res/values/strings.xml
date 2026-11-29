@@ -46,7 +46,7 @@
     <string name="audio_delete_all">Delete downloads (%1$s)</string>
     <string name="audio_delete_confirm_title">Delete downloads?</string>
     <string name="audio_delete_confirm_body">All downloaded surahs of %1$s will be removed from this device.</string>
-    <string name="audio_downloads_empty">Nothing downloaded yet. Open a reciter and tap the download icon next to a surah.</string>
+    <string name="audio_downloads_empty">Open a reciter and tap the download icon next to a surah.</string>
     <string name="audio_queue">In progress (%1$s)</string>
     <string name="audio_pause_downloads">Pause</string>
     <string name="audio_resume">Resume</string>
@@ -70,4 +70,5 @@
     <string name="audio_ayah_of">Ayah %1$s of %2$s</string>
     <string name="audio_collapse">Close the player</string>
     <string name="audio_options">Listening</string>
+    <string name="audio_downloads_empty_title">Nothing downloaded yet</string>
 </resources>

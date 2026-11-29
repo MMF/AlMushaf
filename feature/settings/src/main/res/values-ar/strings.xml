@@ -97,7 +97,7 @@
     <string name="privacy_changes_title">تغييرات هذه السياسة</string>
     <string name="privacy_changes_body">إذا تغيّر ما يحفظه التطبيق أو يرسله، فستُحدَّث هذه الصفحة في الإصدار نفسه ويتغيّر التاريخ أعلاه.</string>
     <string name="privacy_contact_title">التواصل</string>
-    <string name="privacy_contact_body">للأسئلة والبلاغات: github.com/MMF/AlMushaf (Issues).</string>
+    <string name="privacy_contact_body">للأسئلة والبلاغات: almushaf.app@gmail.com، أو github.com/MMF/AlMushaf (Issues).</string>
     <string name="settings_car">السيارة</string>
     <string name="privacy_bluetooth_title">البلوتوث (اختياري)</string>
     <string name="privacy_bluetooth_body">فقط إذا اخترت جهاز بلوتوث على أنه سيارتك من الإعدادات: يطلب التطبيق إذن البلوتوث لعرض أجهزتك المقترنة، ويحفظ الجهاز الذي تختاره ليعرض وضع السيارة عند اتصاله. اسم الجهاز وعنوانه يبقيان على هاتفك. أما الاستماع في السيارة عبر Android Auto فيتولاه تطبيق Android Auto على هاتفك.</string>

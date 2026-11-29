@@ -1,5 +1,6 @@
 package com.mfouad.almushaf.feature.memorize
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,10 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -80,11 +77,11 @@ fun MemorizeScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.memo_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(DesignR.string.common_back)) }
+                    IconButton(onClick = onBack) { Icon(AppIcons.ArrowBack, stringResource(DesignR.string.common_back)) }
                 },
                 actions = {
                     IconButton(onClick = { adding = true }, modifier = Modifier.testTag("memo_add")) {
-                        Icon(Icons.Outlined.Add, stringResource(R.string.memo_add_surah))
+                        Icon(AppIcons.Add, stringResource(R.string.memo_add_surah))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
@@ -155,7 +152,7 @@ fun MemorizeScreen(
                         )
                     }
                     IconButton(onClick = { viewModel.removeSurah(p.surah) }) {
-                        Icon(Icons.Outlined.DeleteOutline, stringResource(R.string.memo_remove_surah))
+                        Icon(AppIcons.Delete, stringResource(R.string.memo_remove_surah))
                     }
                 }
             }

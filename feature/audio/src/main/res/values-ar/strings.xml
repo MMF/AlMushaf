@@ -46,7 +46,7 @@
     <string name="audio_delete_all">حذف التحميلات (%1$s)</string>
     <string name="audio_delete_confirm_title">حذف التحميلات؟</string>
     <string name="audio_delete_confirm_body">ستُحذف جميع السور المحمّلة للقارئ %1$s من هذا الجهاز.</string>
-    <string name="audio_downloads_empty">لا توجد تحميلات بعد. افتح قارئًا واضغط أيقونة التحميل بجوار السورة.</string>
+    <string name="audio_downloads_empty">افتح قارئًا واضغط أيقونة التحميل بجوار السورة.</string>
     <string name="audio_queue">قيد التحميل (%1$s)</string>
     <string name="audio_pause_downloads">إيقاف مؤقت</string>
     <string name="audio_resume">استئناف</string>
@@ -70,4 +70,5 @@
     <string name="audio_ayah_of">الآية %1$s من %2$s</string>
     <string name="audio_collapse">إغلاق المشغّل</string>
     <string name="audio_options">الاستماع</string>
+    <string name="audio_downloads_empty_title">لا تحميلات بعد</string>
 </resources>

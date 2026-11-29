@@ -1,5 +1,6 @@
 package com.mfouad.almushaf.feature.onboarding
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,9 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -199,7 +197,7 @@ private fun Choice(title: String, detail: String?, selected: Boolean, tag: Strin
             }
         }
         Icon(
-            if (selected) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
+            if (selected) AppIcons.CheckCircle else AppIcons.Circle,
             null,
             tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
         )

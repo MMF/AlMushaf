@@ -1,5 +1,7 @@
 package com.mfouad.almushaf.feature.index
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
+import com.mfouad.almushaf.core.designsystem.AppFilterChip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -16,17 +18,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -72,7 +66,7 @@ internal fun BookmarksTab(
 
     if (data.bookmarks.isEmpty() && data.notes.isEmpty()) {
         EmptyState(
-            icon = { Icon(Icons.Outlined.BookmarkBorder, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+            icon = { Icon(AppIcons.Bookmark, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             title = stringResource(R.string.index_bookmarks_empty_title),
             body = stringResource(R.string.index_bookmarks_empty_body),
         )
@@ -86,20 +80,20 @@ internal fun BookmarksTab(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                FilterChip(
+                AppFilterChip(
                     selected = folderFilter == null,
                     onClick = { folderFilter = null },
                     label = { Text(stringResource(R.string.index_bookmarks_all)) },
                 )
                 data.folders.forEach { folder ->
-                    FilterChip(
+                    AppFilterChip(
                         selected = folderFilter == folder.id,
                         onClick = { folderFilter = if (folderFilter == folder.id) null else folder.id },
                         label = { Text(folder.name) },
                     )
                 }
                 IconButton(onClick = { showNewFolder = true }, modifier = Modifier.testTag("new_folder")) {
-                    Icon(Icons.Outlined.Add, stringResource(R.string.index_folder_new))
+                    Icon(AppIcons.Add, stringResource(R.string.index_folder_new))
                 }
             }
         }
@@ -115,7 +109,7 @@ internal fun BookmarksTab(
                     },
                     modifier = Modifier.padding(horizontal = AppTheme.spacing.md),
                 ) {
-                    Icon(Icons.Outlined.DeleteOutline, null)
+                    Icon(AppIcons.Delete, null)
                     Text(stringResource(R.string.index_folder_delete), Modifier.padding(start = 8.dp))
                 }
             }
@@ -141,7 +135,7 @@ internal fun BookmarksTab(
                         Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(start = AppTheme.spacing.gutter, end = 4.dp, top = 10.dp, bottom = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Outlined.EditNote, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(AppIcons.Note, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                             Text(
                                 stringResource(DesignR.string.common_surah_ayah, row.surah.displayName(), localizedNumber(row.note.ayah.ayah)),
@@ -156,7 +150,7 @@ internal fun BookmarksTab(
                             )
                         }
                         IconButton(onClick = { viewModel.deleteNote(row.note.ayah) }) {
-                            Icon(Icons.Outlined.DeleteOutline, stringResource(DesignR.string.common_delete))
+                            Icon(AppIcons.Delete, stringResource(DesignR.string.common_delete))
                         }
                     }
                     Hairline(Modifier.padding(start = 58.dp))
@@ -212,7 +206,7 @@ private fun BookmarkItem(
             Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(start = AppTheme.spacing.gutter, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Filled.Bookmark, null, tint = MarkerColors.bookmark(b.color), modifier = Modifier.size(28.dp))
+            Icon(AppIcons.BookmarkFilled, null, tint = MarkerColors.bookmark(b.color), modifier = Modifier.size(28.dp))
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                 Text(
                     text = if (b.isPage) {
@@ -237,7 +231,7 @@ private fun BookmarkItem(
             }
             Box {
                 IconButton(onClick = { menu = true }, modifier = Modifier.testTag("bookmark_menu_${b.id}")) {
-                    Icon(Icons.Outlined.MoreVert, stringResource(R.string.index_bookmark_options))
+                    Icon(AppIcons.More, stringResource(R.string.index_bookmark_options))
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     Row(Modifier.padding(horizontal = 8.dp)) {
@@ -254,7 +248,7 @@ private fun BookmarkItem(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
-                                    if (b.color == i) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                                    if (b.color == i) AppIcons.BookmarkFilled else AppIcons.Bookmark,
                                     label, tint = color,
                                 )
                             }
@@ -281,7 +275,7 @@ private fun BookmarkItem(
                     }
                     DropdownMenuItem(
                         text = { Text(stringResource(DesignR.string.common_delete)) },
-                        leadingIcon = { Icon(Icons.Outlined.DeleteOutline, null) },
+                        leadingIcon = { Icon(AppIcons.Delete, null) },
                         onClick = {
                             viewModel.deleteBookmark(b.id)
                             menu = false

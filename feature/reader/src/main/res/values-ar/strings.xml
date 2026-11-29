@@ -78,4 +78,5 @@
     <string name="tajweed_legend_silent">ما لا يُلفظ (إدغام، همزة وصل)</string>
     <string name="tajweed_legend_qalqalah">قلقلة</string>
     <string name="tajweed_legend_tafkhim">تفخيم</string>
+    <string name="reader_page_slider">شريط الصفحات</string>
 </resources>

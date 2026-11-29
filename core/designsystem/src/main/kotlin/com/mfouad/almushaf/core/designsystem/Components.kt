@@ -207,3 +207,142 @@ fun Hairline(modifier: Modifier = Modifier) {
 fun Skeleton(modifier: Modifier = Modifier) {
     Box(modifier.clip(MaterialTheme.shapes.small).background(AppTheme.colors.raised))
 }
+
+/**
+ * The top bar of a screen opened from another: a back arrow, the title in the display face,
+ * and room for actions. Sits on the page's own background.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun AppTopBar(
+    title: String,
+    onBack: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    androidx.compose.material3.TopAppBar(
+        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        modifier = modifier,
+        navigationIcon = {
+            if (onBack != null) {
+                androidx.compose.material3.IconButton(onClick = onBack) {
+                    androidx.compose.material3.Icon(AppIcons.ArrowBack, androidx.compose.ui.res.stringResource(R.string.common_back))
+                }
+            }
+        },
+        actions = actions,
+        colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+            containerColor = AppTheme.colors.background,
+            scrolledContainerColor = AppTheme.colors.background,
+            titleContentColor = AppTheme.colors.text,
+            navigationIconContentColor = AppTheme.colors.text,
+            actionIconContentColor = AppTheme.colors.text,
+        ),
+    )
+}
+
+/**
+ * One of a set of choices, as a pill: the app's brown when it is the one chosen, a quiet fill
+ * otherwise. Takes what Material's filter chip takes, so it can stand in for one.
+ */
+@Composable
+fun AppFilterChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
+) {
+    val colors = AppTheme.colors
+    androidx.compose.material3.FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = label,
+        modifier = modifier,
+        enabled = enabled,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        shape = CircleShape,
+        border = null,
+        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+            containerColor = colors.raised,
+            labelColor = colors.text,
+            iconColor = colors.textSecondary,
+            selectedContainerColor = colors.primary,
+            selectedLabelColor = colors.onPrimary,
+            selectedLeadingIconColor = colors.onPrimary,
+            selectedTrailingIconColor = colors.onPrimary,
+        ),
+    )
+}
+
+/** An action offered as a pill, in the same family as [AppFilterChip]. */
+@Composable
+fun AppAssistChip(
+    onClick: () -> Unit,
+    label: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
+) {
+    val colors = AppTheme.colors
+    androidx.compose.material3.AssistChip(
+        onClick = onClick,
+        label = label,
+        modifier = modifier,
+        enabled = enabled,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        shape = CircleShape,
+        border = null,
+        colors = androidx.compose.material3.AssistChipDefaults.assistChipColors(
+            containerColor = colors.raised,
+            labelColor = colors.text,
+            leadingIconContentColor = colors.primary,
+            trailingIconContentColor = colors.textSecondary,
+        ),
+    )
+}
+
+/**
+ * What a screen shows when it has nothing yet: a symbol on a soft field, a line saying so, a
+ * quieter line saying what would put something here, and optionally the action that does.
+ */
+@Composable
+fun EmptyState(
+    icon: ImageVector,
+    title: String,
+    modifier: Modifier = Modifier,
+    body: String? = null,
+    action: @Composable (() -> Unit)? = null,
+) {
+    Column(
+        modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.xl, vertical = AppTheme.spacing.xxl),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        IconDisc(icon, size = 72.dp)
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            color = AppTheme.colors.text,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.padding(top = AppTheme.spacing.lg),
+        )
+        if (body != null) {
+            Text(
+                body,
+                style = MaterialTheme.typography.bodyMedium,
+                color = AppTheme.colors.textSecondary,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.padding(top = AppTheme.spacing.xs),
+            )
+        }
+        if (action != null) {
+            Box(Modifier.padding(top = AppTheme.spacing.lg)) { action() }
+        }
+    }
+}
+

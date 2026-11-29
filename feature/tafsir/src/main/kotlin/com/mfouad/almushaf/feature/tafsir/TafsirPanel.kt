@@ -1,5 +1,6 @@
 package com.mfouad.almushaf.feature.tafsir
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
@@ -18,14 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.CompareArrows
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.TextDecrease
-import androidx.compose.material.icons.outlined.TextIncrease
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -172,13 +165,13 @@ fun TafsirPanel(
                 modifier = Modifier.weight(1f).semantics { heading() }.testTag("tafsir_reference"),
             )
             IconButton(onClick = viewModel::previous, modifier = Modifier.testTag("tafsir_previous")) {
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, stringResource(R.string.tafsir_previous_ayah))
+                Icon(AppIcons.ChevronBack, stringResource(R.string.tafsir_previous_ayah))
             }
             IconButton(onClick = viewModel::next, modifier = Modifier.testTag("tafsir_next")) {
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, stringResource(R.string.tafsir_next_ayah))
+                Icon(AppIcons.ChevronForward, stringResource(R.string.tafsir_next_ayah))
             }
             if (onClose != null) {
-                IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, stringResource(DesignR.string.common_close)) }
+                IconButton(onClick = onClose) { Icon(AppIcons.Close, stringResource(DesignR.string.common_close)) }
             }
         }
         androidx.compose.animation.AnimatedVisibility(visible = showAyah) {
@@ -198,10 +191,10 @@ fun TafsirPanel(
         ) {
             state.primary?.let { PackPicker(it.pack, viewModel.packs, "tafsir_pick_primary", onPick = { p -> p?.let(viewModel::selectPrimary) }) }
             IconButton(onClick = { viewModel.setFontScale(state.fontScale - 0.1f) }) {
-                Icon(Icons.Outlined.TextDecrease, stringResource(R.string.tafsir_smaller_text))
+                Icon(AppIcons.TextSmaller, stringResource(R.string.tafsir_smaller_text))
             }
             IconButton(onClick = { viewModel.setFontScale(state.fontScale + 0.1f) }) {
-                Icon(Icons.Outlined.TextIncrease, stringResource(R.string.tafsir_larger_text))
+                Icon(AppIcons.TextLarger, stringResource(R.string.tafsir_larger_text))
             }
             TextButton(onClick = onManageLibrary, modifier = Modifier.testTag("tafsir_manage")) { Text(stringResource(R.string.tafsir_manage)) }
         }
@@ -251,7 +244,7 @@ private fun PackPicker(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(selected.displayName(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            Icon(Icons.Outlined.ExpandMore, null, tint = MaterialTheme.colorScheme.primary)
+            Icon(AppIcons.ChevronDown, null, tint = MaterialTheme.colorScheme.primary)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (allowNone) {

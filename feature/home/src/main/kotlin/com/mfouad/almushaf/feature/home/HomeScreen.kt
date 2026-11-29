@@ -82,6 +82,8 @@ import com.mfouad.almushaf.core.designsystem.sharedSurface
 import com.mfouad.almushaf.core.designsystem.staggeredEnter
 import com.mfouad.almushaf.core.model.ReadingSummary
 import com.mfouad.almushaf.core.mushaf.MushafPage
+import com.mfouad.almushaf.core.mushaf.MushafTypefaces
+import com.mfouad.almushaf.core.designsystem.isArabicUi
 import java.util.Date
 import com.mfouad.almushaf.core.designsystem.R as DesignR
 
@@ -120,6 +122,7 @@ fun HomeScreen(
                 place = state.lastRead,
                 pageCount = state.pageCount,
                 miniature = miniature,
+                nameFont = remember { FontFamily(viewModel.surahNameTypeface) },
                 onClick = onContinue,
                 modifier = Modifier.padding(horizontal = spacing.gutter).padding(top = spacing.sm).staggeredEnter(stagger, 0),
             )
@@ -225,6 +228,7 @@ private fun ContinueCard(
     place: ReadingPlace?,
     pageCount: Int,
     miniature: PageMiniature?,
+    nameFont: FontFamily,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -258,13 +262,25 @@ private fun ContinueCard(
                     color = colors.heroGold,
                 )
                 Spacer(Modifier.height(AppTheme.spacing.xs))
-                Text(
-                    text = place?.surah?.displayName() ?: stringResource(R.string.home_start_title),
-                    style = MaterialTheme.typography.displaySmall,
-                    color = colors.onHero,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                val name = place?.surah?.displayName() ?: stringResource(R.string.home_start_title)
+                if (isArabicUi()) {
+                    // In Arabic the name is in the mushaf's own calligraphy, as in the index;
+                    // the plain name is what TalkBack reads.
+                    Text(
+                        text = MushafTypefaces.surahNameGlyph(place?.surah?.number ?: 1),
+                        style = TextStyle(fontFamily = nameFont, fontSize = 46.sp, lineHeight = 58.sp, color = colors.onHero),
+                        maxLines = 1,
+                        modifier = Modifier.semantics { contentDescription = name },
+                    )
+                } else {
+                    Text(
+                        text = name,
+                        style = MaterialTheme.typography.displaySmall,
+                        color = colors.onHero,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Text(
                     text = if (place != null) {
                         stringResource(DesignR.string.common_page, localizedNumber(place.page)) + "  ·  " +

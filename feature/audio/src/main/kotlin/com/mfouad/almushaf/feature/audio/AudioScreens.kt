@@ -1,5 +1,7 @@
 package com.mfouad.almushaf.feature.audio
 
+import androidx.compose.foundation.background
+import com.mfouad.almushaf.core.designsystem.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,17 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DownloadDone
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Downloading
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -98,18 +89,20 @@ fun RecitersScreen(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.audio_title)) },
-                actions = {
-                    IconButton(onClick = onOpenDownloads, modifier = Modifier.testTag("open_downloads")) {
-                        Icon(
-                            if (state.pending > 0) Icons.Outlined.Downloading else Icons.Outlined.Download,
-                            stringResource(R.string.audio_downloads),
-                        )
+            com.mfouad.almushaf.core.designsystem.ScreenHeader(title = stringResource(R.string.audio_title)) {
+                IconButton(onClick = onOpenDownloads, modifier = Modifier.testTag("open_downloads")) {
+                    Box {
+                        Icon(AppIcons.Download, stringResource(R.string.audio_downloads), tint = AppTheme.colors.text)
+                        // A gold dot while something is still coming down.
+                        if (state.pending > 0) {
+                            Box(
+                                Modifier.align(Alignment.TopEnd).size(8.dp)
+                                    .background(AppTheme.colors.gold, androidx.compose.foundation.shape.CircleShape),
+                            )
+                        }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-            )
+                }
+            }
         },
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding).testTag("reciter_list"), contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -142,7 +135,7 @@ fun RecitersScreen(
                             )
                         }
                         if (row.selected) {
-                            Icon(Icons.Filled.CheckCircle, stringResource(R.string.audio_default_reciter), tint = MaterialTheme.colorScheme.primary)
+                            Icon(AppIcons.CheckCircle, stringResource(R.string.audio_default_reciter), tint = MaterialTheme.colorScheme.primary)
                         }
                     }
                     Hairline(Modifier.padding(start = AppTheme.spacing.gutter))
@@ -183,12 +176,12 @@ fun ReciterScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(DesignR.string.common_back)) }
+                    IconButton(onClick = onBack) { Icon(AppIcons.ArrowBack, stringResource(DesignR.string.common_back)) }
                 },
                 actions = {
                     Box {
                         IconButton(onClick = { menu = true }, modifier = Modifier.testTag("reciter_menu")) {
-                            Icon(Icons.Outlined.MoreVert, stringResource(R.string.audio_download_options))
+                            Icon(AppIcons.More, stringResource(R.string.audio_download_options))
                         }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(
@@ -235,7 +228,7 @@ fun ReciterScreen(
                     ) {
                         if (nowPlaying) {
                             Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Filled.GraphicEq, stringResource(R.string.audio_now_playing), tint = MaterialTheme.colorScheme.primary)
+                                Icon(AppIcons.Playing, stringResource(R.string.audio_now_playing), tint = MaterialTheme.colorScheme.primary)
                             }
                         } else {
                             NumberBadge(localizedNumber(row.surah.number))
@@ -313,19 +306,19 @@ private fun DownloadButton(row: SurahAudioRow, onDownload: () -> Unit, onDelete:
     val tag = Modifier.testTag("download_${row.surah.number}")
     when (row.download?.state) {
         null -> IconButton(onClick = onDownload, modifier = tag) {
-            Icon(Icons.Outlined.Download, stringResource(R.string.audio_download), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(AppIcons.Download, stringResource(R.string.audio_download), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         DownloadState.DONE -> IconButton(onClick = onDelete, modifier = tag) {
-            Icon(Icons.Filled.DownloadDone, stringResource(R.string.audio_delete_download), tint = MaterialTheme.colorScheme.primary)
+            Icon(AppIcons.Downloaded, stringResource(R.string.audio_delete_download), tint = MaterialTheme.colorScheme.primary)
         }
         DownloadState.FAILED -> IconButton(onClick = onDownload, modifier = tag) {
-            Icon(Icons.Outlined.ErrorOutline, stringResource(R.string.audio_retry), tint = MaterialTheme.colorScheme.error)
+            Icon(AppIcons.Error, stringResource(R.string.audio_retry), tint = MaterialTheme.colorScheme.error)
         }
         DownloadState.DOWNLOADING -> IconButton(onClick = onDelete, modifier = tag) {
             CircularProgressIndicator(progress = { row.download.fraction }, modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
         }
         DownloadState.QUEUED, DownloadState.PAUSED -> IconButton(onClick = onDelete, modifier = tag) {
-            Icon(Icons.Outlined.Downloading, stringResource(R.string.audio_cancel_download), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(AppIcons.Download, stringResource(R.string.audio_cancel_download), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -343,7 +336,7 @@ fun DownloadsScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.audio_downloads)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(DesignR.string.common_back)) }
+                    IconButton(onClick = onBack) { Icon(AppIcons.ArrowBack, stringResource(DesignR.string.common_back)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
@@ -352,11 +345,10 @@ fun DownloadsScreen(
         LazyColumn(Modifier.fillMaxSize().padding(padding).testTag("downloads"), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (state.queue.isEmpty() && state.storage.isEmpty()) {
                 item {
-                    Text(
-                        stringResource(R.string.audio_downloads_empty),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(AppTheme.spacing.gutter),
+                    com.mfouad.almushaf.core.designsystem.EmptyState(
+                        icon = AppIcons.Download,
+                        title = stringResource(R.string.audio_downloads_empty_title),
+                        body = stringResource(R.string.audio_downloads_empty),
                     )
                 }
             }
@@ -401,7 +393,7 @@ fun DownloadsScreen(
                             }
                         }
                         IconButton(onClick = { viewModel.cancel(row) }) {
-                            Icon(Icons.Outlined.Close, stringResource(R.string.audio_cancel_download))
+                            Icon(AppIcons.Close, stringResource(R.string.audio_cancel_download))
                         }
                     }
                     Hairline(Modifier.padding(start = AppTheme.spacing.gutter))
@@ -432,7 +424,7 @@ fun DownloadsScreen(
                             )
                         }
                         IconButton(onClick = { viewModel.deleteReciter(row.reciter.id) }) {
-                            Icon(Icons.Outlined.DeleteOutline, stringResource(DesignR.string.common_delete))
+                            Icon(AppIcons.Delete, stringResource(DesignR.string.common_delete))
                         }
                     }
                     Hairline(Modifier.padding(start = AppTheme.spacing.gutter))

@@ -303,6 +303,9 @@ fun ReaderScreen(
                         pageCount = state.mushaf.pageCount,
                         readerMode = prefs.readerMode,
                         onPageSelected = { jumpToPage = it },
+                        juzStartPages = remember(state.pages) {
+                            state.pages.groupBy { it.juz }.toSortedMap().values.map { inJuz -> inJuz.minOf { it.page } }
+                        },
                         navBar = navBar,
                     )
                   }

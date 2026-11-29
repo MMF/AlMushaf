@@ -1,5 +1,6 @@
 package com.mfouad.almushaf.feature.memorize
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,10 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -71,7 +68,7 @@ private fun SessionScaffold(title: String, progress: String, onBack: () -> Unit,
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(DesignR.string.common_back)) }
+                    IconButton(onClick = onBack) { Icon(AppIcons.ArrowBack, stringResource(DesignR.string.common_back)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
@@ -93,7 +90,7 @@ private fun QuranText(text: String, font: FontFamily, modifier: Modifier = Modif
 @Composable
 private fun Finished(title: String, body: String, onBack: () -> Unit, extra: @Composable () -> Unit = {}) {
     Column(Modifier.fillMaxSize().padding(40.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(Icons.Filled.CheckCircle, null, tint = AppTheme.extra.gold, modifier = Modifier.size(48.dp))
+        Icon(AppIcons.CheckCircle, null, tint = AppTheme.extra.gold, modifier = Modifier.size(48.dp))
         Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp).testTag("session_finished"))
         Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp, bottom = 20.dp))
         extra()
@@ -134,7 +131,7 @@ fun ReviewScreen(onBack: () -> Unit, viewModel: ReviewViewModel = hiltViewModel(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        IconButton(onClick = viewModel::listen) { Icon(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.memo_listen)) }
+                        IconButton(onClick = viewModel::listen) { Icon(AppIcons.Volume, stringResource(R.string.memo_listen)) }
                     }
                     if (state.revealed) {
                         QuranText(state.ayat.joinToString(" ") { it.text }, font, Modifier.padding(top = 16.dp).testTag("review_text"))

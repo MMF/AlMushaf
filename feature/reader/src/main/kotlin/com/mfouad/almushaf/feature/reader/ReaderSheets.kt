@@ -1,5 +1,6 @@
 package com.mfouad.almushaf.feature.reader
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -20,18 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Repeat
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.material3.AlertDialog
@@ -151,23 +140,23 @@ internal fun AyahActionsSheet(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                ActionButton(Icons.Outlined.PlayArrow, stringResource(R.string.reader_action_play), tag = "action_play") {
+                ActionButton(AppIcons.Play, stringResource(R.string.reader_action_play), tag = "action_play") {
                     viewModel.playFrom(selected.key)
                 }
                 // Sharing is used often: it stays in view without scrolling the row.
-                ActionButton(Icons.Outlined.Share, stringResource(R.string.reader_action_share), tag = "action_share", onClick = onShare)
-                ActionButton(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.reader_action_tafsir), tag = "action_tafsir", onClick = onTafsir)
+                ActionButton(AppIcons.Share, stringResource(R.string.reader_action_share), tag = "action_share", onClick = onShare)
+                ActionButton(AppIcons.Mushaf, stringResource(R.string.reader_action_tafsir), tag = "action_tafsir", onClick = onTafsir)
                 ActionButton(
-                    icon = if (selected.bookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                    icon = if (selected.bookmarked) AppIcons.BookmarkFilled else AppIcons.Bookmark,
                     label = stringResource(if (selected.bookmarked) R.string.reader_action_bookmarked else R.string.reader_action_bookmark),
                     tint = if (selected.bookmarked) AppTheme.extra.gold else MaterialTheme.colorScheme.onSurface,
                     tag = "action_bookmark",
                     onClick = viewModel::toggleAyahBookmark,
                 )
-                ActionButton(Icons.Outlined.EditNote, stringResource(R.string.reader_action_note), tag = "action_note") {
+                ActionButton(AppIcons.Note, stringResource(R.string.reader_action_note), tag = "action_note") {
                     viewModel.editNote(true)
                 }
-                ActionButton(Icons.Outlined.ContentCopy, stringResource(R.string.reader_action_copy), tag = "action_copy") {
+                ActionButton(AppIcons.Copy, stringResource(R.string.reader_action_copy), tag = "action_copy") {
                     scope.launch {
                         viewModel.shareText(selected.key)?.let { ayah ->
                             ShareUtils.copy(context, ShareUtils.format(ayah, selected.surahName?.nameArabic.orEmpty(), selected.key.ayah))
@@ -196,7 +185,7 @@ internal fun AyahActionsSheet(
                 }
                 if (selected.highlight != null) {
                     TextButton(onClick = { viewModel.setHighlight(null) }) {
-                        Icon(Icons.Outlined.Close, null, Modifier.size(18.dp))
+                        Icon(AppIcons.Close, null, Modifier.size(18.dp))
                         Text(stringResource(R.string.reader_highlight_clear), Modifier.padding(start = 4.dp))
                     }
                 }
@@ -262,7 +251,7 @@ private fun Swatch(
         ) {
             if (selected) {
                 Icon(
-                    Icons.Filled.Check, null,
+                    AppIcons.Check, null,
                     tint = if (color.luminanceApprox() > 0.5f) Color(0xFF1C1B17) else Color.White,
                     modifier = Modifier.size(18.dp),
                 )

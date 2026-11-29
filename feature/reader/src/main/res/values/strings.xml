@@ -79,4 +79,5 @@
     <string name="tajweed_legend_silent">Not pronounced (idgham, hamzat al-wasl)</string>
     <string name="tajweed_legend_qalqalah">Qalqalah</string>
     <string name="tajweed_legend_tafkhim">Tafkhim (heavy letters)</string>
+    <string name="reader_page_slider">Page slider</string>
 </resources>

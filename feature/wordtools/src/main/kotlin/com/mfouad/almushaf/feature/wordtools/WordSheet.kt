@@ -1,5 +1,7 @@
 package com.mfouad.almushaf.feature.wordtools
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
+import com.mfouad.almushaf.core.designsystem.AppAssistChip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
@@ -18,9 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -144,10 +143,10 @@ fun WordContent(
                 }
                 if (word.rootOccurrences > state.occurrences.size) {
                     item(key = "occ_more") {
-                        AssistChip(
+                        AppAssistChip(
                             onClick = { onSearchRoot(root) },
                             label = { Text(stringResource(R.string.word_all_occurrences)) },
-                            leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(18.dp)) },
+                            leadingIcon = { Icon(AppIcons.Search, null, Modifier.size(18.dp)) },
                             modifier = Modifier.padding(horizontal = AppTheme.spacing.gutter, vertical = 12.dp),
                         )
                     }
@@ -234,7 +233,7 @@ private fun Topics(state: WordUiState, onOpen: (com.mfouad.almushaf.core.data.To
         SectionLabel(stringResource(R.string.word_topics))
         FlowRow(Modifier.padding(horizontal = AppTheme.spacing.gutter), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             state.topics.forEach { topic ->
-                AssistChip(onClick = { onOpen(topic) }, label = { Text(topic.name) })
+                AppAssistChip(onClick = { onOpen(topic) }, label = { Text(topic.name) })
             }
         }
         state.topicAyat?.let { open ->

@@ -1,5 +1,7 @@
 package com.mfouad.almushaf.feature.reminders
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
+import com.mfouad.almushaf.core.designsystem.AppAssistChip
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -19,13 +21,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -163,7 +161,7 @@ fun RemindersScreen(onBack: () -> Unit, viewModel: RemindersViewModel = hiltView
             TopAppBar(
                 title = { Text(stringResource(R.string.reminders_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(DesignR.string.common_back)) }
+                    IconButton(onClick = onBack) { Icon(AppIcons.ArrowBack, stringResource(DesignR.string.common_back)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
@@ -211,7 +209,7 @@ fun RemindersScreen(onBack: () -> Unit, viewModel: RemindersViewModel = hiltView
                             modifier = Modifier.testTag("reminder_switch_${reminder.type.name}"),
                         )
                         IconButton(onClick = { viewModel.delete(reminder.id) }) {
-                            Icon(Icons.Outlined.DeleteOutline, stringResource(DesignR.string.common_delete))
+                            Icon(AppIcons.Delete, stringResource(DesignR.string.common_delete))
                         }
                     }
                     Hairline(Modifier.padding(start = AppTheme.spacing.gutter))
@@ -227,7 +225,7 @@ fun RemindersScreen(onBack: () -> Unit, viewModel: RemindersViewModel = hiltView
                     ) {
                         // A plan's reminders are set on the plan's own screen, not added bare from here.
                         ReminderType.entries.filter { it != ReminderType.PLAN }.forEach { type ->
-                            AssistChip(
+                            AppAssistChip(
                                 onClick = {
                                     ensureNotifications()
                                     viewModel.add(type)

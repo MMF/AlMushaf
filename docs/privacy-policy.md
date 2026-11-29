@@ -28,7 +28,7 @@ If the app ever changes what it stores or sends, this page will be updated in th
 
 ## Contact
 
-Questions and reports: github.com/MMF/AlMushaf (Issues).
+Questions and reports: almushaf.app@gmail.com, or github.com/MMF/AlMushaf (Issues).
 
 ---
 

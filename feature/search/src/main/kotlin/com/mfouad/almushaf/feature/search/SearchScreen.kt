@@ -1,5 +1,7 @@
 package com.mfouad.almushaf.feature.search
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
+import com.mfouad.almushaf.core.designsystem.AppFilterChip
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -26,16 +28,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.NearMe
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -108,11 +102,11 @@ fun SearchScreen(
             value = state.query,
             onValueChange = viewModel::setQuery,
             placeholder = { Text(stringResource(R.string.search_hint)) },
-            leadingIcon = { Icon(Icons.Outlined.Search, null) },
+            leadingIcon = { Icon(AppIcons.Search, null) },
             trailingIcon = {
                 Row {
                     if (state.query.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.setQuery("") }) { Icon(Icons.Outlined.Close, stringResource(R.string.search_clear)) }
+                        IconButton(onClick = { viewModel.setQuery("") }) { Icon(AppIcons.Close, stringResource(R.string.search_clear)) }
                     }
                     IconButton(
                         onClick = {
@@ -127,7 +121,7 @@ fun SearchScreen(
                             }
                         },
                         modifier = Modifier.testTag("search_voice"),
-                    ) { Icon(Icons.Outlined.Mic, stringResource(R.string.search_voice)) }
+                    ) { Icon(AppIcons.Mic, stringResource(R.string.search_voice)) }
                 }
             },
             singleLine = true,
@@ -186,7 +180,7 @@ fun SearchScreen(
                     val surah = state.surahs.getOrNull(key.surah - 1)
                     item(key = "reference") {
                         Shortcut(
-                            icon = { Icon(Icons.Outlined.NearMe, null, tint = MaterialTheme.colorScheme.primary) },
+                            icon = { Icon(AppIcons.Jump, null, tint = MaterialTheme.colorScheme.primary) },
                             title = stringResource(DesignR.string.common_surah_ayah, surah?.displayName().orEmpty(), localizedNumber(key.ayah)),
                             subtitle = stringResource(R.string.search_go_to),
                             tag = "search_reference",
@@ -195,7 +189,7 @@ fun SearchScreen(
                 }
                 items(results.surahs, key = { "s${it.number}" }) { surah ->
                     Shortcut(
-                        icon = { Icon(Icons.AutoMirrored.Outlined.MenuBook, null, tint = MaterialTheme.colorScheme.primary) },
+                        icon = { Icon(AppIcons.Mushaf, null, tint = MaterialTheme.colorScheme.primary) },
                         title = stringResource(DesignR.string.common_surah_name, surah.displayName()),
                         subtitle = pluralStringResource(DesignR.plurals.common_ayah_count, surah.ayahCount, localizedNumber(surah.ayahCount)),
                         tag = "search_surah_${surah.number}",
@@ -234,7 +228,7 @@ private fun Filters(state: SearchUiState, viewModel: SearchViewModel) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SearchScope.entries.forEach { scope ->
-            FilterChip(
+            AppFilterChip(
                 selected = state.scope == scope,
                 onClick = { viewModel.setScope(scope) },
                 label = {
@@ -266,7 +260,7 @@ private fun Filters(state: SearchUiState, viewModel: SearchViewModel) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SearchMode.entries.forEach { mode ->
-            FilterChip(
+            AppFilterChip(
                 selected = state.mode == mode,
                 onClick = { viewModel.setMode(mode) },
                 label = {
@@ -285,7 +279,7 @@ private fun Filters(state: SearchUiState, viewModel: SearchViewModel) {
         }
         Box {
             val selected = state.surahs.getOrNull(state.filter.surah - 1)
-            FilterChip(
+            AppFilterChip(
                 selected = selected != null,
                 onClick = { if (selected != null) viewModel.setFilter(state.filter.copy(surah = 0)) else surahMenu = true },
                 label = { Text(selected?.displayName() ?: stringResource(R.string.search_filter_surah)) },
@@ -305,7 +299,7 @@ private fun Filters(state: SearchUiState, viewModel: SearchViewModel) {
             }
         }
         Box {
-            FilterChip(
+            AppFilterChip(
                 selected = state.filter.juz > 0,
                 onClick = { if (state.filter.juz > 0) viewModel.setFilter(state.filter.copy(juz = 0)) else juzMenu = true },
                 label = {
@@ -328,7 +322,7 @@ private fun Filters(state: SearchUiState, viewModel: SearchViewModel) {
                 }
             }
         }
-        if (state.mode == SearchMode.TEXT) FilterChip(
+        if (state.mode == SearchMode.TEXT) AppFilterChip(
             selected = state.filter.exactPhrase,
             onClick = { viewModel.setFilter(state.filter.copy(exactPhrase = !state.filter.exactPhrase)) },
             label = { Text(stringResource(R.string.search_filter_exact)) },
@@ -341,7 +335,7 @@ private fun Filters(state: SearchUiState, viewModel: SearchViewModel) {
 private fun History(history: List<String>, onPick: (String) -> Unit, onForget: (String) -> Unit, onClear: () -> Unit) {
     if (history.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Icon(Icons.Outlined.Search, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(AppIcons.Search, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(R.string.search_empty_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
             Text(
                 stringResource(R.string.search_empty_body),
@@ -370,9 +364,9 @@ private fun History(history: List<String>, onPick: (String) -> Unit, onForget: (
                 Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(q) }.heightIn(min = 56.dp).padding(start = AppTheme.spacing.gutter, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Outlined.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(AppIcons.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(q, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(horizontal = 14.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                IconButton(onClick = { onForget(q) }) { Icon(Icons.Outlined.Close, stringResource(R.string.search_remove_recent)) }
+                IconButton(onClick = { onForget(q) }) { Icon(AppIcons.Close, stringResource(R.string.search_remove_recent)) }
             }
         }
     }

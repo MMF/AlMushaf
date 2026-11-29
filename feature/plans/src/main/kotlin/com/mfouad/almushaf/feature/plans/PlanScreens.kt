@@ -1,5 +1,7 @@
 package com.mfouad.almushaf.feature.plans
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
+import com.mfouad.almushaf.core.designsystem.AppFilterChip
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -13,19 +15,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Headphones
-import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
@@ -156,9 +149,9 @@ fun PlansHomeSection(
                                 !o.enabled -> FilledTonalButton(onClick = { viewModel.enable(o.plan.id) }, modifier = Modifier.testTag("plan_enable_${o.plan.id}")) {
                                     Text(stringResource(R.string.plans_enable))
                                 }
-                                o.doneToday -> Icon(Icons.Filled.CheckCircle, stringResource(R.string.plans_done_today), tint = MaterialTheme.colorScheme.primary)
+                                o.doneToday -> Icon(AppIcons.CheckCircle, stringResource(R.string.plans_done_today), tint = MaterialTheme.colorScheme.primary)
                                 o.streak > 0 -> Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Outlined.LocalFireDepartment, null, tint = AppTheme.extra.gold, modifier = Modifier.size(20.dp))
+                                    Icon(AppIcons.Streak, null, tint = AppTheme.extra.gold, modifier = Modifier.size(20.dp))
                                     Text(localizedNumber(o.streak), style = MaterialTheme.typography.titleSmall, color = AppTheme.extra.gold)
                                 }
                             }
@@ -170,7 +163,7 @@ fun PlansHomeSection(
                                     contentPadding = PaddingValues(horizontal = 14.dp),
                                     modifier = Modifier.testTag("plan_read_${o.plan.id}"),
                                 ) {
-                                    Icon(Icons.AutoMirrored.Outlined.MenuBook, null, Modifier.size(18.dp))
+                                    Icon(AppIcons.Mushaf, null, Modifier.size(18.dp))
                                     Text(stringResource(R.string.plans_read), Modifier.padding(start = 6.dp))
                                 }
                                 OutlinedButton(
@@ -181,7 +174,7 @@ fun PlansHomeSection(
                                     contentPadding = PaddingValues(horizontal = 14.dp),
                                     modifier = Modifier.testTag("plan_listen_${o.plan.id}"),
                                 ) {
-                                    Icon(Icons.Outlined.Headphones, null, Modifier.size(18.dp))
+                                    Icon(AppIcons.Headphones, null, Modifier.size(18.dp))
                                     Text(stringResource(R.string.plans_listen), Modifier.padding(start = 6.dp))
                                 }
                             }
@@ -233,7 +226,7 @@ fun PlanScreen(
         topBar = {
             TopAppBar(
                 title = { Text(o?.title().orEmpty()) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(DesignR.string.common_back)) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.ArrowBack, stringResource(DesignR.string.common_back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
@@ -258,7 +251,7 @@ fun PlanScreen(
                             Button(onClick = { viewModel.enable(planId) }, modifier = Modifier.testTag("plan_enable")) { Text(stringResource(R.string.plans_enable)) }
                         } else {
                             Button(onClick = { o.readingPage?.let(onRead) }, modifier = Modifier.testTag("plan_read")) {
-                                Icon(Icons.AutoMirrored.Outlined.MenuBook, null, Modifier.size(18.dp))
+                                Icon(AppIcons.Mushaf, null, Modifier.size(18.dp))
                                 Text(stringResource(R.string.plans_read), Modifier.padding(start = 6.dp))
                             }
                             FilledTonalButton(
@@ -268,7 +261,7 @@ fun PlanScreen(
                                 },
                                 modifier = Modifier.testTag("plan_listen"),
                             ) {
-                                Icon(Icons.Outlined.Headphones, null, Modifier.size(18.dp))
+                                Icon(AppIcons.Headphones, null, Modifier.size(18.dp))
                                 Text(stringResource(R.string.plans_listen), Modifier.padding(start = 6.dp))
                             }
                         }
@@ -281,7 +274,7 @@ fun PlanScreen(
                         Section(stringResource(R.string.plans_pace)) {
                             Chips {
                                 listOf(RamadanPace.ONE_KHATMAH to R.string.plans_pace_one, RamadanPace.TWO_KHATMAT to R.string.plans_pace_two, RamadanPace.CUSTOM to R.string.plans_pace_custom).forEach { (pace, label) ->
-                                    FilterChip(
+                                    AppFilterChip(
                                         selected = state.ramadanPace == pace,
                                         onClick = { viewModel.update(state.copy(ramadanPace = pace)) },
                                         label = { Text(stringResource(label)) },
@@ -316,7 +309,7 @@ fun PlanScreen(
                             )
                             Chips {
                                 listOf(-1 to R.string.plans_moon_earlier, 0 to R.string.plans_moon_calendar, 1 to R.string.plans_moon_later).forEach { (shift, label) ->
-                                    FilterChip(
+                                    AppFilterChip(
                                         selected = state.moonAdjustment == shift,
                                         onClick = { viewModel.update(state.copy(moonAdjustment = shift)) },
                                         label = { Text(stringResource(label)) },
@@ -333,7 +326,7 @@ fun PlanScreen(
                             val current = state.repeatOverride ?: o.plan.segments.maxOf { it.repeat }
                             Chips {
                                 listOf(1, 3, 7).forEach { n ->
-                                    FilterChip(
+                                    AppFilterChip(
                                         selected = current == n,
                                         onClick = { viewModel.update(state.copy(repeatOverride = n)) },
                                         label = { Text(if (n == 1) stringResource(R.string.plans_repeat_once) else stringResource(R.string.plans_repeat_times, localizedNumber(n))) },
@@ -362,7 +355,7 @@ fun PlanScreen(
                                     label = { Text(formatTime(minutes)) },
                                     trailingIcon = {
                                         Icon(
-                                            Icons.Outlined.Close, stringResource(R.string.plans_remove_reminder),
+                                            AppIcons.Close, stringResource(R.string.plans_remove_reminder),
                                             Modifier.size(18.dp),
                                         )
                                     },
@@ -370,7 +363,7 @@ fun PlanScreen(
                                 )
                             }
                             TextButton(onClick = { editing = state.reminderTimes.size }, modifier = Modifier.testTag("reminder_add")) {
-                                Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))
+                                Icon(AppIcons.Add, null, Modifier.size(18.dp))
                                 Text(stringResource(R.string.plans_add_reminder), Modifier.padding(start = 4.dp))
                             }
                         }

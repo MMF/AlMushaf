@@ -1,5 +1,6 @@
 package com.mfouad.almushaf.feature.reader
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
@@ -7,11 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.outlined.SwipeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -64,7 +60,7 @@ internal fun AutoScrollControl(
                 run {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { onLevel(AutoScrollSpeed.slower(level)) }, enabled = level > AutoScrollSpeed.MIN_LEVEL, modifier = Modifier.testTag("auto_scroll_slower")) {
-                            Icon(Icons.Filled.Remove, stringResource(R.string.reader_auto_scroll_slower))
+                            Icon(AppIcons.Minus, stringResource(R.string.reader_auto_scroll_slower))
                         }
                         val label = stringResource(R.string.reader_auto_scroll_level, localizedNumber(level), localizedNumber(AutoScrollSpeed.MAX_LEVEL))
                         Text(
@@ -74,15 +70,15 @@ internal fun AutoScrollControl(
                             modifier = Modifier.widthIn(min = 28.dp).semantics { contentDescription = label }.testTag("auto_scroll_level"),
                         )
                         IconButton(onClick = { onLevel(AutoScrollSpeed.faster(level)) }, enabled = level < AutoScrollSpeed.MAX_LEVEL, modifier = Modifier.testTag("auto_scroll_faster")) {
-                            Icon(Icons.Filled.Add, stringResource(R.string.reader_auto_scroll_faster))
+                            Icon(AppIcons.Add, stringResource(R.string.reader_auto_scroll_faster))
                         }
                     }
                 }
                 IconButton(onClick = onToggle, modifier = Modifier.testTag("auto_scroll_toggle")) {
                     if (state.enabled) {
-                        Icon(Icons.Filled.Pause, stringResource(R.string.reader_auto_scroll_stop))
+                        Icon(AppIcons.Pause, stringResource(R.string.reader_auto_scroll_stop))
                     } else {
-                        Icon(Icons.Outlined.SwipeUp, stringResource(R.string.reader_auto_scroll_start))
+                        Icon(AppIcons.AutoScroll, stringResource(R.string.reader_auto_scroll_start))
                     }
                 }
             }

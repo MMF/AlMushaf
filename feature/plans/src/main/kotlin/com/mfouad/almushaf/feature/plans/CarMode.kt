@@ -1,5 +1,6 @@
 package com.mfouad.almushaf.feature.plans
 
+import com.mfouad.almushaf.core.designsystem.AppIcons
 import android.Manifest
 import android.app.Activity
 import android.bluetooth.BluetoothManager
@@ -30,14 +31,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -232,17 +225,17 @@ fun CarModeScreen(sleep: Boolean, onExit: () -> Unit, viewModel: CarModeViewMode
             val controls: @Composable (Modifier) -> Unit = { m ->
                 // Previous on the right in Arabic, as the direction of reading; the icons follow.
                 Row(m, horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                    BigButton(Icons.Filled.SkipPrevious, stringResource(R.string.car_previous), big * 0.72f, CarSurface, CarInk, "car_previous", viewModel::previousAyah)
+                    BigButton(AppIcons.SkipPrevious, stringResource(R.string.car_previous), big * 0.72f, CarSurface, CarInk, "car_previous", viewModel::previousAyah)
                     if (playback.preparing) {
                         Box(Modifier.size(big), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = CarAccent, strokeWidth = 6.dp, modifier = Modifier.size(big * 0.6f)) }
                     } else {
                         BigButton(
-                            if (playback.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                            if (playback.playing) AppIcons.Pause else AppIcons.Play,
                             stringResource(if (playback.playing) R.string.car_pause else R.string.car_play),
                             big, CarAccent, com.mfouad.almushaf.core.designsystem.NightColors.onPrimary, "car_play_pause", viewModel::playPause,
                         )
                     }
-                    BigButton(Icons.Filled.SkipNext, stringResource(R.string.car_next), big * 0.72f, CarSurface, CarInk, "car_next", viewModel::nextAyah)
+                    BigButton(AppIcons.SkipNext, stringResource(R.string.car_next), big * 0.72f, CarSurface, CarInk, "car_next", viewModel::nextAyah)
                 }
             }
             val bottom: @Composable (Modifier) -> Unit = { m ->
@@ -299,12 +292,12 @@ private fun Chooser(state: ChooserState, onBack: () -> Unit, onClose: () -> Unit
             Box(
                 Modifier.size(72.dp).clip(CircleShape).background(CarSurface).clickable(role = Role.Button, onClick = onBack).testTag("car_chooser_back"),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.car_back), tint = CarInk, modifier = Modifier.size(36.dp)) }
+            ) { Icon(AppIcons.ArrowBack, stringResource(R.string.car_back), tint = CarInk, modifier = Modifier.size(36.dp)) }
             Text(stringResource(R.string.car_choose), color = CarInk, fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(horizontal = 18.dp))
             Box(
                 Modifier.size(72.dp).clip(CircleShape).background(CarSurface).clickable(role = Role.Button, onClick = onClose),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Filled.Close, stringResource(R.string.car_exit), tint = CarInk, modifier = Modifier.size(36.dp)) }
+            ) { Icon(AppIcons.Close, stringResource(R.string.car_exit), tint = CarInk, modifier = Modifier.size(36.dp)) }
         }
         if (state.loading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = CarAccent) }
@@ -321,8 +314,8 @@ private fun Chooser(state: ChooserState, onBack: () -> Unit, onClose: () -> Unit
                             Text(node.title, color = if (node.notice) CarGold else CarInk, fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             node.subtitle?.let { Text(it, color = CarMuted, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
-                        if (node.browsable) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = CarMuted, modifier = Modifier.size(40.dp))
-                        if (node.playable) Icon(Icons.Filled.PlayArrow, null, tint = CarAccent, modifier = Modifier.size(40.dp))
+                        if (node.browsable) Icon(AppIcons.ChevronForward, null, tint = CarMuted, modifier = Modifier.size(40.dp))
+                        if (node.playable) Icon(AppIcons.Play, null, tint = CarAccent, modifier = Modifier.size(40.dp))
                     }
                 }
                 item { Spacer(Modifier.height(24.dp)) }
