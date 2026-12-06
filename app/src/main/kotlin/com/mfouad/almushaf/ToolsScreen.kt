@@ -48,6 +48,9 @@ enum class Tool(val label: Int, val icon: ImageVector, val tag: String) {
     LISTEN(R.string.tool_listen, AppIcons.Repeat, "tool_listen"),
     KHATMAT(R.string.tool_khatmat, AppIcons.Khatmah, "tool_khatmat"),
     STATS(R.string.tool_stats, AppIcons.Stats, "tool_stats"),
+    TAJWEED(R.string.tool_tajweed, AppIcons.Tajweed, "tool_tajweed"),
+    REMINDERS(R.string.tool_reminders, AppIcons.Bell, "tool_reminders"),
+    SHARE_APP(R.string.tool_share_app, AppIcons.Share, "tool_share_app"),
 }
 
 @Composable
@@ -72,9 +75,9 @@ fun ToolsScreen(onOpen: (Tool) -> Unit, modifier: Modifier = Modifier) {
 private fun ToolTile(tool: Tool, onClick: () -> Unit) {
     AppCard(onClick = onClick, modifier = Modifier.fillMaxWidth().semantics { role = Role.Button }.testTag(tool.tag)) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 18.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             ToolMedallion(tool.icon)
             Text(
@@ -93,7 +96,7 @@ private fun ToolTile(tool: Tool, onClick: () -> Unit) {
 @Composable
 private fun ToolMedallion(icon: ImageVector) {
     val colors = AppTheme.colors
-    Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val centre = Offset(size.width / 2, size.height / 2)
             val radius = size.minDimension / 2
@@ -102,6 +105,17 @@ private fun ToolMedallion(icon: ImageVector) {
             drawCircle(colors.heroGold.copy(alpha = 0.35f), radius * 0.86f, centre, style = Stroke(0.75.dp.toPx()))
             drawPath(starPath(centre, radius * 0.8f), colors.heroGold.copy(alpha = 0.22f), style = Stroke(0.75.dp.toPx()))
         }
-        Icon(icon, null, tint = colors.onHero, modifier = Modifier.size(28.dp))
+        Icon(icon, null, tint = colors.onHero, modifier = Modifier.size(24.dp))
     }
+}
+
+/** Where the app is in the store: what "Share the app" sends. */
+const val STORE_ADDRESS = "https://play.google.com/store/apps/details?id=com.mfouad.almushaf"
+
+/** Opens the system's share sheet with a line about the app and its address in the store. */
+fun shareApp(context: android.content.Context) {
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+        .setType("text/plain")
+        .putExtra(android.content.Intent.EXTRA_TEXT, context.getString(R.string.share_app_text, STORE_ADDRESS))
+    context.startActivity(android.content.Intent.createChooser(send, context.getString(R.string.tool_share_app)))
 }

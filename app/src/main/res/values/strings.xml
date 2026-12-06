@@ -42,4 +42,8 @@
     <string name="nav_menu_go_to">Go to page</string>
     <string name="tool_listen">Listening</string>
     <string name="tool_page_test">Memorisation test</string>
+    <string name="tool_tajweed">Tajweed rules</string>
+    <string name="tool_reminders">Reminders</string>
+    <string name="tool_share_app">Share the app</string>
+    <string name="share_app_text">AlMushaf: the Quran with tafsir, recitations and memorisation tools.\n%1$s</string>
 </resources>

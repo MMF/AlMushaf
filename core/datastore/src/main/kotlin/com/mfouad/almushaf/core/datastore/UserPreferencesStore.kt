@@ -55,6 +55,7 @@ class UserPreferencesStore @Inject constructor(
             translationId = p[Keys.TRANSLATION] ?: "translation-20",
             translationInList = p[Keys.TRANSLATION_IN_LIST] ?: false,
             hideText = p[Keys.HIDE_TEXT] ?: false,
+            pageBorder = p[Keys.PAGE_BORDER] ?: false,
             firstWordHint = p[Keys.FIRST_WORD_HINT] ?: true,
             tajweedColors = p[Keys.TAJWEED] ?: false,
             autoScrollLevel = AutoScrollSpeed.clamp(p[Keys.AUTO_SCROLL_LEVEL] ?: AutoScrollSpeed.DEFAULT_LEVEL),
@@ -94,6 +95,7 @@ class UserPreferencesStore @Inject constructor(
     suspend fun setTranslation(id: String) = store.edit { it[Keys.TRANSLATION] = id }
     suspend fun setTranslationInList(on: Boolean) = store.edit { it[Keys.TRANSLATION_IN_LIST] = on }
     suspend fun setHideText(on: Boolean) = store.edit { it[Keys.HIDE_TEXT] = on }
+    suspend fun setPageBorder(on: Boolean) = store.edit { it[Keys.PAGE_BORDER] = on }
     suspend fun setFirstWordHint(on: Boolean) = store.edit { it[Keys.FIRST_WORD_HINT] = on }
     suspend fun setTajweedColors(on: Boolean) = store.edit { it[Keys.TAJWEED] = on }
     suspend fun setAutoScrollLevel(level: Int) = store.edit { it[Keys.AUTO_SCROLL_LEVEL] = AutoScrollSpeed.clamp(level) }
@@ -137,6 +139,7 @@ class UserPreferencesStore @Inject constructor(
         val TRANSLATION = stringPreferencesKey("translation_id")
         val TRANSLATION_IN_LIST = booleanPreferencesKey("translation_in_list")
         val HIDE_TEXT = booleanPreferencesKey("hide_text")
+        val PAGE_BORDER = booleanPreferencesKey("page_border")
         val FIRST_WORD_HINT = booleanPreferencesKey("first_word_hint")
         val TAJWEED = booleanPreferencesKey("tajweed_colors")
         val AUTO_SCROLL_LEVEL = intPreferencesKey("auto_scroll_level")

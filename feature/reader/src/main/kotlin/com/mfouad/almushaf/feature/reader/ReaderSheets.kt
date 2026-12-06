@@ -285,6 +285,8 @@ internal fun AppearanceSheet(
     translationInList: Boolean,
     secondaryFontScale: Float,
     onBackground: (PageBackground) -> Unit,
+    pageBorder: Boolean,
+    onPageBorder: (Boolean) -> Unit,
     onListFontScale: (Float) -> Unit,
     tajweedColors: Boolean,
     onTajweedColors: (Boolean) -> Unit,
@@ -341,6 +343,7 @@ internal fun AppearanceSheet(
                 }
             }
             if (readerMode == ReaderMode.PAGE) {
+                SheetSwitch(stringResource(R.string.reader_page_border), null, pageBorder, "page_border", onPageBorder)
                 SheetSwitch(stringResource(R.string.reader_hide_text), stringResource(R.string.reader_hide_text_hint), hideText, "hide_text", onHideText)
                 if (hideText) {
                     SheetSwitch(stringResource(R.string.reader_first_word_hint), null, firstWordHint, "first_word_hint", onFirstWordHint)

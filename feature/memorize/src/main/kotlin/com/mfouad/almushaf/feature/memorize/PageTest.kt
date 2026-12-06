@@ -87,8 +87,8 @@ import com.mfouad.almushaf.core.designsystem.R as DesignR
 
 /**
  * A test of what is known by heart, on the page itself: one ayah is shown where it stands in
- * the mushaf and everything around it is hidden. A touch after it uncovers the ayah that
- * follows, a touch before it the ayah that precedes.
+ * the mushaf and everything around it is hidden. A touch on any hidden ayah uncovers
+ * that ayah; the two buttons uncover the one after and the one before what is shown.
  */
 @Serializable
 data object PageTestRoute
@@ -101,14 +101,14 @@ data class PageTestState(
     /** The surah the ayat are drawn from; 0 for the whole Quran. */
     val scope: Int = 0,
     val background: PageBackground = PageBackground.WHITE,
-    /** The ayat uncovered so far, a run without gaps: first and last ayah id. */
-    val first: Int = 0,
-    val last: Int = 0,
+    /** Ids of the ayat uncovered so far: the one asked, and every one touched since. */
+    val revealed: Set<Int> = emptySet(),
     /** The ayah the test began with. */
     val start: Int = 0,
     val page: TestPage? = null,
 ) {
-    val revealed: Set<Int> get() = if (first == 0) emptySet() else (first..last).toSet()
+    val first: Int get() = revealed.minOrNull() ?: 0
+    val last: Int get() = revealed.maxOrNull() ?: 0
     val canGoBack: Boolean get() = first > 1
     val canGoOn: Boolean get() = last in 1 until TOTAL_AYAT
 
@@ -175,7 +175,7 @@ class PageTestViewModel @Inject constructor(
 
     /** Begins the test with one ayah uncovered. */
     fun startAt(ayahId: Int) {
-        _state.update { it.copy(first = ayahId, last = ayahId, start = ayahId) }
+        _state.update { it.copy(revealed = setOf(ayahId), start = ayahId) }
         show(ayahId)
     }
 
@@ -183,7 +183,7 @@ class PageTestViewModel @Inject constructor(
     fun revealNext() {
         val s = _state.value
         if (!s.canGoOn) return
-        _state.update { it.copy(last = s.last + 1) }
+        _state.update { it.copy(revealed = it.revealed + (s.last + 1)) }
         show(s.last + 1)
     }
 
@@ -191,18 +191,12 @@ class PageTestViewModel @Inject constructor(
     fun revealPrevious() {
         val s = _state.value
         if (!s.canGoBack) return
-        _state.update { it.copy(first = s.first - 1) }
+        _state.update { it.copy(revealed = it.revealed + (s.first - 1)) }
         show(s.first - 1)
     }
 
-    /** A touch on the page: after what is shown asks for the next ayah, before it for the previous one. */
-    fun onTouched(ayahId: Int) {
-        val s = _state.value
-        when {
-            ayahId > s.last -> revealNext()
-            ayahId < s.first -> revealPrevious()
-        }
-    }
+    /** A touch on a hidden ayah uncovers that very ayah, wherever on the page it is. */
+    fun onTouched(ayahId: Int) = _state.update { it.copy(revealed = it.revealed + ayahId) }
 
     /** Puts the page holding [ayahId] on screen, with whatever font is on the device, then with the page's own. */
     private fun show(ayahId: Int) {
@@ -284,8 +278,7 @@ fun PageTestScreen(onBack: () -> Unit, viewModel: PageTestViewModel = hiltViewMo
     ) { padding ->
         val page = state.page
         // What is uncovered, for tests and for screen readers: the hidden text itself stays unread.
-        val shown = listOfNotNull(state.key(state.first), state.key(state.last).takeIf { state.last != state.first })
-            .joinToString("-") { it.toString() }
+        val shown = state.revealed.sorted().mapNotNull { state.key(it) }.joinToString(",") { it.toString() }
         androidx.compose.foundation.layout.BoxWithConstraints(
             Modifier.fillMaxSize().padding(padding).background(palette.background)
                 .semantics { contentDescription = shown }.testTag("page_test"),
@@ -302,7 +295,7 @@ fun PageTestScreen(onBack: () -> Unit, viewModel: PageTestViewModel = hiltViewMo
                         fonts = page.fonts,
                         palette = palette,
                         fills = mapOf(state.start to palette.selection),
-                        concealment = remember(state.first, state.last) { Concealment(state.revealed, firstWordHint = false) },
+                        concealment = remember(state.revealed) { Concealment(state.revealed, firstWordHint = false) },
                         onTap = { word, _ -> if (word != null) viewModel.onTouched(word.ayahId) },
                         modifier = Modifier.width(pageWidth).fillMaxHeight().testTag("page_test_page_${page.layout.page}"),
                     )

@@ -280,7 +280,6 @@ fun AlMushafNavHost(link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
                     onOpenTour = { navController.navigate(com.mfouad.almushaf.feature.onboarding.JourneyRoute) { launchSingleTop = true } },
                     onOpenLibrary = { navController.navigate(LibraryRoute) },
                     onOpenReminders = { navController.navigate(RemindersRoute) },
-                    onOpenTajweed = { navController.navigate(TajweedRoute) },
                     modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                 )
             }
@@ -332,6 +331,7 @@ fun AlMushafNavHost(link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
                 com.mfouad.almushaf.feature.memorize.PageTestScreen(onBack = { navController.popBackStack() })
             }
             screen<ToolsRoute> {
+                val toolsContext = androidx.compose.ui.platform.LocalContext.current
                 ToolsScreen(
                     onOpen = { tool ->
                         when (tool) {
@@ -342,6 +342,9 @@ fun AlMushafNavHost(link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
                             Tool.LISTEN -> navController.navigate(com.mfouad.almushaf.feature.audio.ListenRoute) { launchSingleTop = true }
                             Tool.KHATMAT -> navController.navigate(KhatmahRoute) { launchSingleTop = true }
                             Tool.STATS -> navController.navigate(com.mfouad.almushaf.feature.stats.StatsRoute) { launchSingleTop = true }
+                            Tool.TAJWEED -> navController.navigate(TajweedRoute) { launchSingleTop = true }
+                            Tool.REMINDERS -> navController.navigate(RemindersRoute) { launchSingleTop = true }
+                            Tool.SHARE_APP -> shareApp(toolsContext)
                         }
                     },
                     modifier = Modifier.padding(padding).consumeWindowInsets(padding),
@@ -397,7 +400,7 @@ fun AlMushafNavHost(link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
                             actions = com.mfouad.almushaf.feature.wordtools.WordSheetActions(
                                 bookmarked = request.bookmarked, hasNote = request.hasNote,
                                 onShare = request.onShare, onBookmark = request.onBookmark, onNote = request.onNote,
-                                onMore = request.onMore, onTafsir = request.onTafsir, onListen = request.onListen,
+                                onTafsir = request.onTafsir, onListen = request.onListen,
                             ),
                             onDismiss = request.onDismiss,
                             onOpenAyah = { surah, ayah ->
@@ -454,7 +457,10 @@ private fun MainNavBar(
     )
 }
 
-/** Switches between the bottom-bar sections, keeping each one's state. */
+/**
+ * Switches between the bottom-bar sections. A section always opens on its own first screen:
+ * whatever was opened inside it before (a tool, a plan, a list) is not brought back.
+ */
 private fun NavHostController.navigateTopLevel(route: Any) {
     if (route is HomeRoute) {
         // Home is always at the bottom of the stack: go back to it, whatever lies above.
@@ -465,9 +471,8 @@ private fun NavHostController.navigateTopLevel(route: Any) {
     }
     navigate(route) {
         // Home, not the graph's start: right after onboarding the start destination is no longer on the stack.
-        popUpTo<HomeRoute> { saveState = route !is IndexRoute && route !is SearchRoute }
+        popUpTo<HomeRoute>()
         launchSingleTop = true
-        restoreState = route !is IndexRoute && route !is SearchRoute
     }
 }
 

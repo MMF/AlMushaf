@@ -33,6 +33,7 @@ data class TafsirUiState(
     val key: AyahKey? = null,
     val surah: Surah? = null,
     val ayahText: String = "",
+    val juz: Int = 0,
     val primary: PaneState? = null,
     /** Second work shown alongside, when comparing. */
     val secondary: PaneState? = null,
@@ -67,12 +68,13 @@ class TafsirViewModel @Inject constructor(
         if (_state.value.key == key) return
         viewModelScope.launch {
             val surah = quran.surah(key.surah)
-            val text = quran.ayah(key)?.text.orEmpty()
+            val ayah = quran.ayah(key)
+            val text = ayah?.text.orEmpty()
             val current = _state.value
             val primaryPack = current.primary?.pack ?: library.pack(preferences.preferences.first().tafsirId) ?: packs.first()
             _state.update {
                 it.copy(
-                    key = key, surah = surah, ayahText = text,
+                    key = key, surah = surah, ayahText = text, juz = ayah?.juz ?: 0,
                     primary = PaneState(primaryPack),
                     secondary = it.secondary?.let { s -> PaneState(s.pack) },
                 )

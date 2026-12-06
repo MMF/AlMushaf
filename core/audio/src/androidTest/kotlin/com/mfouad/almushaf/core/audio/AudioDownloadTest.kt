@@ -165,8 +165,9 @@ class AudioDownloadTest {
             assertThat(r.needsBasmalaBefore(1)).isFalse()
             assertThat(r.needsBasmalaBefore(9)).isFalse()
             if (r.basmalaMissing.isNotEmpty()) {
-                // It is cut from the reciter's own al-Fatihah: a few seconds near its start.
-                assertThat(r.basmalaFromMs!!).isIn(0L..1_000L)
+                // It is cut from the reciter's own al-Fatihah: a few seconds near its start, after
+                // the isti'adha where the file opens with one.
+                assertThat(r.basmalaFromMs!!).isIn(0L..10_000L)
                 assertThat(r.basmalaToMs!! - r.basmalaFromMs!!).isIn(2_000L..15_000L)
             }
         }

@@ -109,6 +109,10 @@ class PageFontStore @Inject constructor(
             withContext(io) { download(mushaf, page) }
         } catch (_: IOException) {
             null
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            // Others may be waiting on this download: they must not wait for ever.
+            deferred.complete(null)
+            throw e
         } finally {
             synchronized(inFlight) { inFlight.remove(key) }
         }

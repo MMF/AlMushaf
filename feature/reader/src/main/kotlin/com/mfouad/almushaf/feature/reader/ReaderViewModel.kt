@@ -37,6 +37,8 @@ import com.mfouad.almushaf.core.mushaf.ShareWord
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -215,8 +217,10 @@ class ReaderViewModel @Inject constructor(
     }
 
     /**
-     * Emits the page immediately with whatever font is on the device, then again with the
-     * page's own font once it has been downloaded and verified.
+     * Emits the page in its own font. When that font is not on the device yet it is waited for
+     * a moment, the page left empty meanwhile, so that the page does not appear in the plain
+     * font and then change; only if it still has not come (slow or no network) is the page
+     * shown in the plain font, and again in its own once that has been downloaded and verified.
      */
     fun pageContent(page: Int, tajweed: Boolean = false): Flow<PageContent> = flow {
         val mushaf = _state.value.mushaf
@@ -234,10 +238,18 @@ class ReaderViewModel @Inject constructor(
         val plainBasmala = fontStore.local(mushaf.id, 1)?.let(typefaces::load)
         val local = fontStore.local(mushaf.id, page)?.let(typefaces::load)
         if (!tajweed) {
-            emit(PageContent(layout, fonts(local, plainBasmala, lineWidthEm, false)))
-            if (local == null) {
-                val downloaded = fontStore.ensure(mushaf.id, page)?.let(typefaces::load)
-                if (downloaded != null) emit(PageContent(layout, fonts(downloaded, plainBasmala, lineWidthEm, false)))
+            if (local != null) {
+                emit(PageContent(layout, fonts(local, plainBasmala, lineWidthEm, false)))
+                return@flow
+            }
+            // The download goes on in the reader's own scope: leaving the page does not stop it.
+            val pending = viewModelScope.async(Dispatchers.IO) { runCatching { fontStore.ensure(mushaf.id, page) }.getOrNull() }
+            val soon = withTimeoutOrNull(FONT_WAIT_MS) { pending.await() }?.let(typefaces::load)
+            if (soon != null) {
+                emit(PageContent(layout, fonts(soon, plainBasmala, lineWidthEm, false)))
+            } else {
+                emit(PageContent(layout, fonts(null, plainBasmala, lineWidthEm, false)))
+                pending.await()?.let(typefaces::load)?.let { emit(PageContent(layout, fonts(it, plainBasmala, lineWidthEm, false))) }
             }
             return@flow
         }
@@ -251,8 +263,14 @@ class ReaderViewModel @Inject constructor(
             emit(PageContent(layout, fonts(colourLocal, colourBasmala ?: plainBasmala, width, true)))
             return@flow
         }
+        val pendingColour = viewModelScope.async(Dispatchers.IO) { runCatching { fontStore.ensure(set, page) }.getOrNull() }
+        val colourSoon = withTimeoutOrNull(FONT_WAIT_MS) { pendingColour.await() }?.let(typefaces::load)
+        if (colourSoon != null) {
+            emit(PageContent(layout, fonts(colourSoon, colourBasmala ?: plainBasmala, width, true)))
+            return@flow
+        }
         emit(PageContent(layout, fonts(local, plainBasmala, lineWidthEm, false)))
-        val downloaded = runCatching { fontStore.ensure(set, page) }.getOrNull()?.let(typefaces::load)
+        val downloaded = pendingColour.await()?.let(typefaces::load)
         if (downloaded != null) {
             emit(PageContent(layout, fonts(downloaded, colourBasmala ?: plainBasmala, width, true)))
         } else if (local == null) {
@@ -268,10 +286,11 @@ class ReaderViewModel @Inject constructor(
         val mushaf = _state.value.mushaf
         viewModelScope.launch(Dispatchers.IO) {
             val tajweed = preferencesStore.preferences.first().tajweedColors
-            for (p in listOf(page + 1, page + 2, page - 1, page + 3)) {
-                if (p !in 1..mushaf.pageCount) continue
-                if (tajweed) runCatching { fontStore.ensure(tajweedSet(mushaf.id), p) } else fontStore.ensure(mushaf.id, p)
-            }
+            // Nearest first, several at a time: quick turning should not outrun the downloads.
+            val pages = listOf(1, 2, -1, 3, 4, -2, 5, 6, 7, 8).map { page + it }.filter { it in 1..mushaf.pageCount }
+            val set = if (tajweed) tajweedSet(mushaf.id) else mushaf.id
+            val gate = kotlinx.coroutines.sync.Semaphore(4)
+            for (p in pages) launch { gate.acquire(); try { runCatching { fontStore.ensure(set, p) } } finally { gate.release() } }
         }
     }
 
@@ -481,6 +500,21 @@ class ReaderViewModel @Inject constructor(
         _revealed.value = emptySet()
         preferencesStore.setHideText(on)
     }
+    /**
+     * The reader was left, for another screen or with the app put away: memorising (hidden
+     * text) and the ayah list are for the sitting they were chosen in, so the next time the
+     * mushaf is opened it is the plain page again. Runs to its end even if the reader is
+     * being closed for good.
+     */
+    fun resetModesOnLeaving() {
+        _revealed.value = emptySet()
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
+            val prefs = preferencesStore.preferences.first()
+            if (prefs.hideText) preferencesStore.setHideText(false)
+            if (prefs.readerMode != ReaderMode.PAGE) preferencesStore.setReaderMode(ReaderMode.PAGE)
+        }
+    }
+
     fun setFirstWordHint(on: Boolean) = viewModelScope.launch { preferencesStore.setFirstWordHint(on) }
 
     fun setTranslationInList(on: Boolean) = viewModelScope.launch { preferencesStore.setTranslationInList(on) }
@@ -489,6 +523,7 @@ class ReaderViewModel @Inject constructor(
     // ---- preferences
 
     fun setReaderMode(mode: ReaderMode) = viewModelScope.launch { preferencesStore.setReaderMode(mode) }
+    fun setPageBorder(on: Boolean) = viewModelScope.launch { preferencesStore.setPageBorder(on) }
     fun setPageBackground(bg: PageBackground) = viewModelScope.launch { preferencesStore.setPageBackground(bg) }
     fun setListFontScale(scale: Float) = viewModelScope.launch { preferencesStore.setListFontScale(scale) }
 
@@ -503,5 +538,7 @@ class ReaderViewModel @Inject constructor(
 
     companion object {
         private const val SAVE_DELAY_MS = 1200L
+        /** How long a page waits, empty, for its own font before it is shown in the plain one. */
+        private const val FONT_WAIT_MS = 2500L
     }
 }

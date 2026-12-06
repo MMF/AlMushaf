@@ -715,6 +715,19 @@ def basmala_fields(reciter_id: int) -> dict:
     return {"basmala": clip, "basmalaMissing": [s for s in range(2, 115) if s != 9 and s not in in_file]}
 
 
+def mp3quran_basmala_fields(reciter_id: int) -> dict:
+    """For an mp3quran.net reciter some of whose files lack the basmala: where it is in his al-Fatihah."""
+    missing = mp3quran.basmala_missing(reciter_id)
+    if not missing:
+        return {}
+    timing = ROOT / f"downloads/audio/timings/{PIN_VERSION}/{reciter_id}/001.json.gz"
+    first = json.loads(gzip.decompress(timing.read_bytes()))["audio_files"][0]["verse_timings"][0]
+    clip = [int(first["timestamp_from"]), int(first["timestamp_to"])]
+    if not (0 <= clip[0] < clip[1] <= 30_000):
+        fail(f"reciter {reciter_id}: implausible basmala {clip}")
+    return {"basmala": clip, "basmalaMissing": missing}
+
+
 def build_reciters() -> pathlib.Path:
     """Bundles the reciter catalogue: names, style and the URL, size and length of every surah file."""
     en = json.loads((CACHE / "qdc/audio/reciters_en.json").read_text(encoding="utf-8"))["reciters"]
@@ -754,7 +767,8 @@ def build_reciters() -> pathlib.Path:
         })
     # Reciters from mp3quran.net: ayah timings only. Sizes come from the pinned hashes; the
     # length of a surah is the end of its last ayah, known once fetch_pins.py has the timings.
-    # Their surah files open with the basmala themselves (mp3quran.MIN_OPENING_MS).
+    # Their surah files open with the basmala themselves (mp3quran.MIN_OPENING_MS), but for the
+    # few listed in mp3quran.BASMALA_MISSING: before those the basmala of al-Fatihah is recited.
     durations_file = mp3quran.CACHE / "durations.json"
     durations = json.loads(durations_file.read_text()) if durations_file.exists() else {}
     for rid, name_en, name_ar, style, server in mp3quran.catalogue():
@@ -768,6 +782,7 @@ def build_reciters() -> pathlib.Path:
             "sizes": [0] * 114,
             "durationsMs": [int(durations.get(str(rid), {}).get(str(s), 0)) for s in range(1, 115)],
             "image": photo_of.get(rid),
+            **mp3quran_basmala_fields(rid),
         })
     reciters.sort(key=lambda r: r["nameEn"])
     out = AUDIO_ASSETS / "reciters.json"

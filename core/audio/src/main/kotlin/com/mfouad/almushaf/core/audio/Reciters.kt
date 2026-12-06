@@ -76,7 +76,22 @@ class ReciterRepository @Inject constructor(
     private val mutex = Mutex()
     private var cache: List<Reciter>? = null
 
-    suspend fun reciters(): List<Reciter> = cache ?: mutex.withLock {
+    /** The catalogue in the order of the names as they are shown: Arabic names in Arabic, else English. */
+    suspend fun reciters(): List<Reciter> {
+        val language = java.util.Locale.getDefault().language
+        sorted?.takeIf { sortedFor == language }?.let { return it }
+        val all = load()
+        val collator = java.text.Collator.getInstance(java.util.Locale.getDefault())
+        return all.sortedWith(compareBy(collator) { if (language == "ar") it.nameAr else it.nameEn }).also {
+            sorted = it
+            sortedFor = language
+        }
+    }
+
+    @Volatile private var sorted: List<Reciter>? = null
+    @Volatile private var sortedFor: String? = null
+
+    private suspend fun load(): List<Reciter> = cache ?: mutex.withLock {
         cache ?: withContext(io) {
             val text = context.assets.open("audio/reciters.json").bufferedReader().use { it.readText() }
             json.decodeFromString<ReciterCatalogDto>(text).reciters.map {

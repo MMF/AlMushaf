@@ -40,4 +40,8 @@
     <string name="nav_menu_go_to">انتقال إلى صفحة</string>
     <string name="tool_listen">الاستماع</string>
     <string name="tool_page_test">اختبار الحفظ</string>
+    <string name="tool_tajweed">أحكام التجويد</string>
+    <string name="tool_reminders">التنبيهات</string>
+    <string name="tool_share_app">مشاركة التطبيق</string>
+    <string name="share_app_text">تطبيق «المصحف»: القرآن الكريم مع التفسير والتلاوات وأدوات الحفظ.\n%1$s</string>
 </resources>

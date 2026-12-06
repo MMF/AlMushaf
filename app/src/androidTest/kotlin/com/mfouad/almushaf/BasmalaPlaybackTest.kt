@@ -68,6 +68,9 @@ class BasmalaPlaybackTest {
         // Saad al-Ghamdi (mp3quran.net): every file opens with it.
         val (ghamdi, _) = queueFor(AyahKey(112, 1), reciter = 1030)
         assertThat(ghamdi).containsExactly("1030/112", "1030/113", "1030/114").inOrder()
+        // Ali Jaber (mp3quran.net): every file but that of Maryam opens with it.
+        val (jaber, _) = queueFor(AyahKey(18, 1), reciter = 1076)
+        assertThat(jaber).containsExactly("1076/18", "1076/19/basmala", "1076/19", "1076/20").inOrder()
         // Yasser ad-Dussary: in his files up to an-Naba, not after.
         val (dussary, _) = queueFor(AyahKey(77, 1), reciter = 97)
         assertThat(dussary).containsExactly("97/77", "97/78", "97/79/basmala", "97/79").inOrder()

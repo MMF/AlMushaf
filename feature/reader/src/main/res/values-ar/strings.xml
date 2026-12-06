@@ -39,6 +39,7 @@
     <string name="reader_tap_word">اضغط كلمة لمعرفة معناها وتصريفها</string>
     <string name="reader_show_translation">إظهار الترجمة</string>
     <string name="reader_translation_size">حجم خط الترجمة</string>
+    <string name="reader_page_border">حدود الصفحة</string>
     <string name="reader_hide_text">وضع الحفظ</string>
     <string name="reader_hide_text_hint">إخفاء النص؛ اضغط الآية لإظهارها</string>
     <string name="reader_first_word_hint">إظهار أول كلمة من كل آية</string>

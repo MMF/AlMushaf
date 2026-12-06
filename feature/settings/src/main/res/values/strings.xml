@@ -49,10 +49,8 @@
     <string name="about_audio_body">Recitations and their timings, tafasir and translations are served by Quran.com (Quran Foundation), quranicaudio.com and mp3quran.net. Each work belongs to its author or publisher.</string>
     <string name="settings_reminders">Reminders</string>
     <string name="settings_reminders_manage">Daily wird, Surat al-Kahf, memorisation review</string>
-    <string name="settings_learn">Learn</string>
-    <string name="settings_tajweed">Tajweed rules and lessons</string>
     <string name="settings_backup">Backup</string>
-    <string name="settings_backup_hint">Save your bookmarks, notes, highlights, khatmat, memorisation plan and reminders to a file on the device or to Google Drive, and bring them back from either.</string>
+    <string name="settings_backup_hint">Save your bookmarks, notes, highlights, khatmat, memorisation plan and reminders to a file, and bring them back from it.</string>
     <string name="settings_backup_export">Back up</string>
     <string name="settings_backup_restore">Restore</string>
     <string name="settings_backup_restore_confirm">Everything in the backup will replace your current bookmarks, notes, highlights, khatmat, memorisation plan and reminders.</string>
@@ -106,11 +104,4 @@
     <string name="about_gloss_title">Arabic word meanings</string>
     <string name="about_gloss_body">“As-Siraj fi Bayan Gharib al-Qur’an” by Dr. Muhammad ibn Abd al-Aziz al-Khudayri, as published by QuranEnc.com (Arabic: meanings of words). The text is shown unchanged. It explains difficult words and phrases only, about 6,000 of them.</string>
     <string name="settings_tour">Tour of the app</string>
-    <string name="settings_backup_where_to">Back up to</string>
-    <string name="settings_backup_where_from">Restore from</string>
-    <string name="settings_backup_place_file">A file</string>
-    <string name="settings_backup_place_file_hint">On this device or any place the file chooser offers</string>
-    <string name="settings_backup_place_drive">Google Drive</string>
-    <string name="settings_backup_place_drive_hint">Through the Google Drive app, with the account signed in there</string>
-    <string name="settings_backup_no_drive">The Google Drive app is not on this device. Choose a place from the list instead.</string>
 </resources>

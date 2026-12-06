@@ -1,5 +1,6 @@
-First release:
-• The Madinah Mushaf, page for page
-• Recitations, tafsir and translations
-• Khatmah plans, daily wird, ready-made plans and reminders
-• Reading statistics
+New in this version:
+• New look, and a Tools section: search, listening, memorisation test, tajweed rules, reminders
+• Eight more reciters; the basmala is recited before each surah
+• New word sheet: meaning, pronunciation, morphology
+• Listening to a passage with repeats; search by ayah number
+• Optional page border; backup to a file

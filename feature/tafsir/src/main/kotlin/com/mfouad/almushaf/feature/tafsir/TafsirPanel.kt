@@ -86,6 +86,9 @@ fun TafsirSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        // The brown header is the handle, as on the word sheet.
+        dragHandle = null,
     ) {
         TafsirPanel(
             key = key,
@@ -156,22 +159,22 @@ fun TafsirPanel(
                 ) { _, drag -> total += drag }
             },
     ) {
-        Row(Modifier.fillMaxWidth().padding(start = AppTheme.spacing.gutter, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = state.surah?.let { stringResource(DesignR.string.common_surah_ayah, it.displayName(), localizedNumber(state.key?.ayah ?: 0)) }.orEmpty(),
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).semantics { heading() }.testTag("tafsir_reference"),
-            )
-            IconButton(onClick = viewModel::previous, modifier = Modifier.testTag("tafsir_previous")) {
-                Icon(AppIcons.ChevronBack, stringResource(R.string.tafsir_previous_ayah))
-            }
-            IconButton(onClick = viewModel::next, modifier = Modifier.testTag("tafsir_next")) {
-                Icon(AppIcons.ChevronForward, stringResource(R.string.tafsir_next_ayah))
-            }
+        // The same header as the word sheet: surah, ayah and juz, with only the two steps to
+        // the neighbouring ayat on it.
+        com.mfouad.almushaf.core.designsystem.SheetHeader(
+            title = state.surah?.let { stringResource(DesignR.string.common_surah_name, it.displayName()) }.orEmpty(),
+            subtitle = listOf(
+                stringResource(DesignR.string.common_ayah, localizedNumber(state.key?.ayah ?: 0)),
+                stringResource(DesignR.string.common_juz, localizedNumber(state.juz)),
+            ).joinToString("  ·  "),
+            grip = onClose == null,
+            tag = "tafsir_reference",
+            modifier = Modifier.padding(bottom = 6.dp),
+        ) {
+            com.mfouad.almushaf.core.designsystem.SheetHeaderAction(AppIcons.ChevronBack, stringResource(R.string.tafsir_previous_ayah), "tafsir_previous", onClick = viewModel::previous)
+            com.mfouad.almushaf.core.designsystem.SheetHeaderAction(AppIcons.ChevronForward, stringResource(R.string.tafsir_next_ayah), "tafsir_next", onClick = viewModel::next)
             if (onClose != null) {
-                IconButton(onClick = onClose) { Icon(AppIcons.Close, stringResource(DesignR.string.common_close)) }
+                com.mfouad.almushaf.core.designsystem.SheetHeaderAction(AppIcons.Close, stringResource(DesignR.string.common_close), "tafsir_close", onClick = onClose)
             }
         }
         androidx.compose.animation.AnimatedVisibility(visible = showAyah) {
@@ -312,7 +315,7 @@ fun TafsirSidePane(key: AyahKey, onClose: () -> Unit, onAyahChanged: (AyahKey) -
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = modifier.width(400.dp).fillMaxHeight()) {
         Row {
             VerticalDivider()
-            TafsirPanel(key, onClose, Modifier.fillMaxSize().padding(top = 8.dp), onAyahChanged, onManageLibrary)
+            TafsirPanel(key, onClose, Modifier.fillMaxSize(), onAyahChanged, onManageLibrary)
         }
     }
 }

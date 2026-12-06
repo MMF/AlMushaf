@@ -121,7 +121,8 @@ def timings() -> None:
             if mp3quran.is_mp3quran(rid):
                 if dest.exists() and str(surah) in durations.get(str(rid), {}):
                     return
-                data, length = mp3quran.convert_timings(surah, ayah_counts[surah], fetch(mp3quran.timing_url(rid, surah)))
+                data, length = mp3quran.convert_timings(surah, ayah_counts[surah], fetch(mp3quran.timing_url(rid, surah)),
+                                                        no_basmala=surah in mp3quran.basmala_missing(rid))
                 durations.setdefault(str(rid), {})[str(surah)] = length
                 if not dest.exists():
                     store_gz(dest, data)

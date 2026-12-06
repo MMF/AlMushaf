@@ -39,6 +39,7 @@
     <string name="reader_tap_word">Tap a word for its meaning and grammar</string>
     <string name="reader_show_translation">Show translation</string>
     <string name="reader_translation_size">Translation text size</string>
+    <string name="reader_page_border">Page border</string>
     <string name="reader_hide_text">Memorisation mode</string>
     <string name="reader_hide_text_hint">Hide the text; tap an ayah to uncover it</string>
     <string name="reader_first_word_hint">Show the first word of each ayah</string>

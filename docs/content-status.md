@@ -13,7 +13,7 @@ What is in the app, what is not, and what needs the owner's confirmation before 
 | Word-by-word English meanings, transliteration | Quran.com API v4 | **Confirm** |
 | Morphology (root, lemma, tags) | quran-morphology, from the Quranic Arabic Corpus | **GPL: confirm it is compatible with how the app is distributed** |
 | Tajweed rule positions | Quran.com API v4 | **Confirm**; text itself not shipped |
-| Reciter catalogue (17 reciters) | Quran.com audio API (13), mp3quran.net API (4) | **Confirm** |
+| Reciter catalogue (21 reciters) | Quran.com audio API (13), mp3quran.net API (8) | **Confirm** |
 | Interface font | IBM Plex Sans Arabic | SIL OFL 1.1 |
 | Title font | Reem Kufi (variable), from the Google Fonts repository | SIL OFL 1.1; licence text in `content/licenses/ReemKufi-OFL.txt`. Reserved font name "Josefin Sans" is not used |
 
@@ -106,9 +106,16 @@ measuring where there is sound, and should be confirmed by ear before release.
 | Yasser ad-Dussary (97) | Surahs 2 to 78 have it, 79 to 114 do not | About 3.1 s of recitation before ayah 1 in surahs 2 to 78, the length of his basmala in al-Fatihah (2.8 s); about 7.2 s where the isti'adha (3.7 s, as before at-Tawbah) comes first; nothing from surah 79 on. **Inferred, the least certain of these** |
 | mp3quran.net: al-Ghamdi, al-Muaiqly, Ayyub, at-Tablawi | Every file has it | At least 3.6 s of recitation before ayah 1 in every surah but at-Tawbah. For al-Muaiqly and Ayyub the at-Tawbah file has no opening at all, so the opening elsewhere is the basmala; for al-Ghamdi and at-Tablawi at-Tawbah opens with about 3.7 s (taken to be the isti'adha), so theirs is **inferred** |
 
-Left out for now: Ahmad al-Ajmi, Ali Jaber, Fares Abbad, Nasser al-Qatami, Idrees Abkar,
-Bandar Baleela, Khalid al-Jalil, Salah al-Budair and Salah Bukhatir (some or many of their
-files show little or nothing before ayah 1, or what is there cannot be told from an
-isti'adha alone); Abdullah Basfar, Abdullah al-Juhani and Ali al-Hudhaify (faulty timings).
-Listening to the first seconds of each file, or running speech recognition over them, would
-settle these and allow more of them in.
+| mp3quran.net: Ali Jaber, Fares Abbad, Salah al-Budair, Jamaan al-Osaimi (added 7 December 2026) | Every file has it, but Maryam by Ali Jaber and ash-Shura by al-Budair | `basmala_probe.py`: the reciter's own basmala (ayah 1 of his al-Fatihah) is searched for in the opening of each file by comparing the sound; the two exceptions have nothing before ayah 1 and no match. **Measured, not listened to** |
+
+`basmala_probe.py` was run over nineteen recitations on 6 and 7 December 2026 (figures in
+`sources/mp3quran/basmala/`). It decides a file only when the sound matches the reciter's
+basmala clearly, or the length of what precedes ayah 1 leaves no doubt; a recitation with any
+undecided file is not offered. Left out on that ground: Ahmad al-Ajmi, Nasser al-Qatami (one
+file undecided, an-Naba), Idrees Abkar, Bandar Baleela, Khalid al-Jalil, Salah Bukhatir,
+Raad al-Kurdi, Mahmoud al-Banna, Mustafa Ismail, Abdulmohsen al-Qasim, Mansour as-Salimi and
+Khalid al-Qahtani; Nabil ar-Rifai could not be read. The comparison does not work for every
+voice (it finds almost nothing for Saad al-Ghamdi, whose files are known by their lengths),
+so "undecided" does not mean the basmala is missing. Listening to the first seconds of each
+file would settle these. Abdullah Basfar, Abdullah al-Juhani and Ali al-Hudhaify have faulty
+timings.

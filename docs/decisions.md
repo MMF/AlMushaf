@@ -472,7 +472,9 @@ Decisions taken while the owner was away. Each can be revisited.
      parts of decisions 42 and 122 (the welcome journey).
 130. **The bar's fourth section is Tools, not Search** (owner's instruction, 6 December 2026).
      Tools is a grid of tiles, an icon on a medallion with its name beneath: Search,
-     Memorisation, Memorisation test, Recitations, Listening, Khatmah and Reading statistics.
+     Memorisation, Memorisation test, Recitations, Listening, Khatmah, Reading statistics, Tajweed rules
+     (moved here from Settings on 7 December 2026), Reminders (also still in Settings) and
+     Share the app (the system's share sheet with the app's address on Google Play).
      Search and Recitations keep the bar and mark Tools as the section one is in.
 131. **Search finds an ayah by its number in a surah.** Besides "2:255", a surah's name with a
      number ("البقرة ٢٥٥", "سورة الكهف آية ١٠", "Yusuf 4") is a reference, and so is a number
@@ -486,27 +488,57 @@ Decisions taken while the owner was away. Each can be revisited.
      played; before, playing another surah after a repeat could stop at once.
 133. **Memorisation test on the page** (Tools). One ayah, picked at random from the whole Quran
      or from a chosen surah, is shown where it stands on its mushaf page and the rest of the
-     page is hidden. A touch on the page after what is shown uncovers the next ayah, a touch
-     before it the previous one; two buttons do the same, and the page follows onto the next
-     or previous page. Nothing is scored or stored. The page is drawn whole, narrower where
+     page is hidden. A touch on a hidden ayah uncovers that very ayah (at first a touch
+     uncovered the neighbour of what was shown, which read as the wrong ayah being pressed);
+     two buttons uncover the ayah after and before what is shown, and the page follows onto
+     the next or previous page. Nothing is scored or stored. The page is drawn whole, narrower where
      the screen is short, so the ayah is where it is in the mushaf.
-134. **A backup goes to a file or to Google Drive, and comes back from either.** Drive is
-     reached through the Google Drive app (the file is handed to it to upload; for restoring,
-     its picker is opened), with the account signed in there. The app itself has no Google
-     sign-in, no Drive API and no account, so the privacy policy stands. Where the Drive app
-     is missing the system's file chooser opens instead. Not checked on a device with Drive
-     signed in: the emulator has no account.
+134. **A backup goes to a file and comes back from one**, through the system's file chooser.
+     (A Google Drive choice was added on 6 December 2026 and removed the next day at the
+     owner's instruction.)
 135. **A long press on a word opens the word's own sheet** (owner's design, 6 December 2026),
      in place of the "Ayah / Word" tabs. From the top: a brown header with the surah, ayah and
-     juz and the ayah's share, bookmark and note on white discs (a fourth disc opens the
-     ayah's other actions: highlight, copy, recite from here); the whole ayah on one line that
+     juz and the ayah's share, bookmark and note on white discs; the whole ayah on one line that
      scrolls sideways only, the English meaning under each word, the pressed word marked and
-     any other selectable; a box of fixed height with the word and a "Hear the word" button,
-     and tabs Meaning, Morphology (root and its occurrences), Form (dictionary form, verb
+     any other selectable; a box of fixed height that starts at once with the tabs (the word is not shown a second
+     time): Meaning (the Arabic explanation first where there is one, the English under it,
+     then the "Hear the word" button), Morphology (root and its occurrences), Form (dictionary form, verb
      pattern, pronunciation) and Parts; and, always in view, Tafsir (the tafsir panel as it
-     was) and "Listen to the ayah" (that ayah alone; the sheet stays open). A long press on an
-     ayah's number still opens the ayah's sheet directly.
+     was) and "Listen to the ayah" (that ayah alone; the sheet stays open). Both buttons are filled. The
+     ayah's other actions (highlight, copy, recite from here) are no longer reachable from
+     this sheet (owner's instruction): a long press on the ayah's number, or beside the ayah
+     in the list, opens the ayah's sheet.
 136. **Word audio** is streamed from Quran.com's word-by-word recordings,
      `https://audio.qurancdn.com/wbw/SSS_AAA_WWW.mp3`. It is not stored and not pinned by
      hash, unlike downloaded content. A recitation in progress gives way for the word and
      resumes. The privacy texts name the address.
+137. **The tafsir panel has the word sheet's brown header** (owner's instruction, 6 December
+     2026): surah, ayah and juz, and on it only the steps to the previous and next ayah (and
+     Close where the panel is a side pane). The header is shared: `SheetHeader`.
+138. **Memorising and the ayah list last only while the mushaf is open** (owner's instruction,
+     6 December 2026). Leaving the reader for another screen, or putting the app away, turns
+     hidden text off and returns to the page view, so the mushaf is the plain page the next
+     time it is opened. Turning the device does not count as leaving.
+139. **The mushaf page can be given a border** (owner's instruction, 6 December 2026): a
+     switch in the reader's background sheet, off unless turned on. The border is drawn, not
+     a picture, in the colours of the surah-name frame (ochre band, dark rules, grey lozenges);
+     the text is moved in to make room for it. Page view only.
+140. **Portraits for the four mp3quran.net reciters** (owner's instruction, 6 December 2026),
+     found as those of decision 96 were; sources in `sources/reciters/images.json`.
+141. **A section of the navigation bar always opens on its first screen** (owner's
+     instruction, 7 December 2026). The stack inside a section is no longer saved and
+     restored when moving between sections: Tools shows the tools, not the tool left open.
+142. **A page waits for its own font rather than flashing the plain one** (owner's report,
+     7 December 2026). A page whose font is not on the device is left empty for up to 2.5
+     seconds while the font comes; only after that is it shown in the plain font, to change
+     when the font arrives. Fonts are fetched for eight pages ahead and two behind, four at a
+     time.
+143. **A light tick is felt as a page turns** (owner's instruction, 7 December 2026), by hand
+     or when the page follows a recitation; not on a jump made from the index or the slider's
+     first placement.
+144. **Four more reciters from mp3quran.net** (owner's instruction, 7 December 2026: more
+     reciters are welcome even without word following): Ali Jaber, Fares Abbad, Salah
+     al-Budair and Jamaan al-Osaimi. Only recitations whose every file could be decided for
+     the basmala were taken (`docs/content-status.md`). They highlight the ayah, not the word.
+145. **Backup is to a file only; Reminders and the tajweed rules are tiles of Tools; Listen
+     in the word sheet closes the sheet** (owner's instructions, 7 December 2026).

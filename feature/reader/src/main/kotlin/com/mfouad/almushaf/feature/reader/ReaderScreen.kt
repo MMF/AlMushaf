@@ -113,6 +113,12 @@ fun ReaderScreen(
     val concealment = remember(prefs.hideText, prefs.firstWordHint, revealed) {
         if (prefs.hideText) Concealment(revealed, prefs.firstWordHint) else null
     }
+    // Leaving the mushaf (another screen, or the app put away) ends memorising and the ayah
+    // list; turning the device does not count as leaving.
+    val activity = LocalContext.current as? android.app.Activity
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+        if (activity?.isChangingConfigurations != true) viewModel.resetModesOnLeaving()
+    }
     val appDark = LocalIsDark.current
     val palette = PagePalette.of(prefs.pageBackground, appDark)
 
@@ -205,6 +211,7 @@ fun ReaderScreen(
                     concealment = concealment,
                     // While memorising (text hidden) the plain page is used: colours would give words away.
                     tajweedColors = prefs.tajweedColors && concealment == null,
+                    pageBorder = prefs.pageBorder,
                     turnStyle = prefs.pageTurnStyle,
                     startPage = currentPage,
                     jumpToPage = jumpToPage,
@@ -348,13 +355,16 @@ fun ReaderScreen(
                     },
                     onBookmark = viewModel::toggleAyahBookmark,
                     onNote = { viewModel.editNote(true) },
-                    onMore = { viewModel.select(selected.ayahId, selected.key) },
                     onTafsir = {
                         tafsirSurah = selected.key.surah
                         tafsirAyah = selected.key.ayah
                         viewModel.clearSelection()
                     },
-                    onListen = { viewModel.playAyah(selected.key) },
+                    // The sheet makes way for the mushaf and the player.
+                    onListen = {
+                        viewModel.playAyah(selected.key)
+                        viewModel.clearSelection()
+                    },
                     onDismiss = viewModel::clearSelection,
                 ),
             )
@@ -386,6 +396,8 @@ fun ReaderScreen(
             translationInList = prefs.translationInList,
             secondaryFontScale = prefs.secondaryFontScale,
             onBackground = viewModel::setPageBackground,
+            pageBorder = prefs.pageBorder,
+            onPageBorder = viewModel::setPageBorder,
             onListFontScale = viewModel::setListFontScale,
             tajweedColors = prefs.tajweedColors,
             onTajweedColors = viewModel::setTajweedColors,
@@ -434,6 +446,7 @@ private fun PagedMushaf(
     playingWord: Int,
     concealment: Concealment?,
     tajweedColors: Boolean,
+    pageBorder: Boolean,
     turnStyle: PageTurnStyle,
     startPage: Int,
     jumpToPage: Int,
@@ -482,6 +495,7 @@ private fun PagedMushaf(
                             playingWord = playingWord,
                             concealment = concealment,
                             tajweedColors = tajweedColors,
+                            pageBorder = pageBorder,
                             onTap = { word, x -> handleTap(word, x, slot, turn) },
                             onLongPress = { ayahId, key, word ->
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -509,6 +523,8 @@ private fun PagedMushaf(
             LaunchedEffect(pagerState) {
                 var first = true
                 snapshotFlow { pagerState.settledPage }.distinctUntilChanged().collect { index ->
+                    // A light tick as a page turns, by hand or following a recitation.
+                    if (!first) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     first = false
                     onPageChanged(pageOfScreen(index))
                 }
@@ -538,7 +554,12 @@ private fun PagedMushaf(
             val curl = style == PageTurnStyle.CURL
             val turnState = remember { PageTurnState((startPage - 1) / perScreen, screens) }
             LaunchedEffect(turnState) {
-                snapshotFlow { turnState.current }.distinctUntilChanged().collect { index -> onPageChanged(pageOfScreen(index)) }
+                var first = true
+                snapshotFlow { turnState.current }.distinctUntilChanged().collect { index ->
+                    if (!first) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    first = false
+                    onPageChanged(pageOfScreen(index))
+                }
             }
             LaunchedEffect(jumpToPage) {
                 if (jumpToPage > 0) {
@@ -587,6 +608,7 @@ private fun MushafPageItem(
     playingWord: Int,
     concealment: Concealment?,
     tajweedColors: Boolean,
+    pageBorder: Boolean,
     onTap: (PageWord?, Float) -> Unit,
     onLongPress: (ayahId: Int, key: AyahKey, wordPosition: Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -655,7 +677,8 @@ private fun MushafPageItem(
                 onTap = onTap,
                 // The ayah's end marker is not a word: it opens the ayah's actions only.
                 onLongPress = { word -> onLongPress(word.ayahId, word.key, if (word.isAyahEnd) 0 else word.position) },
-                modifier = Modifier.weight(1f).fillMaxWidth().testTag("mushaf_page_$page"),
+                modifier = Modifier.weight(1f).fillMaxWidth().testTag("mushaf_page_$page")
+                    .then(if (pageBorder) Modifier.pageBorder(palette) else Modifier),
             )
         } else {
             Box(Modifier.weight(1f))
@@ -712,8 +735,6 @@ class WordSheetRequest(
     val onShare: () -> Unit,
     val onBookmark: () -> Unit,
     val onNote: () -> Unit,
-    /** Opens the ayah's own sheet: highlight, copy, recite from here. */
-    val onMore: () -> Unit,
     val onTafsir: () -> Unit,
     val onListen: () -> Unit,
     val onDismiss: () -> Unit,

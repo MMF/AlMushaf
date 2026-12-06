@@ -25,7 +25,7 @@ Every dataset the app ships or downloads is listed here with its origin, version
 ### Page layout, per-word glyph codes, KFGQPC-encoded text, juz/hizb/rub/sajda
 
 - Source: Quran.com API v4 (Quran Foundation), `verses/by_page?mushaf=1`
-- Version: retrieved 2026-12-06
+- Version: retrieved 2026-12-07
 - Licence: Quran Foundation content API terms; text and glyph codes originate from KFGQPC. **To confirm before release.**
 - File: `manifests/qdc_pages.sha256 (604 files)`
 - SHA-256: `76c519e8bd4d697fea6e737c8ff1602f43abd8505cc110adf21327c2776e4048`
@@ -33,7 +33,7 @@ Every dataset the app ships or downloads is listed here with its origin, version
 ### Surah names and metadata
 
 - Source: Quran.com API v4, `chapters`
-- Version: retrieved 2026-12-06
+- Version: retrieved 2026-12-07
 - Licence: Quran Foundation content API terms. **To confirm before release.**
 - File: `qdc/chapters.json`
 - SHA-256: `ff6ef5aadcc7710271179c0f9c1519c89ae613b11c8ba3265873c6c4fc6aed0b`
@@ -65,7 +65,7 @@ Every dataset the app ships or downloads is listed here with its origin, version
 ### Morphology: root, lemma, part of speech and grammatical features of every word
 
 - Source: quran-morphology (github.com/mustafa0x/quran-morphology), a revision of the Quranic Arabic Corpus morphology v0.4 (corpus.quran.com)
-- Version: master, retrieved 2026-12-06
+- Version: master, retrieved 2026-12-07
 - Licence: The Quranic Arabic Corpus is distributed under the GNU GPL with attribution to corpus.quran.com. **Confirm compatibility with how the app is distributed.**
 - File: `morphology/quran-morphology.txt`
 - SHA-256: `742bfac59941b2cb09736d5b7aae694af50792261fb8450cbf6afafcc340645f`
@@ -73,7 +73,7 @@ Every dataset the app ships or downloads is listed here with its origin, version
 ### Word-by-word English meanings and transliteration
 
 - Source: Quran.com API v4 (word `translation` and `transliteration` fields)
-- Version: retrieved 2026-12-06
+- Version: retrieved 2026-12-07
 - Licence: Quran Foundation content API terms. **To confirm before release.**
 - File: `manifests/qdc_pages_words.sha256`
 - SHA-256: `76c519e8bd4d697fea6e737c8ff1602f43abd8505cc110adf21327c2776e4048`
@@ -81,7 +81,7 @@ Every dataset the app ships or downloads is listed here with its origin, version
 ### Tajweed rule annotations (which rule applies to each letter)
 
 - Source: Quran.com API v4, `quran/verses/uthmani_tajweed`
-- Version: retrieved 2026-12-06
+- Version: retrieved 2026-12-07
 - Licence: Quran Foundation content API terms. **To confirm before release.** Only the rule positions are used; the annotated text itself is not shipped because it is not letter-identical to the verified text.
 - File: `manifests/qdc_tajweed.sha256 (114 files)`
 - SHA-256: `65b993492e0424c4c436eb2810557dbce98e870c0aee8a5abbb5064a781dd369`
@@ -89,15 +89,15 @@ Every dataset the app ships or downloads is listed here with its origin, version
 ### Recitations: reciter list, surah audio URLs, verse and word timings
 
 - Source: Quran.com audio API (api.qurancdn.com), audio hosted by quranicaudio.com
-- Version: retrieved 2026-12-06
+- Version: retrieved 2026-12-07
 - Licence: Catalogue bundled; audio and timings are streamed or downloaded at the user's request. Recording rights belong to each reciter or publisher. **To confirm before release.**
 - File: `manifests/qdc_audio_catalogue.sha256 (16 files)`
 - SHA-256: `0257ee089e84afadc15d3c7f686661c9fe8a428e498089c0228fe4bf94a4c851`
 
-### Recitations: 4 more reciters, surah audio URLs, ayah timings (no word timings)
+### Recitations: 8 more reciters, surah audio URLs, ayah timings (no word timings)
 
 - Source: mp3quran.net API v3 (www.mp3quran.net/api/v3), audio hosted by cdn.mp3quran.net
-- Version: retrieved 2026-12-06
+- Version: retrieved 2026-12-07
 - Licence: Catalogue bundled; audio is streamed or downloaded at the user's request, and the ayah timings are served from this repository in the shape of the Quran.com timings. Recording rights belong to each reciter or publisher. **To confirm before release.**
 - File: `manifests/mp3quran_audio_catalogue.sha256 (2 files)`
 - SHA-256: `2a600e4bf23ff19c6860440fde98671a9dd07753446300321a36f5da27480a87`
@@ -117,9 +117,9 @@ The source places these words one line off (the line is wider than the page's li
 - `core/database/src/main/assets/content/quran.db`: `e5bdb2fc34add8b1b16b00d1710415c35c012c0384b732ed3bfa35bc07b5d407`
 - `core/database/src/main/assets/content/mushaf-hafs_madinah_1422.db`: `1f763651a0acdd553654d75d376e4d1851ee4a1fe2692d9fb0231115b4820f2b`
 - `core/data/src/main/assets/mushaf/hafs_madinah_1422/fonts.json`: `b6409caf556931d8dea0dc18e4cf3b1f95bc4f5a2f0268eeae3dfc7b6d6590ab`
-- `core/audio/src/main/assets/audio/reciters.json`: `48af751bd6aa82995972bb343476e29cb4f23e44a6ae563b6e753efa154d3216`
+- `core/audio/src/main/assets/audio/reciters.json`: `2789cac8ca9659af60779df95b102ad39469ada89e660cd2398e415b7b09de9f`
 - `core/data/src/main/assets/library/catalog.json`: `d8ad6e4c8bd9f937f664ab4556d88e489aac93a3677a8f5711625e5c6c4f5dd1`
-- `core/audio/src/main/assets/audio/pins.json`: `80c3c021ca12952306e8a2e708d98bf1daba0e419858690227937fa742161dc5`
+- `core/audio/src/main/assets/audio/pins.json`: `81f407f590b9dc68052e62e3e3b5a70311991cb679a3765c76f7c2ddb1f3515f`
 
 ## Verification performed on every build
 

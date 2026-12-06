@@ -130,12 +130,18 @@ class ReaderFlowTest {
         val bookmark = runBlocking { state.entryPoint.annotations().bookmarks.first() }.single()
         assertThat(bookmark.isPage).isFalse()
         assertThat(bookmark.ayah.surah).isEqualTo(1)
-        // Highlight the same ayah: among the ayah's other actions.
-        rule.clickTag("word_more")
+        // Highlighting is among the ayah's own actions: a long press off its words, here beside
+        // the ayah in the list.
+        androidx.test.espresso.Espresso.pressBack()
+        rule.awaitNoTag("word_sheet")
+        rule.showReaderChrome(1)
+        rule.clickTag("reader_toggle_mode")
+        rule.awaitTag("list_ayah_1")
+        rule.onNodeWithTag("list_ayah_1").performTouchInput { longClick(percentOffset(0.02f, 0.5f)) }
         rule.awaitTag("ayah_actions")
         rule.clickTag("highlight_1")
         rule.waitUntil(TIMEOUT) { runBlocking { state.entryPoint.annotations().highlights.first() }.isNotEmpty() }
-        assertThat(runBlocking { state.entryPoint.annotations().highlights.first() }[bookmark.ayah]).isEqualTo(1)
+        assertThat(runBlocking { state.entryPoint.annotations().highlights.first() }[AyahKey(1, 1)]).isEqualTo(1)
     }
 
     @Test fun sharingAnAyahOpensTheImagePreviewWithItsChoices() {
@@ -178,6 +184,33 @@ class ReaderFlowTest {
         rule.awaitTag("reader_list")
         rule.awaitTag("list_ayah_1")
         rule.onNodeWithTag("list_ayah_1").assertIsDisplayed()
+    }
+
+    @Test fun thePageBorderIsTurnedOnFromTheBackgroundSheet() {
+        rule.openReader()
+        rule.showReaderChrome(1)
+        rule.clickTag("reader_appearance")
+        rule.awaitTag("page_border")
+        rule.clickTag("page_border")
+        rule.waitUntil(TIMEOUT) { runBlocking { state.entryPoint.preferences().preferences.first() }.pageBorder }
+        androidx.test.espresso.Espresso.pressBack()
+        rule.awaitNoTag("appearance_sheet")
+        rule.onNodeWithTag("mushaf_page_1").assertIsDisplayed()
+        Screenshots.check(rule, "page_border", compare = false)
+    }
+
+    @Test fun theAyahListLastsOnlyUntilTheMushafIsLeft() {
+        rule.openReader()
+        rule.showReaderChrome(1)
+        rule.clickTag("reader_toggle_mode")
+        rule.awaitTag("reader_list")
+        // Out of the mushaf and back in: the plain page again.
+        androidx.test.espresso.Espresso.pressBack()
+        rule.awaitTag("nav_mushaf")
+        rule.waitUntil(TIMEOUT) { runBlocking { state.entryPoint.preferences().preferences.first() }.readerMode == com.mfouad.almushaf.core.model.ReaderMode.PAGE }
+        rule.clickTag("nav_mushaf")
+        rule.awaitTag("mushaf_pager")
+        org.junit.Assert.assertFalse(rule.exists("reader_list"))
     }
 
     @Test fun readingPositionIsRememberedForContinueReading() {

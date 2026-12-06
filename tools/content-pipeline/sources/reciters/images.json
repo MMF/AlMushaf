@@ -1,88 +1,160 @@
 {
-  "note": "Square 256 px portraits, cropped from the pictures at the addresses below (fetched 28 November 2026). Kept here only as a record of where each came from; nothing about them is shown in the app. Their licences were not checked, at the owner's instruction.",
-  "photos": [
-    {
-      "file": "abdul_basit.jpg",
-      "reciter_ids": [
-        1,
-        2
-      ],
-      "name": "Abdul Basit Abdus Samad",
-      "source": "https://www.assabile.com/media/photos/27-1200.webp"
-    },
-    {
-      "file": "sudais.jpg",
-      "reciter_ids": [
-        3
-      ],
-      "name": "Abdul Rahman Al-Sudais",
-      "source": "https://commons.wikimedia.org/wiki/File:Abdul-Rahman_Al-Sudais_(Cropped,_2011).jpg"
-    },
-    {
-      "file": "shatri.jpg",
-      "reciter_ids": [
-        4
-      ],
-      "name": "Abu Bakr al-Shatri",
-      "source": "https://static.qurancdn.com/images/reciters/3/abu-bakr-al-shatri-pofile.jpeg"
-    },
-    {
-      "file": "rifai.jpg",
-      "reciter_ids": [
-        5
-      ],
-      "name": "Hani ar-Rifai",
-      "source": "https://static.qurancdn.com/images/reciters/4/hani-ar-rifai-profile.jpeg"
-    },
-    {
-      "file": "tunaiji.jpg",
-      "reciter_ids": [
-        161
-      ],
-      "name": "Khalifa Al Tunaiji",
-      "source": "https://static.qurancdn.com/images/reciters/11/khalifa-al-tunaiji-profile.jpeg"
-    },
-    {
-      "file": "husary.jpg",
-      "reciter_ids": [
-        6,
-        12
-      ],
-      "name": "Mahmoud Khalil Al-Husary",
-      "source": "https://www.assabile.com/media/photos/143-1200.webp"
-    },
-    {
-      "file": "afasy.jpg",
-      "reciter_ids": [
-        7
-      ],
-      "name": "Mishary Rashid Alafasy",
-      "source": "https://static.qurancdn.com/images/reciters/6/mishary-rashid-alafasy-profile.jpeg"
-    },
-    {
-      "file": "minshawi.jpg",
-      "reciter_ids": [
-        9,
-        168
-      ],
-      "name": "Mohamed Siddiq El-Minshawi",
-      "source": "https://commons.wikimedia.org/wiki/File:Elminshwey.jpg"
-    },
-    {
-      "file": "shuraym.jpg",
-      "reciter_ids": [
-        10
-      ],
-      "name": "Saud Al-Shuraim",
-      "source": "https://commons.wikimedia.org/wiki/File:The_IMAM_of_Holy_Mosque_in_Makka_Al_Mukarramah,_Saudi_Arabia,_Sheikh_Dr._Saud_Bin_Ibrahem_Al_Shuraim_meeting_the_Vice_President,_Shri_Mohd._Hamid_Ansari,_in_New_Delhi_on_March_03,_2012_(cropped).jpg"
-    },
-    {
-      "file": "dussary.jpg",
-      "reciter_ids": [
-        97
-      ],
-      "name": "Yasser Al-Dosari",
-      "source": "https://static.qurancdn.com/images/reciters/20/yasser-profile.png"
-    }
-  ]
+ "note": "Square 256 px portraits, cropped from the pictures at the addresses below (fetched 28 November 2026). Kept here only as a record of where each came from; nothing about them is shown in the app. Their licences were not checked, at the owner's instruction.",
+ "photos": [
+  {
+   "file": "abdul_basit.jpg",
+   "reciter_ids": [
+    1,
+    2
+   ],
+   "name": "Abdul Basit Abdus Samad",
+   "source": "https://www.assabile.com/media/photos/27-1200.webp"
+  },
+  {
+   "file": "sudais.jpg",
+   "reciter_ids": [
+    3
+   ],
+   "name": "Abdul Rahman Al-Sudais",
+   "source": "https://commons.wikimedia.org/wiki/File:Abdul-Rahman_Al-Sudais_(Cropped,_2011).jpg"
+  },
+  {
+   "file": "shatri.jpg",
+   "reciter_ids": [
+    4
+   ],
+   "name": "Abu Bakr al-Shatri",
+   "source": "https://static.qurancdn.com/images/reciters/3/abu-bakr-al-shatri-pofile.jpeg"
+  },
+  {
+   "file": "rifai.jpg",
+   "reciter_ids": [
+    5
+   ],
+   "name": "Hani ar-Rifai",
+   "source": "https://static.qurancdn.com/images/reciters/4/hani-ar-rifai-profile.jpeg"
+  },
+  {
+   "file": "tunaiji.jpg",
+   "reciter_ids": [
+    161
+   ],
+   "name": "Khalifa Al Tunaiji",
+   "source": "https://static.qurancdn.com/images/reciters/11/khalifa-al-tunaiji-profile.jpeg"
+  },
+  {
+   "file": "husary.jpg",
+   "reciter_ids": [
+    6,
+    12
+   ],
+   "name": "Mahmoud Khalil Al-Husary",
+   "source": "https://www.assabile.com/media/photos/143-1200.webp"
+  },
+  {
+   "file": "afasy.jpg",
+   "reciter_ids": [
+    7
+   ],
+   "name": "Mishary Rashid Alafasy",
+   "source": "https://static.qurancdn.com/images/reciters/6/mishary-rashid-alafasy-profile.jpeg"
+  },
+  {
+   "file": "minshawi.jpg",
+   "reciter_ids": [
+    9,
+    168
+   ],
+   "name": "Mohamed Siddiq El-Minshawi",
+   "source": "https://commons.wikimedia.org/wiki/File:Elminshwey.jpg"
+  },
+  {
+   "file": "shuraym.jpg",
+   "reciter_ids": [
+    10
+   ],
+   "name": "Saud Al-Shuraim",
+   "source": "https://commons.wikimedia.org/wiki/File:The_IMAM_of_Holy_Mosque_in_Makka_Al_Mukarramah,_Saudi_Arabia,_Sheikh_Dr._Saud_Bin_Ibrahem_Al_Shuraim_meeting_the_Vice_President,_Shri_Mohd._Hamid_Ansari,_in_New_Delhi_on_March_03,_2012_(cropped).jpg"
+  },
+  {
+   "file": "dussary.jpg",
+   "reciter_ids": [
+    97
+   ],
+   "name": "Yasser Al-Dosari",
+   "source": "https://static.qurancdn.com/images/reciters/20/yasser-profile.png"
+  },
+  {
+   "file": "ghamdi.jpg",
+   "reciter_ids": [
+    1030
+   ],
+   "name": "Saad al-Ghamdi",
+   "source": "https://commons.wikimedia.org/wiki/File:Saad_al_Ghamdi.jpg",
+   "fetched": "6 December 2026"
+  },
+  {
+   "file": "muaiqly.jpg",
+   "reciter_ids": [
+    1133
+   ],
+   "name": "Maher al-Muaiqly",
+   "source": "https://commons.wikimedia.org/wiki/File:Maher_Al_Mueaqly.png",
+   "fetched": "6 December 2026"
+  },
+  {
+   "file": "ayyub.jpg",
+   "reciter_ids": [
+    1109
+   ],
+   "name": "Muhammad Ayyub",
+   "source": "https://www.assabile.com/media/portraits/14-200.webp",
+   "fetched": "6 December 2026"
+  },
+  {
+   "file": "tablawi.jpg",
+   "reciter_ids": [
+    1106
+   ],
+   "name": "Muhammad al-Tablawi",
+   "source": "https://www.assabile.com/media/portraits/31-200.webp",
+   "fetched": "6 December 2026"
+  },
+  {
+   "file": "ali_jaber.jpg",
+   "reciter_ids": [
+    1076
+   ],
+   "name": "Ali Jaber",
+   "source": "https://www.assabile.com/media/portraits/28-200.webp",
+   "fetched": "7 December 2026"
+  },
+  {
+   "file": "abbad.jpg",
+   "reciter_ids": [
+    1081
+   ],
+   "name": "Fares Abbad",
+   "source": "https://www.assabile.com/media/portraits/18-200.webp",
+   "fetched": "7 December 2026"
+  },
+  {
+   "file": "budair.jpg",
+   "reciter_ids": [
+    1043
+   ],
+   "name": "Salah al-Budair",
+   "source": "https://www.assabile.com/media/portraits/17-200.webp",
+   "fetched": "7 December 2026"
+  },
+  {
+   "file": "osaimi.jpg",
+   "reciter_ids": [
+    1181
+   ],
+   "name": "Jamaan al-Osaimi",
+   "source": "https://www.assabile.com/media/portraits/212-200.webp",
+   "fetched": "7 December 2026"
+  }
+ ]
 }

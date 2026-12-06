@@ -58,7 +58,7 @@
     <string name="memo_q_knew">استحضرتها</string>
     <string name="page_test_title">اختبار الحفظ</string>
     <string name="page_test_whole_quran">القرآن كله</string>
-    <string name="page_test_hint">المس ما بعد الآية لتظهر التالية، وما قبلها لتظهر السابقة.</string>
+    <string name="page_test_hint">المس أي آية مخفية لتظهر.</string>
     <string name="page_test_previous">السابقة</string>
     <string name="page_test_next">التالية</string>
     <string name="page_test_another">آية أخرى</string>

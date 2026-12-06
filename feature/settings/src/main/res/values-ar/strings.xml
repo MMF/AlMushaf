@@ -47,10 +47,8 @@
     <string name="about_audio_body">التلاوات وتوقيتاتها والتفاسير والترجمات مقدَّمة من Quran.com (Quran Foundation) و quranicaudio.com و mp3quran.net، وحقوق كل عمل لمؤلفه أو ناشره.</string>
     <string name="settings_reminders">التنبيهات</string>
     <string name="settings_reminders_manage">الورد اليومي، سورة الكهف، مراجعة الحفظ</string>
-    <string name="settings_learn">تعلّم</string>
-    <string name="settings_tajweed">أحكام التجويد ودروسه</string>
     <string name="settings_backup">النسخ الاحتياطي</string>
-    <string name="settings_backup_hint">احفظ علاماتك وملاحظاتك وتظليلاتك وختماتك وخطة حفظك وتنبيهاتك في ملف على الجهاز أو في Google Drive، واستعدها من أيهما.</string>
+    <string name="settings_backup_hint">احفظ علاماتك وملاحظاتك وتظليلاتك وختماتك وخطة حفظك وتنبيهاتك في ملف، واستعدها منه متى شئت.</string>
     <string name="settings_backup_export">نسخ احتياطي</string>
     <string name="settings_backup_restore">استعادة</string>
     <string name="settings_backup_restore_confirm">سيحلّ محتوى النسخة الاحتياطية محل علاماتك وملاحظاتك وتظليلاتك وختماتك وخطة حفظك وتنبيهاتك الحالية.</string>
@@ -104,11 +102,4 @@
     <string name="about_gloss_title">معاني الكلمات بالعربية</string>
     <string name="about_gloss_body">«السراج في بيان غريب القرآن» للدكتور محمد بن عبد العزيز الخضيري، كما نشره موقع موسوعة القرآن الكريم QuranEnc.com (اللغة العربية - معاني الكلمات). النص معروض كما هو دون تغيير، وهو يشرح الكلمات والعبارات الغريبة فقط، وعددها نحو ستة آلاف.</string>
     <string name="settings_tour">جولة في التطبيق</string>
-    <string name="settings_backup_where_to">النسخ الاحتياطي إلى</string>
-    <string name="settings_backup_where_from">الاستعادة من</string>
-    <string name="settings_backup_place_file">ملف</string>
-    <string name="settings_backup_place_file_hint">على هذا الجهاز أو أي مكان يعرضه منتقي الملفات</string>
-    <string name="settings_backup_place_drive">Google Drive</string>
-    <string name="settings_backup_place_drive_hint">عبر تطبيق Google Drive وبالحساب المسجَّل فيه</string>
-    <string name="settings_backup_no_drive">تطبيق Google Drive غير مثبت على هذا الجهاز. اختر مكانًا من القائمة.</string>
 </resources>

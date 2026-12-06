@@ -23,7 +23,15 @@ SELECTED = {
     133: ("Maher al-Muaiqly", "Mujawwad"),
     109: ("Muhammad Ayyub", "Murattal"),
     106: ("Muhammad al-Tablawi", "Murattal"),
+    76: ("Ali Jaber", "Murattal"),
+    81: ("Fares Abbad", "Murattal"),
+    43: ("Salah al-Budair", "Murattal"),
+    181: ("Jamaan al-Osaimi", "Murattal"),
 }
+# Surah files that do not open with the basmala (moshaf id -> surahs), as basmala_probe.py found
+# by comparing the sound with the reciter's own basmala; its figures are in sources/mp3quran/
+# basmala/. The app recites the basmala of the reciter's al-Fatihah before these.
+BASMALA_MISSING = {76: [19], 43: [42]}
 # Every surah file of a selected recitation must open with the basmala (see docs/content-status.md
 # for how that was checked): at least this much is recited before ayah 1, except in al-Fatihah,
 # whose first ayah is the basmala, and at-Tawbah, which has none.
@@ -42,7 +50,11 @@ def timing_url(reciter_id: int, surah: int) -> str:
     return f"{API}/ayat_timing?surah={surah}&read={moshaf_id(reciter_id)}"
 
 
-def convert_timings(surah: int, ayah_count: int, raw: bytes) -> tuple:
+def basmala_missing(reciter_id: int) -> list:
+    return BASMALA_MISSING.get(moshaf_id(reciter_id), [])
+
+
+def convert_timings(surah: int, ayah_count: int, raw: bytes, no_basmala: bool = False) -> tuple:
     """Turns mp3quran's ayah timings into the shape the app reads (that of the Quran.com audio API).
 
     Returns the JSON bytes and the length of the recitation in milliseconds. The source's entry
@@ -55,7 +67,7 @@ def convert_timings(surah: int, ayah_count: int, raw: bytes) -> tuple:
     if [int(r["ayah"]) for r in rows] != list(range(1, ayah_count + 1)):
         raise ValueError(f"surah {surah}: expected ayat 1..{ayah_count}, got {len(rows)} entries")
     spans = [(int(r["start_time"]), int(r["end_time"])) for r in rows]
-    if surah not in (1, 9) and spans[0][0] < MIN_OPENING_MS:
+    if surah not in (1, 9) and not no_basmala and spans[0][0] < MIN_OPENING_MS:
         raise ValueError(f"surah {surah}: ayah 1 starts at {spans[0][0]} ms, too early for a basmala before it")
     previous_end = 0
     for n, (start, end) in enumerate(spans, start=1):

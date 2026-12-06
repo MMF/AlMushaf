@@ -48,6 +48,8 @@ data class UserPreferences(
     val translationId: String = "translation-20",
     /** Show the translation under each ayah in the list view. */
     val translationInList: Boolean = false,
+    /** Draw an ornamental border around the mushaf page, as in print. */
+    val pageBorder: Boolean = false,
     /** Memorisation mode: hide the text of the page until an ayah is tapped. */
     val hideText: Boolean = false,
     /** In memorisation mode, keep the first word of each ayah visible. */

@@ -65,11 +65,11 @@ class ListenAndPageTestFlowTest {
         assertThat(repeat.rangeRepeats).isEqualTo(2)
     }
 
-    /** What the test page says is uncovered: "108:2", or "108:1-108:2" for a run. */
-    private fun uncovered(): String = rule.onNodeWithTag("page_test").fetchSemanticsNode()
-        .config[SemanticsProperties.ContentDescription].joinToString("")
+    /** What the test page says is uncovered, in order: "108:2", or "107:3,108:2". */
+    private fun uncovered(): List<String> = rule.onNodeWithTag("page_test").fetchSemanticsNode()
+        .config[SemanticsProperties.ContentDescription].joinToString("").split(',').filter { it.isNotEmpty() }
 
-    @Test fun thePageTestUncoversTheAyahAfterAndTheAyahBefore() {
+    @Test fun thePageTestUncoversTheAyahThatIsTouched() {
         open("tool_page_test", "page_test")
         // Limited to al-Kawthar: page 602, below Quraysh and al-Ma'un.
         rule.clickTag("page_test_scope")
@@ -77,26 +77,28 @@ class ListenAndPageTestFlowTest {
         rule.onNodeWithTag("page_test_scopes").performScrollToNode(hasTestTag("page_test_scope_108"))
         rule.clickTag("page_test_scope_108")
         rule.awaitTag("page_test_page_602")
-        rule.waitUntil(TIMEOUT) { uncovered().startsWith("108:") && '-' !in uncovered() }
-        val asked = uncovered().substringAfter(':').toInt()
+        rule.waitUntil(TIMEOUT) { uncovered().size == 1 && uncovered().single().startsWith("108:") }
+        val asked = uncovered().single()
         Screenshots.check(rule, "page_test", compare = false)
 
-        // A touch on the text above it (the surahs before) uncovers the ayah before.
-        val before = if (asked == 1) "107:7" else "108:${asked - 1}"
+        // A touch on the hidden text near the top uncovers the ayah touched there, in Quraysh:
+        // not the neighbour of the ayah asked.
         touches@ for (y in listOf(0.2f, 0.26f, 0.32f)) {
             for (x in listOf(0.3f, 0.5f, 0.7f)) {
-                if (uncovered().startsWith(before)) break@touches
+                if (uncovered().size > 1) break@touches
                 rule.onNodeWithTag("page_test_page_602").performTouchInput { click(Offset(width * x, height * y)) }
                 rule.waitForIdle()
             }
         }
-        assertThat(uncovered()).isEqualTo("$before-108:$asked")
+        assertThat(uncovered()).hasSize(2)
+        assertThat(uncovered().first()).startsWith("106:")
+        assertThat(uncovered().last()).isEqualTo(asked)
 
-        // The buttons do the same, and the page follows onto the next one.
-        repeat(3 - asked + 1) { rule.clickTag("page_test_next") }
+        // The buttons uncover the ayah after the last shown; the page follows onto the next one.
+        repeat(3 - asked.substringAfter(':').toInt() + 1) { rule.clickTag("page_test_next") }
         rule.awaitTag("page_test_page_603")
-        assertThat(uncovered()).isEqualTo("$before-109:1")
+        assertThat(uncovered().last()).isEqualTo("109:1")
         rule.clickTag("page_test_another")
-        rule.waitUntil(TIMEOUT) { '-' !in uncovered() && uncovered().startsWith("108:") }
+        rule.waitUntil(TIMEOUT) { uncovered().size == 1 && uncovered().single().startsWith("108:") }
     }
 }

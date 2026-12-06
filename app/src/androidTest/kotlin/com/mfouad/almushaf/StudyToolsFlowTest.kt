@@ -37,8 +37,9 @@ class StudyToolsFlowTest {
         rule.onNodeWithTag("mushaf_page_1").performTouchInputLongPress()
         rule.awaitTag("word_sheet")
         rule.onNodeWithTag("word_reference").assertIsDisplayed()
-        rule.onNodeWithTag("word_text").assertIsDisplayed()
-        rule.onNodeWithTag("word_speak").assertIsDisplayed()
+        // The tabs come straight after the ayah; the word is the one marked in it.
+        rule.onNodeWithTag("word_tab_meaning").assertIsDisplayed()
+        rule.awaitTag("word_speak")
         // The tafsir and the recitation of the ayah are always at the bottom.
         rule.onNodeWithTag("action_tafsir").assertIsDisplayed()
         rule.onNodeWithTag("action_play").assertIsDisplayed()

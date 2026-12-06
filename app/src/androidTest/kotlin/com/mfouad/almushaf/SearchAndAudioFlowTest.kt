@@ -74,11 +74,13 @@ class SearchAndAudioFlowTest {
 
     @Test fun recitersAndTheirSurahsAreListed() {
         rule.clickTag("quick_recitations")
-        rule.awaitTag("reciter_7")
-        // Reciters have portraits; the four added from mp3quran.net (decision 127) have none yet
-        // and show the plain figure.
+        // The list is in the order of the names, and longer than the screen.
+        rule.awaitTag("reciter_list")
+        rule.waitUntil(TIMEOUT) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("reciter_photo"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        // Reciters have portraits.
         assertThat(rule.onAllNodes(androidx.compose.ui.test.hasTestTag("reciter_photo"), useUnmergedTree = true).fetchSemanticsNodes()).isNotEmpty()
         Screenshots.check(rule, "reciters", compare = false)
+        rule.onNodeWithTag("reciter_list").performScrollToNode(hasTestTag("reciter_7"))
         rule.clickTag("reciter_7")
         rule.awaitTag("audio_surah_1")
         rule.onNodeWithTag("reciter_surahs").performScrollToNode(hasTestTag("audio_surah_114"))
@@ -91,12 +93,17 @@ class SearchAndAudioFlowTest {
         rule.awaitTag("action_play")
         // Repeat-for-memorising was taken out until the memorisation feature is redone.
         org.junit.Assert.assertFalse(rule.exists("action_repeat"))
+        // Listening closes the sheet: the mushaf and the player are what is wanted then.
+        rule.clickTag("action_play")
+        rule.awaitNoTag("word_sheet")
+        // Nothing is left playing for the tests that follow.
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().runOnMainSync { state.entryPoint.engine().stop() }
     }
 
     @Test fun toolsIsAGridThatOpensEachTool() {
         rule.clickTag("nav_tools")
         rule.awaitTag("tools")
-        for (tile in listOf("tool_search", "tool_memorize", "tool_page_test", "tool_recitations", "tool_listen", "tool_khatmat", "tool_stats")) rule.awaitTag(tile)
+        for (tile in listOf("tool_search", "tool_memorize", "tool_page_test", "tool_recitations", "tool_listen", "tool_khatmat", "tool_stats", "tool_tajweed", "tool_reminders", "tool_share_app")) rule.awaitTag(tile)
         Screenshots.check(rule, "tools", compare = false)
         // Search and Recitations keep the bar; Back returns to the grid.
         rule.clickTag("tool_search")
@@ -117,5 +124,16 @@ class SearchAndAudioFlowTest {
             androidx.test.espresso.Espresso.pressBack()
             rule.awaitTag("tools")
         }
+    }
+
+    @Test fun aSectionOpensOnItsFirstScreenAfterVisitingAnother() {
+        rule.clickTag("nav_tools")
+        rule.clickTag("tool_recitations")
+        rule.awaitNoTag("tool_recitations")
+        // Away to another section and back: the tools, not the recitations left open.
+        rule.clickTag("nav_settings")
+        rule.awaitNoTag("tools")
+        rule.clickTag("nav_tools")
+        rule.awaitTag("tool_recitations")
     }
 }
