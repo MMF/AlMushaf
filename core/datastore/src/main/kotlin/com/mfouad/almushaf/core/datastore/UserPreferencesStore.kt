@@ -37,8 +37,8 @@ class UserPreferencesStore @Inject constructor(
         UserPreferences(
             onboardingDone = p[Keys.ONBOARDING_DONE] ?: false,
             language = p[Keys.LANGUAGE]?.let { tag -> AppLanguage.entries.firstOrNull { it.tag == tag } },
-            themeMode = enumOr(p[Keys.THEME], ThemeMode.SYSTEM),
-            pageBackground = enumOr(p[Keys.PAGE_BACKGROUND], PageBackground.CREAM),
+            themeMode = enumOr(p[Keys.THEME], ThemeMode.LIGHT),
+            pageBackground = enumOr(p[Keys.PAGE_BACKGROUND], PageBackground.WHITE),
             mushaf = p[Keys.MUSHAF]?.let(::MushafId) ?: MushafId.HAFS_MADINAH_1422,
             readerMode = enumOr(p[Keys.READER_MODE], ReaderMode.PAGE),
             keepScreenOn = p[Keys.KEEP_SCREEN_ON] ?: true,

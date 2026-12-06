@@ -82,8 +82,6 @@ internal fun AyahActionsSheet(
     onTafsir: () -> Unit,
     onShare: () -> Unit,
     onDismiss: () -> Unit,
-    /** Details of the long-pressed word, shown in a second tab; null when the press was not on a word. */
-    wordContent: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -91,19 +89,8 @@ internal fun AyahActionsSheet(
     val reference = stringResource(DesignR.string.common_surah_ayah, surahName, localizedNumber(selected.key.ayah))
     val text by produceState<String?>(null, selected.key) { value = viewModel.displayText(selected.key) }
     val copied = stringResource(R.string.reader_copied)
-    var tab by rememberSaveable(selected.ayahId, selected.wordPosition) { mutableIntStateOf(0) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-        if (wordContent != null) {
-            androidx.compose.material3.PrimaryTabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-                androidx.compose.material3.Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.reader_tab_ayah)) }, modifier = Modifier.testTag("sheet_tab_ayah"))
-                androidx.compose.material3.Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.reader_tab_word)) }, modifier = Modifier.testTag("sheet_tab_word"))
-            }
-            if (tab == 1) {
-                Box(Modifier.fillMaxWidth().fillMaxHeight(0.8f)) { wordContent() }
-                return@ModalBottomSheet
-            }
-        }
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(top = if (wordContent != null) 12.dp else 0.dp, bottom = 12.dp).testTag("ayah_actions")) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp).testTag("ayah_actions")) {
             Text(
                 text = reference,
                 style = MaterialTheme.typography.titleMedium,

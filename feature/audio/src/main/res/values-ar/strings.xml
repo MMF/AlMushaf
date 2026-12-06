@@ -71,4 +71,14 @@
     <string name="audio_collapse">إغلاق المشغّل</string>
     <string name="audio_options">الاستماع</string>
     <string name="audio_downloads_empty_title">لا تحميلات بعد</string>
+    <string name="listen_title">الاستماع</string>
+    <string name="listen_reciter">القارئ</string>
+    <string name="listen_from">من</string>
+    <string name="listen_to">إلى</string>
+    <string name="listen_repeat_passage">تكرار المقطع</string>
+    <string name="listen_start">استمع</string>
+    <string name="listen_ayah_of">الآية، من %1$s</string>
+    <string name="listen_ayah_before">الآية السابقة</string>
+    <string name="listen_ayah_after">الآية التالية</string>
+    <string name="listen_summary">عدد آيات المقطع: %1$s</string>
 </resources>

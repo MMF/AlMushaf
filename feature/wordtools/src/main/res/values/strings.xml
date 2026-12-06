@@ -14,4 +14,21 @@
     <string name="word_gloss_title">Meaning in Arabic</string>
     <string name="word_gloss_source">From “as-Siraj fi Bayan Gharib al-Qur’an”</string>
     <string name="word_gloss_has">Has an Arabic explanation</string>
+    <string name="word_tab_meaning">Meaning</string>
+    <string name="word_tab_morphology">Morphology</string>
+    <string name="word_tab_form">Form</string>
+    <string name="word_tab_parts">Parts</string>
+    <string name="word_speak">Hear the word</string>
+    <string name="word_speak_stop">Stop</string>
+    <string name="word_speak_failed">The word could not be played. Check the connection.</string>
+    <string name="word_tafsir">Tafsir</string>
+    <string name="word_listen_ayah">Listen to the ayah</string>
+    <string name="word_share">Share</string>
+    <string name="word_bookmark">Bookmark</string>
+    <string name="word_bookmarked">Bookmarked</string>
+    <string name="word_note">Note</string>
+    <string name="word_more">More for this ayah</string>
+    <string name="word_meaning_en">In English</string>
+    <string name="word_no_root">This word has no root: it is a particle or a name.</string>
+    <string name="word_transliteration">Pronunciation</string>
 </resources>

@@ -25,7 +25,7 @@ class WordSheetStateTest {
     private val quran = QuranRepository(db.quranDao())
     private val words = WordRepository(db.quranDao(), quran, Dispatchers.IO)
 
-    private fun viewModel(topics: TopicRepository = TopicRepository.Unavailable) = WordViewModel(words, quran, topics, MushafTypefaces(context))
+    private fun viewModel(topics: TopicRepository = TopicRepository.Unavailable) = WordViewModel(words, quran, topics, MushafTypefaces(context), WordPronouncer(context))
 
     @Test fun opensOnTheWholeAyahWithTheTappedWordHighlighted(): Unit = runBlocking {
         val vm = viewModel()

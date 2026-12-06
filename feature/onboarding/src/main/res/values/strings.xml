@@ -1,21 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="onboarding_language_title">Choose your language</string>
-    <string name="onboarding_language_body">You can change it at any time in Settings.</string>
-    <string name="onboarding_mushaf_title">Your mushaf</string>
-    <string name="onboarding_mushaf_body">Pages appear exactly as printed, line for line.</string>
-    <string name="onboarding_mushaf_madinah_hafs">Madinah Mushaf</string>
-    <string name="onboarding_mushaf_madinah_hafs_detail">Hafs from Asim · 604 pages · King Fahd Complex</string>
-    <string name="onboarding_offline_title">Download for offline reading</string>
-    <string name="onboarding_offline_body">%1$s MB. Otherwise each page downloads the first time you open it.</string>
     <string name="onboarding_next">Next</string>
-    <string name="onboarding_start">Start reading</string>
-    <string name="onboarding_reminder_title">A daily reminder?</string>
-    <string name="onboarding_reminder_body">A gentle nudge to read each day. You can change or remove it later.</string>
-    <string name="onboarding_reminder_none">No reminder</string>
-    <string name="onboarding_reminder_morning">Morning, 6:00</string>
-    <string name="onboarding_reminder_evening">Evening, 8:00</string>
-    <string name="onboarding_reminder_night">Night, 10:00</string>
     <string name="journey_skip">Skip</string>
     <string name="journey_start">Start</string>
     <string name="journey_welcome_title">Welcome to AlMushaf</string>

@@ -3,7 +3,7 @@ package com.mfouad.almushaf.core.model
 enum class AppLanguage(val tag: String) { ARABIC("ar"), ENGLISH("en") }
 
 object Defaults {
-    /** The app opens in Arabic on first run, whatever the device language. */
+    /** The app opens in Arabic on first run, whatever the device language; English is in Settings. */
     val LANGUAGE = AppLanguage.ARABIC
 
     /** Muhammad Siddiq al-Minshawi, murattal. */
@@ -24,10 +24,12 @@ enum class ReaderMode { PAGE, LIST }
 enum class PageTurnStyle { CURL, SLIDE, NONE }
 
 data class UserPreferences(
+    /** The first launch has happened. There are no first-run screens: the app opens on Home. */
     val onboardingDone: Boolean = false,
     val language: AppLanguage? = null,
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val pageBackground: PageBackground = PageBackground.CREAM,
+    /** Light until the user chooses otherwise, whatever the device is set to. */
+    val themeMode: ThemeMode = ThemeMode.LIGHT,
+    val pageBackground: PageBackground = PageBackground.WHITE,
     val mushaf: MushafId = MushafId.HAFS_MADINAH_1422,
     val readerMode: ReaderMode = ReaderMode.PAGE,
     val keepScreenOn: Boolean = true,

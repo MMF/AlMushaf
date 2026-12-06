@@ -13,3 +13,7 @@ data class ReciterRoute(val reciterId: Int)
 /** Download queue and storage. */
 @Serializable
 data object DownloadsRoute
+
+/** Listening to a chosen passage, with repeats. */
+@Serializable
+data object ListenRoute

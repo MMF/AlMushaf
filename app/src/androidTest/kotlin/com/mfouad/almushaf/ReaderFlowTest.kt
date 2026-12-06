@@ -39,7 +39,7 @@ class ReaderFlowTest {
     }
 
     @Test fun theMushafButtonOpensTheLastPlaceRead() {
-        rule.clickTag("nav_search")
+        rule.openSearch()
         rule.awaitTag("search_field")
         rule.onNodeWithTag("search_field").performTextInput("2:255")
         rule.clickTag("search_reference")
@@ -123,13 +123,16 @@ class ReaderFlowTest {
     @Test fun longPressOnAnAyahOffersActionsAndBookmarksIt() {
         rule.openReader()
         rule.onNodeWithTag("mushaf_page_1").performTouchInput { longClick(center) }
-        rule.awaitTag("ayah_actions")
+        // The press is on a word: its sheet carries the ayah's main actions in its header.
+        rule.awaitTag("word_sheet")
         rule.clickTag("action_bookmark")
         rule.waitUntil(TIMEOUT) { runBlocking { state.entryPoint.annotations().bookmarks.first() }.isNotEmpty() }
         val bookmark = runBlocking { state.entryPoint.annotations().bookmarks.first() }.single()
         assertThat(bookmark.isPage).isFalse()
         assertThat(bookmark.ayah.surah).isEqualTo(1)
-        // Highlight the same ayah.
+        // Highlight the same ayah: among the ayah's other actions.
+        rule.clickTag("word_more")
+        rule.awaitTag("ayah_actions")
         rule.clickTag("highlight_1")
         rule.waitUntil(TIMEOUT) { runBlocking { state.entryPoint.annotations().highlights.first() }.isNotEmpty() }
         assertThat(runBlocking { state.entryPoint.annotations().highlights.first() }[bookmark.ayah]).isEqualTo(1)

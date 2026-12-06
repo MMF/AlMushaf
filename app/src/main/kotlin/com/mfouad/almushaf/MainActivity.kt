@@ -48,14 +48,16 @@ class MainActivity : AppCompatActivity() {
         val showSplash = mutableStateOf(splashEnabled && savedInstanceState == null)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        // One small read so the first frame already has the right theme and start destination.
+        // One small read so the first frame already has the right theme.
         val initial: UserPreferences = runBlocking {
             val stored = preferencesStore.preferences.first()
             if (stored.language == null) {
-                // First run: Arabic, whatever the device language. English is one tap away in onboarding.
+                // First run: Arabic, whatever the device language. English is in Settings.
                 preferencesStore.setLanguage(Defaults.LANGUAGE)
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(Defaults.LANGUAGE.tag))
             }
+            // Nothing is asked on a first run: after the splash the app opens on Home.
+            if (!stored.onboardingDone) preferencesStore.setOnboardingDone()
             stored
         }
         link.value = AppLink.from(intent)
@@ -84,7 +86,6 @@ class MainActivity : AppCompatActivity() {
             }
             AlMushafTheme(themeMode = theme) {
                 AlMushafNavHost(
-                    onboardingDone = initial.onboardingDone,
                     link = link.value,
                     onLinkHandled = { link.value = null },
                 )

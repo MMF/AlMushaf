@@ -7,6 +7,12 @@
     <string name="nav_settings">Settings</string>
     <string name="nav_audio">Recitations</string>
     <string name="nav_mushaf">Mushaf</string>
+    <string name="nav_tools">Tools</string>
+    <string name="tool_search">Search</string>
+    <string name="tool_memorize">Memorisation</string>
+    <string name="tool_recitations">Recitations</string>
+    <string name="tool_khatmat">Khatmah</string>
+    <string name="tool_stats">Reading statistics</string>
     <string name="nav_search">Search</string>
     <string name="widget_continue_title">Continue reading</string>
     <string name="widget_continue_start">Open the mushaf</string>
@@ -34,4 +40,6 @@
     <string name="nav_menu_last_read">Last read</string>
     <string name="nav_menu_bookmarks">Bookmarks</string>
     <string name="nav_menu_go_to">Go to page</string>
+    <string name="tool_listen">Listening</string>
+    <string name="tool_page_test">Memorisation test</string>
 </resources>

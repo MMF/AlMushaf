@@ -1,30 +1,47 @@
 package com.mfouad.almushaf.feature.wordtools
 
-import com.mfouad.almushaf.core.designsystem.AppIcons
-import com.mfouad.almushaf.core.designsystem.AppAssistChip
+import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -32,36 +49,66 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mfouad.almushaf.core.data.WordInfo
+import com.mfouad.almushaf.core.designsystem.AppAssistChip
+import com.mfouad.almushaf.core.designsystem.AppIcons
 import com.mfouad.almushaf.core.designsystem.AppTheme
 import com.mfouad.almushaf.core.designsystem.Hairline
+import com.mfouad.almushaf.core.designsystem.Motion
 import com.mfouad.almushaf.core.designsystem.displayName
 import com.mfouad.almushaf.core.designsystem.localizedNumber
 import com.mfouad.almushaf.core.designsystem.R as DesignR
 
+/** What the sheet's buttons do to the ayah the word belongs to; the reader supplies them. */
+class WordSheetActions(
+    val bookmarked: Boolean,
+    val hasNote: Boolean,
+    val onShare: () -> Unit,
+    val onBookmark: () -> Unit,
+    val onNote: () -> Unit,
+    /** The ayah's other actions (highlight, copy, recite from here). */
+    val onMore: () -> Unit,
+    val onTafsir: () -> Unit,
+    val onListen: () -> Unit,
+)
+
 /**
- * Everything known about one word: meaning, root, lemma, its parts and their grammar, and the
- * other places the same root occurs.
+ * The sheet a word opens. From the top: a brown header with the place of the ayah and its
+ * actions; the whole ayah on one line that scrolls sideways, a meaning under every word, the
+ * pressed word marked; a box of fixed height with what is known about the chosen word, one
+ * tab for each kind of fact, and a button that says the word aloud; and, always in view at
+ * the bottom, the tafsir and the recitation of the ayah.
  *
- * @param onOpenAyah open another occurrence in the reader
+ * It leaves as any sheet does: drag it down, touch outside it, or go back.
+ *
+ * @param onOpenAyah open another occurrence of the root in the reader
  * @param onSearchRoot open the full root search
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,246 +116,374 @@ import com.mfouad.almushaf.core.designsystem.R as DesignR
 fun WordSheet(
     ayahId: Int,
     position: Int,
+    actions: WordSheetActions,
     onDismiss: () -> Unit,
     onOpenAyah: (surah: Int, ayah: Int) -> Unit,
     onSearchRoot: (String) -> Unit,
     viewModel: WordViewModel = hiltViewModel(),
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
-        WordContent(ayahId, position, onOpenAyah, onSearchRoot, Modifier.fillMaxHeight(0.9f), viewModel)
-    }
-}
-
-/** The word details on their own, for placing inside another sheet (the ayah's long-press sheet). */
-@Composable
-fun WordContent(
-    ayahId: Int,
-    position: Int,
-    onOpenAyah: (surah: Int, ayah: Int) -> Unit,
-    onSearchRoot: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: WordViewModel = hiltViewModel(),
-) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(ayahId, position) { viewModel.show(ayahId, position) }
     val quranFont = remember { FontFamily(viewModel.quranTypeface) }
-    run {
-        val word = state.word
-        if (state.words.isEmpty()) {
-            Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(28.dp)) }
-            return
+    val context = LocalContext.current
+    val failed = stringResource(R.string.word_speak_failed)
+    LaunchedEffect(state.speakFailed) {
+        if (state.speakFailed) {
+            Toast.makeText(context, failed, Toast.LENGTH_SHORT).show()
+            viewModel.speakFailureShown()
         }
-        LazyColumn(modifier.fillMaxWidth().navigationBarsPadding().testTag("word_sheet")) {
-            item(key = "ayah") { AyahWords(state, quranFont, onSelect = viewModel::select) }
-            if (state.topics.isNotEmpty()) {
-                item(key = "topics") { Topics(state, onOpen = viewModel::openTopic) }
-            }
-            if (word == null) {
-                item(key = "none") {
-                    if (!state.loading) Text(stringResource(R.string.word_unavailable), modifier = Modifier.padding(AppTheme.spacing.xl))
+    }
+    val corner = 28.dp
+    ModalBottomSheet(
+        onDismissRequest = {
+            viewModel.stopSpeaking()
+            onDismiss()
+        },
+        // The sheet is as tall as its content: there is nothing half-open to stop at.
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = AppTheme.colors.background,
+        shape = RoundedCornerShape(topStart = corner, topEnd = corner),
+        // The header is the handle.
+        dragHandle = null,
+    ) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().testTag("word_sheet")) {
+            Header(state, actions)
+            AyahWords(state, quranFont, onSelect = viewModel::select)
+            WordBox(state, quranFont, onSpeak = viewModel::speak, onOpenAyah = onOpenAyah, onSearchRoot = onSearchRoot)
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 10.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OutlinedButton(onClick = actions.onTafsir, modifier = Modifier.weight(1f).heightIn(min = 52.dp).testTag("action_tafsir")) {
+                    Icon(AppIcons.Tafsir, null, Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.word_tafsir), style = MaterialTheme.typography.titleSmall, maxLines = 1)
                 }
-                return@LazyColumn
-            }
-            item(key = "head") { Head(word, quranFont) }
-            state.glosses.firstOrNull { state.selected in it }?.let { gloss ->
-                item(key = "gloss") { ArabicMeaning(gloss, quranFont) }
-            }
-            item(key = "morph") { Morphology(word, quranFont, onSearchRoot) }
-            val root = word.root
-            if (state.occurrences.isNotEmpty() && root != null) {
-                item(key = "occ_title") {
-                    SectionLabel(stringResource(R.string.word_occurrences, localizedNumber(word.rootOccurrences)))
-                }
-                items(state.occurrences, key = { "${it.ayahId}/${it.position}" }) { o ->
-                    val surah = state.surahs.getOrNull(o.key.surah - 1)
-                    Column(Modifier.clickable(role = Role.Button) { onOpenAyah(o.key.surah, o.key.ayah) }.testTag("occurrence_${o.ayahId}_${o.position}")) {
-                        Row(
-                            Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = AppTheme.spacing.gutter),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                stringResource(DesignR.string.common_surah_ayah, surah?.displayName().orEmpty(), localizedNumber(o.key.ayah)),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Text(o.text, style = TextStyle(fontFamily = quranFont, fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurface))
-                        }
-                        Hairline(Modifier.padding(start = AppTheme.spacing.gutter))
-                    }
-                }
-                if (word.rootOccurrences > state.occurrences.size) {
-                    item(key = "occ_more") {
-                        AppAssistChip(
-                            onClick = { onSearchRoot(root) },
-                            label = { Text(stringResource(R.string.word_all_occurrences)) },
-                            leadingIcon = { Icon(AppIcons.Search, null, Modifier.size(18.dp)) },
-                            modifier = Modifier.padding(horizontal = AppTheme.spacing.gutter, vertical = 12.dp),
-                        )
-                    }
+                Button(onClick = actions.onListen, modifier = Modifier.weight(1f).heightIn(min = 52.dp).testTag("action_play")) {
+                    Icon(AppIcons.Play, null, Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.word_listen_ayah), style = MaterialTheme.typography.titleSmall, maxLines = 1)
                 }
             }
         }
     }
 }
 
-/** The whole ayah; the chosen word stands out in the accent colour, and any other word can be tapped. */
-@OptIn(ExperimentalLayoutApi::class)
+/** The brown field at the top: where the ayah is, and what can be done with it. */
+@Composable
+private fun Header(state: WordUiState, actions: WordSheetActions) {
+    val colors = AppTheme.colors
+    Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(colors.heroTop, colors.heroBottom)))) {
+        // A pill to pull the sheet down by.
+        Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(width = 36.dp, height = 4.dp).clip(CircleShape).background(colors.onHero.copy(alpha = 0.45f)))
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val surah = state.key?.let { state.surahs.getOrNull(it.surah - 1) }
+            Column(Modifier.weight(1f).testTag("word_reference")) {
+                Text(
+                    surah?.let { stringResource(DesignR.string.common_surah_name, it.displayName()) }.orEmpty(),
+                    style = MaterialTheme.typography.titleMedium, color = colors.onHero, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    listOf(
+                        stringResource(DesignR.string.common_ayah, localizedNumber(state.key?.ayah ?: 0)),
+                        stringResource(DesignR.string.common_juz, localizedNumber(state.juz)),
+                    ).joinToString("  ·  "),
+                    style = MaterialTheme.typography.bodySmall, color = colors.onHeroSecondary, maxLines = 1,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                HeaderAction(AppIcons.Share, stringResource(R.string.word_share), "action_share", onClick = actions.onShare)
+                HeaderAction(
+                    if (actions.bookmarked) AppIcons.BookmarkFilled else AppIcons.Bookmark,
+                    stringResource(if (actions.bookmarked) R.string.word_bookmarked else R.string.word_bookmark),
+                    "action_bookmark", marked = actions.bookmarked, onClick = actions.onBookmark,
+                )
+                HeaderAction(AppIcons.Note, stringResource(R.string.word_note), "action_note", marked = actions.hasNote, onClick = actions.onNote)
+                HeaderAction(AppIcons.MoreHorizontal, stringResource(R.string.word_more), "word_more", onClick = actions.onMore)
+            }
+        }
+    }
+}
+
+/** An action of the header: a brown icon on a white disc; gold when the ayah already has it. */
+@Composable
+private fun HeaderAction(icon: ImageVector, label: String, tag: String, marked: Boolean = false, onClick: () -> Unit) {
+    Box(
+        Modifier.size(40.dp).clip(CircleShape).background(Color.White)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label }.testTag(tag),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, null, tint = if (marked) Color(0xFFB8860B) else Color(0xFF5A3A22), modifier = Modifier.size(20.dp))
+    }
+}
+
+/** The whole ayah on one line: it scrolls sideways only, and is never cut short. */
 @Composable
 private fun AyahWords(state: WordUiState, quranFont: FontFamily, onSelect: (Int) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-        val surah = state.key?.let { state.surahs.getOrNull(it.surah - 1) }
-        Text(
-            stringResource(DesignR.string.common_surah_ayah, surah?.displayName().orEmpty(), localizedNumber(state.key?.ayah ?: 0)),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 8.dp).testTag("word_reference"),
-        )
-        // The ayah on one line that scrolls sideways, each word with its meaning beneath it.
-        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-        LaunchedEffect(state.ayahId, state.selected) {
-            if (state.selected > 0) listState.animateScrollToItem((state.selected - 2).coerceAtLeast(0))
+    val colors = AppTheme.colors
+    val listState = rememberLazyListState()
+    LaunchedEffect(state.ayahId, state.selected) {
+        if (state.selected > 0) listState.animateScrollToItem((state.selected - 2).coerceAtLeast(0))
+    }
+    Box(
+        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp).clip(MaterialTheme.shapes.large)
+            .background(colors.surface).border(1.dp, colors.divider, MaterialTheme.shapes.large).heightIn(min = 104.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (state.words.isEmpty()) {
+            CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+            return@Box
         }
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            androidx.compose.foundation.lazy.LazyRow(
+            LazyRow(
                 state = listState,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("sheet_words"),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("sheet_words"),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp),
                 verticalAlignment = Alignment.Top,
             ) {
                 items(state.words.size, key = { it }) { i ->
                     val position = i + 1
                     val chosen = position == state.selected
+                    val field by animateColorAsState(if (chosen) colors.primary else Color.Transparent, tween(Motion.STANDARD), label = "word")
+                    val ink by animateColorAsState(if (chosen) colors.onPrimary else colors.text, tween(Motion.STANDARD), label = "wordInk")
+                    val small by animateColorAsState(if (chosen) colors.onPrimary else colors.textSecondary, tween(Motion.STANDARD), label = "wordMeaning")
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .clip(MaterialTheme.shapes.medium)
-                            .then(if (chosen) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
+                            .background(field)
                             .clickable(role = Role.Button) { onSelect(position) }
                             .semantics { selected = chosen }
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                             .testTag("sheet_word_$position"),
                     ) {
-                        Text(
-                            text = state.words[i],
-                            style = TextStyle(
-                                fontFamily = quranFont, fontSize = 27.sp, lineHeight = 48.sp,
-                                color = if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                            ),
-                        )
+                        Text(state.words[i], style = TextStyle(fontFamily = quranFont, fontSize = 27.sp, lineHeight = 48.sp, color = ink))
                         // A small mark under words that have an Arabic explanation.
                         if (state.glosses.any { position in it }) {
-                            Box(Modifier.padding(bottom = 2.dp).size(5.dp).clip(androidx.compose.foundation.shape.CircleShape).background(AppTheme.extra.gold))
+                            Box(Modifier.padding(bottom = 2.dp).size(5.dp).clip(CircleShape).background(colors.gold))
                         }
                         val meaning = state.meanings.getOrNull(i).orEmpty()
                         if (meaning.isNotBlank()) {
                             Text(
-                                text = meaning,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                modifier = Modifier.widthIn(max = 120.dp),
+                                meaning,
+                                style = MaterialTheme.typography.bodySmall, color = small, maxLines = 2,
+                                textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 120.dp),
                             )
                         }
                     }
                 }
                 item(key = "marker") {
-                    Text(state.marker, style = TextStyle(fontFamily = quranFont, fontSize = 27.sp, lineHeight = 48.sp, color = AppTheme.extra.gold), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                    Text(
+                        state.marker,
+                        style = TextStyle(fontFamily = quranFont, fontSize = 27.sp, lineHeight = 48.sp, color = colors.gold),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+private enum class WordTab(val label: Int, val tag: String) {
+    MEANING(R.string.word_tab_meaning, "word_tab_meaning"),
+    MORPHOLOGY(R.string.word_tab_morphology, "word_tab_morphology"),
+    FORM(R.string.word_tab_form, "word_tab_form"),
+    PARTS(R.string.word_tab_parts, "word_tab_parts"),
+}
+
+/** The chosen word: itself and the button that says it, then its facts, a tab for each kind. The height never changes. */
+@Composable
+private fun WordBox(
+    state: WordUiState,
+    quranFont: FontFamily,
+    onSpeak: () -> Unit,
+    onOpenAyah: (Int, Int) -> Unit,
+    onSearchRoot: (String) -> Unit,
+) {
+    val colors = AppTheme.colors
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    Column(
+        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 10.dp).height(BOX_HEIGHT).clip(MaterialTheme.shapes.large)
+            .background(colors.surface).border(1.dp, colors.divider, MaterialTheme.shapes.large),
+    ) {
+        val word = state.word
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    word?.text ?: state.words.getOrNull(state.selected - 1).orEmpty(),
+                    style = TextStyle(fontFamily = quranFont, fontSize = 34.sp, lineHeight = 58.sp, color = colors.text),
+                    maxLines = 1,
+                    modifier = Modifier.testTag("word_text"),
+                )
+                if (!word?.transliteration.isNullOrBlank()) {
+                    Text(word!!.transliteration, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary, maxLines = 1)
+                }
+            }
+            Button(onClick = onSpeak, enabled = state.selected > 0, modifier = Modifier.heightIn(min = 48.dp).testTag("word_speak")) {
+                if (state.speaking) {
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = colors.onPrimary)
+                } else {
+                    Icon(AppIcons.Volume, null, Modifier.size(20.dp))
+                }
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(if (state.speaking) R.string.word_speak_stop else R.string.word_speak), maxLines = 1)
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            WordTab.entries.forEachIndexed { i, t ->
+                val chosen = tab == i
+                val field by animateColorAsState(if (chosen) colors.primary else colors.raised, tween(Motion.QUICK), label = "tab")
+                val ink by animateColorAsState(if (chosen) colors.onPrimary else colors.text, tween(Motion.QUICK), label = "tabInk")
+                Box(
+                    Modifier.weight(1f).heightIn(min = 40.dp).clip(CircleShape).background(field)
+                        .selectable(selected = chosen, role = Role.Tab) { tab = i }.testTag(t.tag),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(stringResource(t.label), style = MaterialTheme.typography.labelLarge, color = ink, maxLines = 1)
                 }
             }
         }
         Hairline()
+        AnimatedContent(
+            targetState = tab to state.selected,
+            transitionSpec = { fadeIn(tween(Motion.STANDARD)) togetherWith fadeOut(tween(Motion.QUICK)) },
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            label = "wordTab",
+        ) { (shown, _) ->
+            when {
+                word == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    if (state.loading) {
+                        CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                    } else {
+                        Text(stringResource(R.string.word_unavailable), color = colors.textSecondary, textAlign = TextAlign.Center, modifier = Modifier.padding(24.dp))
+                    }
+                }
+                shown == WordTab.MEANING.ordinal -> Meaning(state, word, quranFont)
+                shown == WordTab.MORPHOLOGY.ordinal -> Root(state, word, quranFont, onOpenAyah, onSearchRoot)
+                shown == WordTab.FORM.ordinal -> Form(word, quranFont)
+                else -> Parts(word, quranFont)
+            }
+        }
     }
 }
 
-/** Thematic classification of the ayah. Shown only when a topic dataset is installed. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun Topics(state: WordUiState, onOpen: (com.mfouad.almushaf.core.data.Topic) -> Unit) {
-    Column(Modifier.fillMaxWidth().testTag("word_topics")) {
-        SectionLabel(stringResource(R.string.word_topics))
-        FlowRow(Modifier.padding(horizontal = AppTheme.spacing.gutter), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            state.topics.forEach { topic ->
-                AppAssistChip(onClick = { onOpen(topic) }, label = { Text(topic.name) })
-            }
-        }
-        state.topicAyat?.let { open ->
-            Text(open.topic.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = AppTheme.spacing.gutter, vertical = 8.dp))
-            open.segments.forEach { segment ->
-                val surah = state.surahs.getOrNull(segment.from.surah - 1)
-                Text(
-                    stringResource(R.string.word_topic_range, surah?.displayName().orEmpty(), localizedNumber(segment.from.ayah), localizedNumber(segment.to.ayah)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(horizontal = AppTheme.spacing.gutter, vertical = 4.dp),
-                )
-            }
-        }
-        Hairline(Modifier.padding(top = 8.dp))
-    }
-}
+private val BOX_HEIGHT = 312.dp
 
+/** What the word means: the word-by-word meaning, and the Arabic explanation where the book has one. */
 @Composable
-private fun Head(word: WordInfo, quranFont: FontFamily) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.gutter), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            word.text,
-            style = TextStyle(fontFamily = quranFont, fontSize = 44.sp, lineHeight = 80.sp, color = MaterialTheme.colorScheme.onSurface),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.testTag("word_text"),
-        )
-        if (word.transliteration.isNotBlank()) {
-            Text(word.transliteration, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+private fun Meaning(state: WordUiState, word: WordInfo, quranFont: FontFamily) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (word.meaningEn.isNotBlank()) {
-            // The word-by-word meaning dataset is English; it is shown in both interface languages.
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Text(
-                    word.meaningEn,
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 6.dp, bottom = 12.dp).testTag("word_meaning"),
-                )
-            }
-        }
-        Hairline()
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun Morphology(word: WordInfo, quranFont: FontFamily, onSearchRoot: (String) -> Unit) {
-    Column(Modifier.fillMaxWidth()) {
-        SectionLabel(stringResource(R.string.word_morphology))
-        Row(Modifier.padding(horizontal = AppTheme.spacing.gutter), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            word.root?.let { root ->
-                Fact(stringResource(R.string.word_root), root.toCharArray().joinToString(" "), quranFont, Modifier.weight(1f).testTag("word_root")) { onSearchRoot(root) }
-            }
-            word.lemma?.let { lemma ->
-                Fact(stringResource(R.string.word_lemma), lemma, quranFont, Modifier.weight(1f).testTag("word_lemma"), null)
-            }
-        }
-        val stem = word.segments.firstOrNull { !it.isPrefix && !it.isSuffix }
-        stem?.let { s ->
-            MorphologyLabels.verbPattern(s)?.let { pattern ->
-                Row(Modifier.padding(horizontal = AppTheme.spacing.gutter).padding(top = 12.dp)) {
-                    Fact(stringResource(R.string.word_pattern), stringResource(pattern), quranFont, Modifier.weight(1f).testTag("word_pattern"), null)
+            Column {
+                Label(stringResource(R.string.word_meaning_en))
+                // The word-by-word meaning dataset is English; it is shown in both interface languages.
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Text(
+                        word.meaningEn,
+                        style = MaterialTheme.typography.titleLarge, color = AppTheme.colors.text,
+                        modifier = Modifier.fillMaxWidth().testTag("word_meaning"),
+                    )
                 }
             }
         }
+        state.glosses.firstOrNull { state.selected in it }?.let { gloss ->
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Column(Modifier.fillMaxWidth().testTag("word_gloss")) {
+                    Label(stringResource(R.string.word_gloss_title))
+                    Text(gloss.phrase, style = TextStyle(fontFamily = quranFont, fontSize = 22.sp, lineHeight = 40.sp, color = AppTheme.colors.primary))
+                    Text(
+                        gloss.meaning,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 32.sp), color = AppTheme.colors.text,
+                        modifier = Modifier.testTag("word_gloss_meaning"),
+                    )
+                    Text(
+                        stringResource(R.string.word_gloss_source),
+                        style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.textSecondary, modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+            }
+        }
+    }
+}
 
-        SectionLabel(stringResource(R.string.word_grammar))
-        word.segments.forEach { segment ->
+/** The root the word is built on, and where else in the Quran that root is found. */
+@Composable
+private fun Root(state: WordUiState, word: WordInfo, quranFont: FontFamily, onOpenAyah: (Int, Int) -> Unit, onSearchRoot: (String) -> Unit) {
+    val root = word.root
+    if (root == null) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(stringResource(R.string.word_no_root), color = AppTheme.colors.textSecondary, textAlign = TextAlign.Center, modifier = Modifier.padding(24.dp))
+        }
+        return
+    }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp)) {
+        item(key = "root") {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Fact(stringResource(R.string.word_root), root.toCharArray().joinToString(" "), quranFont, Modifier.weight(1f).testTag("word_root")) { onSearchRoot(root) }
+                Spacer(Modifier.width(10.dp))
+                AppAssistChip(
+                    onClick = { onSearchRoot(root) },
+                    label = { Text(stringResource(R.string.word_all_occurrences), maxLines = 2) },
+                    leadingIcon = { Icon(AppIcons.Search, null, Modifier.size(18.dp)) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        item(key = "count") {
+            Label(stringResource(R.string.word_occurrences, localizedNumber(word.rootOccurrences)), Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp))
+        }
+        items(state.occurrences, key = { "${it.ayahId}/${it.position}" }) { o ->
+            val surah = state.surahs.getOrNull(o.key.surah - 1)
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.gutter, vertical = 6.dp),
+                Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpenAyah(o.key.surah, o.key.ayah) }
+                    .heightIn(min = 48.dp).padding(horizontal = 16.dp).testTag("occurrence_${o.ayahId}_${o.position}"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
+                    stringResource(DesignR.string.common_surah_ayah, surah?.displayName().orEmpty(), localizedNumber(o.key.ayah)),
+                    style = MaterialTheme.typography.bodyMedium, color = AppTheme.colors.textSecondary, modifier = Modifier.weight(1f),
+                )
+                Text(o.text, style = TextStyle(fontFamily = quranFont, fontSize = 22.sp, color = AppTheme.colors.text))
+            }
+            Hairline(Modifier.padding(start = 16.dp))
+        }
+    }
+}
+
+/** The form of the word: how it is entered in a dictionary, the pattern of a verb, how it is said. */
+@Composable
+private fun Form(word: WordInfo, quranFont: FontFamily) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val pattern = word.segments.firstOrNull { !it.isPrefix && !it.isSuffix }?.let { MorphologyLabels.verbPattern(it) }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            word.lemma?.let { Fact(stringResource(R.string.word_lemma), it, quranFont, Modifier.weight(1f).testTag("word_lemma"), null) }
+            pattern?.let { Fact(stringResource(R.string.word_pattern), stringResource(it), quranFont, Modifier.weight(1f).testTag("word_pattern"), null) }
+        }
+        if (word.transliteration.isNotBlank()) {
+            Fact(stringResource(R.string.word_transliteration), word.transliteration, FontFamily.Default, Modifier.fillMaxWidth(), null)
+        }
+        if (word.lemma == null && pattern == null && word.transliteration.isBlank()) {
+            Text(stringResource(R.string.word_unavailable), color = AppTheme.colors.textSecondary)
+        }
+    }
+}
+
+/** The parts the word is made of, each with its grammar. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Parts(word: WordInfo, quranFont: FontFamily) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 10.dp)) {
+        word.segments.forEach { segment ->
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
                     segment.form,
-                    style = TextStyle(fontFamily = quranFont, fontSize = 24.sp, color = MaterialTheme.colorScheme.primary),
+                    style = TextStyle(fontFamily = quranFont, fontSize = 24.sp, color = AppTheme.colors.primary),
                     modifier = Modifier.padding(end = 16.dp),
                 )
                 FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -318,67 +493,34 @@ private fun Morphology(word: WordInfo, quranFont: FontFamily, onSearchRoot: (Str
         }
         Text(
             stringResource(R.string.word_grammar_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = AppTheme.spacing.gutter, vertical = 8.dp),
+            style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.textSecondary,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
-        Hairline()
     }
 }
 
 @Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = AppTheme.spacing.gutter, end = AppTheme.spacing.gutter, top = 16.dp, bottom = 8.dp).semantics { heading() },
-    )
+private fun Label(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = MaterialTheme.typography.labelMedium, color = AppTheme.colors.textSecondary, modifier = modifier.padding(bottom = 2.dp))
 }
 
 @Composable
-private fun Fact(label: String, value: String, quranFont: FontFamily, modifier: Modifier, onClick: (() -> Unit)?) {
+private fun Fact(label: String, value: String, font: FontFamily, modifier: Modifier, onClick: (() -> Unit)?) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = AppTheme.colors.raised,
         shape = MaterialTheme.shapes.medium,
         modifier = modifier.then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
     ) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, style = TextStyle(fontFamily = quranFont, fontSize = 24.sp, lineHeight = 40.sp, color = MaterialTheme.colorScheme.onSurface))
+            Text(label, style = MaterialTheme.typography.labelMedium, color = AppTheme.colors.textSecondary)
+            Text(value, style = TextStyle(fontFamily = font, fontSize = 22.sp, lineHeight = 38.sp, color = AppTheme.colors.text))
         }
     }
 }
 
 @Composable
 private fun Tag(text: String) {
-    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small) {
-        Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
-    }
-}
-
-/** The Arabic explanation of the chosen word or the phrase it belongs to, exactly as the book gives it. */
-@Composable
-private fun ArabicMeaning(gloss: com.mfouad.almushaf.core.data.WordGloss, quranFont: FontFamily) {
-    Column(Modifier.fillMaxWidth().testTag("word_gloss")) {
-        SectionLabel(stringResource(R.string.word_gloss_title))
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            Column(
-                Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.gutter)
-                    .clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(16.dp),
-            ) {
-                Text(gloss.phrase, style = TextStyle(fontFamily = quranFont, fontSize = 22.sp, lineHeight = 40.sp, color = MaterialTheme.colorScheme.primary))
-                Text(
-                    gloss.meaning,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 32.sp),
-                    modifier = Modifier.padding(top = 4.dp).testTag("word_gloss_meaning"),
-                )
-            }
-        }
-        Text(
-            stringResource(R.string.word_gloss_source),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = AppTheme.spacing.gutter, vertical = 6.dp),
-        )
+    Surface(color = AppTheme.colors.primarySoft, shape = MaterialTheme.shapes.small) {
+        Text(text, style = MaterialTheme.typography.labelMedium, color = AppTheme.colors.text, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
     }
 }

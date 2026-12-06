@@ -37,7 +37,7 @@ The screenshots, in order: home, the page, index, player, search, statistics, ni
 | Content rating questionnaire | Category "Reference, News, or Educational"; answer No to violence, sexuality, language, controlled substances, gambling, user-generated content, sharing of location and digital purchases. Expected rating: Everyone / PEGI 3 |
 | Privacy policy URL | `https://github.com/MMF/AlMushaf/blob/main/docs/privacy-policy.md` (Arabic: `https://github.com/MMF/AlMushaf/blob/main/docs/privacy-policy-ar.md`). These are the policy as GitHub shows it; they need no GitHub Pages. The English address answers today with the text of 28 November; both show the current text once the `redesign` branch is merged into `main` |
 | Contact email | `almushaf.app@gmail.com` (given by the owner, 29 November 2026). It is shown publicly on the store page, and users' mail goes there |
-| Build to upload | `publish/AlMushaf-0.1.0.aab` (version 0.1.0, code 1, signed with the release key) |
+| Build to upload | `publish/AlMushaf-0.1.0.aab` (version 0.1.0, code 2, signed with the release key) |
 | Website | Optional; the repository address can be used |
 
 ## Data safety form
@@ -51,8 +51,8 @@ The answers follow from the privacy policy.
 | Can users request that their data is deleted? | Not applicable: nothing is held off the device. In the app, statistics and reading history can be cleared, and uninstalling removes everything |
 
 Notes for whoever fills the form: the app has no accounts, analytics, advertising or crash
-reporting. It downloads mushaf pages, tafsir, translations and recitations from GitHub and
-quranicaudio.com at the user's request. Those requests carry no user data beyond what any
+reporting. It downloads mushaf pages, tafsir, translations and recitations from GitHub,
+quranicaudio.com and mp3quran.net at the user's request. Those requests carry no user data beyond what any
 download does (the IP address seen by the server).
 
 ## Before uploading

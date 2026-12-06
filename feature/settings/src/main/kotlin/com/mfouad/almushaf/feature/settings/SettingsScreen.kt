@@ -1,5 +1,6 @@
 package com.mfouad.almushaf.feature.settings
 
+import android.content.Intent
 import com.mfouad.almushaf.core.designsystem.AppIcons
 import com.mfouad.almushaf.core.designsystem.AppFilterChip
 import android.net.Uri
@@ -127,6 +128,45 @@ fun SettingsScreen(
         }
     }
     val pickBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> pendingRestore = uri }
+    // Where a backup goes to or comes from is asked first: 1 saving, 2 restoring; 0 = not asking.
+    var backupChoice by rememberSaveable { mutableStateOf(0) }
+    val noDrive = stringResource(R.string.settings_backup_no_drive)
+    val pickFromDrive = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        result.data?.data?.let { pendingRestore = it }
+    }
+    // Google Drive is reached through its own app, which uploads under the account signed in
+    // there: this app has no account, no sign-in and no access to the Drive beyond the one file.
+    fun backUpToDrive() {
+        scope.launch {
+            val sent = runCatching {
+                val text = viewModel.exportBackup()
+                val file = withContext(Dispatchers.IO) {
+                    java.io.File(context.cacheDir, "shared").apply { mkdirs() }.resolve(BACKUP_FILE).also { it.writeText(text) }
+                }
+                val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+                context.startActivity(
+                    Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM, uri)
+                        .setPackage(DRIVE_APP).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+                )
+            }
+            // The Drive app is not on this device: the system's own chooser, which lists every place a file can go.
+            if (sent.exceptionOrNull() is android.content.ActivityNotFoundException) {
+                Toast.makeText(context, noDrive, Toast.LENGTH_LONG).show()
+                createBackup.launch(BACKUP_FILE)
+            } else if (sent.isFailure) {
+                Toast.makeText(context, failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    fun restoreFromDrive() {
+        val pick = Intent(Intent.ACTION_GET_CONTENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE).setPackage(DRIVE_APP)
+        try {
+            pickFromDrive.launch(pick)
+        } catch (_: android.content.ActivityNotFoundException) {
+            Toast.makeText(context, noDrive, Toast.LENGTH_LONG).show()
+            pickBackup.launch(BACKUP_TYPES)
+        }
+    }
 
     Scaffold(
         modifier = modifier,
@@ -330,10 +370,10 @@ fun SettingsScreen(
                     modifier = Modifier.padding(horizontal = AppTheme.spacing.gutter).padding(bottom = 8.dp),
                 )
                 Row(Modifier.padding(horizontal = AppTheme.spacing.gutter), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { createBackup.launch("almushaf-backup.json") }, modifier = Modifier.testTag("backup_export")) {
+                    OutlinedButton(onClick = { backupChoice = 1 }, modifier = Modifier.testTag("backup_export")) {
                         Text(stringResource(R.string.settings_backup_export))
                     }
-                    OutlinedButton(onClick = { pickBackup.launch(arrayOf("application/json", "text/plain", "*/*")) }, modifier = Modifier.testTag("backup_restore")) {
+                    OutlinedButton(onClick = { backupChoice = 2 }, modifier = Modifier.testTag("backup_restore")) {
                         Text(stringResource(R.string.settings_backup_restore))
                     }
                 }
@@ -436,6 +476,28 @@ fun SettingsScreen(
                 }) { Text(stringResource(DesignR.string.common_save)) }
             },
             dismissButton = { TextButton(onClick = { timeFor = 0 }) { Text(stringResource(DesignR.string.common_cancel)) } },
+        )
+    }
+
+    if (backupChoice != 0) {
+        val saving = backupChoice == 1
+        AlertDialog(
+            onDismissRequest = { backupChoice = 0 },
+            title = { Text(stringResource(if (saving) R.string.settings_backup_where_to else R.string.settings_backup_where_from)) },
+            text = {
+                Column {
+                    BackupPlace(stringResource(R.string.settings_backup_place_file), stringResource(R.string.settings_backup_place_file_hint), "backup_place_file") {
+                        backupChoice = 0
+                        if (saving) createBackup.launch(BACKUP_FILE) else pickBackup.launch(BACKUP_TYPES)
+                    }
+                    BackupPlace(stringResource(R.string.settings_backup_place_drive), stringResource(R.string.settings_backup_place_drive_hint), "backup_place_drive") {
+                        backupChoice = 0
+                        if (saving) backUpToDrive() else restoreFromDrive()
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { backupChoice = 0 }, modifier = Modifier.testTag("backup_place_cancel")) { Text(stringResource(DesignR.string.common_cancel)) } },
         )
     }
 
@@ -601,4 +663,22 @@ internal fun PageBackground.labelRes(): Int = when (this) {
     PageBackground.GREEN -> R.string.settings_bg_green
     PageBackground.DARK -> R.string.settings_bg_dark
     PageBackground.BLACK -> R.string.settings_bg_black
+}
+
+private const val BACKUP_FILE = "almushaf-backup.json"
+private val BACKUP_TYPES = arrayOf("application/json", "text/plain", "*/*")
+
+/** The Google Drive app: it takes a file to upload, and offers its files for picking. */
+private const val DRIVE_APP = "com.google.android.apps.docs"
+
+/** One place a backup can go to or come from. */
+@Composable
+private fun BackupPlace(title: String, hint: String, tag: String, onClick: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(vertical = 12.dp).testTag(tag),
+    ) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }

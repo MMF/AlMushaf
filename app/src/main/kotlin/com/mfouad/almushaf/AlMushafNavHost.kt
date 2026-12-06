@@ -78,10 +78,8 @@ import com.mfouad.almushaf.feature.memorize.QuizRoute
 import com.mfouad.almushaf.feature.memorize.QuizScreen
 import com.mfouad.almushaf.feature.memorize.ReviewRoute
 import com.mfouad.almushaf.feature.memorize.ReviewScreen
-import com.mfouad.almushaf.feature.onboarding.OnboardingRoute
 import com.mfouad.almushaf.feature.reminders.RemindersRoute
 import com.mfouad.almushaf.feature.reminders.RemindersScreen
-import com.mfouad.almushaf.feature.onboarding.OnboardingScreen
 import com.mfouad.almushaf.feature.reader.ReaderRoute
 import com.mfouad.almushaf.feature.reader.ReaderScreen
 import com.mfouad.almushaf.feature.search.SearchRoute
@@ -96,7 +94,7 @@ import com.mfouad.almushaf.feature.tajweed.TajweedScreen
 import com.mfouad.almushaf.feature.tafsir.LibraryScreen
 import com.mfouad.almushaf.feature.tafsir.TafsirSheet
 import com.mfouad.almushaf.feature.tafsir.TafsirSidePane
-import com.mfouad.almushaf.feature.wordtools.WordContent
+import com.mfouad.almushaf.feature.wordtools.WordSheet
 import com.mfouad.almushaf.feature.settings.AboutScreen
 import com.mfouad.almushaf.feature.settings.SettingsRoute
 import com.mfouad.almushaf.feature.settings.SettingsScreen
@@ -108,7 +106,8 @@ private val topLevel = listOf(
     TopLevel(IndexRoute(), R.string.nav_index, AppIcons.Index, AppIcons.IndexFilled, "nav_index"),
     // Not a tab: opens the mushaf at the last place read.
     TopLevel(ReaderRoute(), R.string.nav_mushaf, AppIcons.Mushaf, AppIcons.Mushaf, "nav_mushaf"),
-    TopLevel(SearchRoute(), R.string.nav_search, AppIcons.Search, AppIcons.SearchFilled, "nav_search"),
+    // Search, memorisation, recitations, khatmat and statistics are tiles of this section.
+    TopLevel(ToolsRoute, R.string.nav_tools, AppIcons.Tools, AppIcons.ToolsFilled, "nav_tools"),
     TopLevel(SettingsRoute, R.string.nav_settings, AppIcons.Settings, AppIcons.SettingsFilled, "nav_settings"),
 )
 
@@ -120,13 +119,13 @@ private inline fun <reified T : Any> androidx.navigation.NavGraphBuilder.screen(
 }
 
 @Composable
-fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
+fun AlMushafNavHost(link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
     val navController = rememberNavController()
     val playerExpanded = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
 
-    // A reminder or widget asked for a specific place. Ignored during first-run onboarding.
+    // A reminder or widget asked for a specific place.
     LaunchedEffect(link) {
-        if (link != null && onboardingDone) {
+        if (link != null) {
             when (link) {
                 is AppLink.Wird -> if (link.page != null) navController.openReader(ReaderRoute(page = link.page)) else navController.navigate(KhatmahRoute)
                 AppLink.Kahf -> navController.openReader(ReaderRoute(surah = 18))
@@ -144,9 +143,9 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
     }
     val entry by navController.currentBackStackEntryAsState()
     val destination = entry?.destination
-    // Recitations is opened from the home screen but keeps the bar, as the other sections do.
+    // Search and Recitations are opened from Tools (or Home) but keep the bar, as the sections do.
     val showBar = destination != null && !destination.hasRoute(ReaderRoute::class) &&
-        (topLevel.any { destination.hasRoute(it.route::class) } || destination.hasRoute(AudioRoute::class))
+        (topLevel.any { destination.hasRoute(it.route::class) } || isUnderTools(destination))
 
     SystemBarIcons()
     // Tablets and unfolded phones: a rail at the side instead of the bottom bar, and lists kept
@@ -204,7 +203,8 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
             ) {
                 androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                 topLevel.forEach { item ->
-                    val selected = destination?.hasRoute(item.route::class) == true
+                    val selected = destination?.hasRoute(item.route::class) == true ||
+                        (item.route is ToolsRoute && destination != null && isUnderTools(destination))
                     androidx.compose.material3.NavigationRailItem(
                         selected = selected,
                         onClick = { openTopLevel(item) },
@@ -220,7 +220,7 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
         androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = androidx.compose.ui.Alignment.TopCenter) {
         NavHost(
             navController = navController,
-            startDestination = if (onboardingDone) HomeRoute else OnboardingRoute,
+            startDestination = HomeRoute,
             // The mushaf uses the whole screen; everything else keeps a readable width.
             modifier = if (inReader) Modifier.fillMaxSize() else Modifier.fillMaxHeight().widthIn(max = 840.dp).fillMaxWidth(),
             // Sections of the bar cross-fade; a screen opened from one rises a little as it fades in
@@ -236,25 +236,9 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                 else fadeOut(Motion.quick()) + androidx.compose.animation.slideOutVertically(Motion.fade()) { it / 24 }
             },
         ) {
-            screen<OnboardingRoute> {
-                OnboardingScreen(
-                    // The first-run choices are made: now the welcome journey, which can be skipped.
-                    onDone = { navController.navigate(com.mfouad.almushaf.feature.onboarding.JourneyRoute()) { popUpTo<OnboardingRoute> { inclusive = true } } },
-                )
-            }
-            screen<com.mfouad.almushaf.feature.onboarding.JourneyRoute> { entry ->
-                val replay = entry.toRoute<com.mfouad.almushaf.feature.onboarding.JourneyRoute>().replay
-                com.mfouad.almushaf.feature.onboarding.WelcomeJourneyScreen(
-                    onFinish = {
-                        if (replay) {
-                            navController.popBackStack()
-                        } else {
-                            navController.navigate(HomeRoute) { popUpTo(navController.graph.id) { inclusive = true } }
-                            // Straight to the Quran: reading starts within seconds of the first launch.
-                            navController.navigate(ReaderRoute(page = 1))
-                        }
-                    },
-                )
+            // The tour of the app: not shown on a first run, opened from Settings by whoever wants it.
+            screen<com.mfouad.almushaf.feature.onboarding.JourneyRoute> {
+                com.mfouad.almushaf.feature.onboarding.WelcomeJourneyScreen(onFinish = { navController.popBackStack() })
             }
             screen<HomeRoute> {
                 HomeScreen(
@@ -293,7 +277,7 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                     carSettings = { com.mfouad.almushaf.feature.plans.CarBluetoothSetting() },
                     onOpenAbout = { navController.navigate(AboutRoute) },
                     onOpenPrivacy = { navController.navigate(com.mfouad.almushaf.feature.settings.PrivacyRoute) },
-                    onOpenTour = { navController.navigate(com.mfouad.almushaf.feature.onboarding.JourneyRoute(replay = true)) { launchSingleTop = true } },
+                    onOpenTour = { navController.navigate(com.mfouad.almushaf.feature.onboarding.JourneyRoute) { launchSingleTop = true } },
                     onOpenLibrary = { navController.navigate(LibraryRoute) },
                     onOpenReminders = { navController.navigate(RemindersRoute) },
                     onOpenTajweed = { navController.navigate(TajweedRoute) },
@@ -341,6 +325,28 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                 com.mfouad.almushaf.feature.settings.PrivacyScreen(onBack = { navController.popBackStack() })
             }
             screen<AboutRoute> { AboutScreen(onBack = { navController.popBackStack() }) }
+            screen<com.mfouad.almushaf.feature.audio.ListenRoute> {
+                com.mfouad.almushaf.feature.audio.ListenScreen(onBack = { navController.popBackStack() })
+            }
+            screen<com.mfouad.almushaf.feature.memorize.PageTestRoute> {
+                com.mfouad.almushaf.feature.memorize.PageTestScreen(onBack = { navController.popBackStack() })
+            }
+            screen<ToolsRoute> {
+                ToolsScreen(
+                    onOpen = { tool ->
+                        when (tool) {
+                            Tool.SEARCH -> navController.navigate(SearchRoute()) { launchSingleTop = true }
+                            Tool.MEMORIZE -> navController.navigate(MemorizeRoute) { launchSingleTop = true }
+                            Tool.PAGE_TEST -> navController.navigate(com.mfouad.almushaf.feature.memorize.PageTestRoute) { launchSingleTop = true }
+                            Tool.RECITATIONS -> navController.navigate(AudioRoute) { launchSingleTop = true }
+                            Tool.LISTEN -> navController.navigate(com.mfouad.almushaf.feature.audio.ListenRoute) { launchSingleTop = true }
+                            Tool.KHATMAT -> navController.navigate(KhatmahRoute) { launchSingleTop = true }
+                            Tool.STATS -> navController.navigate(com.mfouad.almushaf.feature.stats.StatsRoute) { launchSingleTop = true }
+                        }
+                    },
+                    modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+                )
+            }
             screen<SearchRoute> {
                 SearchScreen(
                     onOpenAyah = { surah, ayah -> navController.openReader(ReaderRoute(surah = surah, ayah = ayah)) },
@@ -384,16 +390,22 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
                             navController.navigate(TajweedRoute)
                         })
                     },
-                    wordContent = { ayahId, position, onDismiss ->
-                        WordContent(
-                            ayahId = ayahId,
-                            position = position,
+                    wordSheet = { request ->
+                        WordSheet(
+                            ayahId = request.ayahId,
+                            position = request.position,
+                            actions = com.mfouad.almushaf.feature.wordtools.WordSheetActions(
+                                bookmarked = request.bookmarked, hasNote = request.hasNote,
+                                onShare = request.onShare, onBookmark = request.onBookmark, onNote = request.onNote,
+                                onMore = request.onMore, onTafsir = request.onTafsir, onListen = request.onListen,
+                            ),
+                            onDismiss = request.onDismiss,
                             onOpenAyah = { surah, ayah ->
-                                onDismiss()
+                                request.onDismiss()
                                 navController.openReader(ReaderRoute(surah = surah, ayah = ayah))
                             },
                             onSearchRoot = { root ->
-                                onDismiss()
+                                request.onDismiss()
                                 navController.navigate(SearchRoute(query = root, mode = SearchMode.ROOT.ordinal))
                             },
                         )
@@ -412,6 +424,10 @@ fun AlMushafNavHost(onboardingDone: Boolean, link: AppLink? = null, onLinkHandle
     }
 }
 
+/** Search and Recitations: full sections reached from the Tools grid, which stays marked in the bar. */
+private fun isUnderTools(destination: androidx.navigation.NavDestination): Boolean =
+    destination.hasRoute(SearchRoute::class) || destination.hasRoute(AudioRoute::class)
+
 private fun isTopLevel(destination: androidx.navigation.NavDestination): Boolean =
     topLevel.any { it.route !is ReaderRoute && destination.hasRoute(it.route::class) }
 
@@ -423,7 +439,11 @@ private fun MainNavBar(
     onShortcut: (MushafShortcut) -> Unit,
 ) {
     val centre = topLevel.indexOfFirst { it.route is ReaderRoute }
-    val selected = topLevel.indexOfFirst { destination?.hasRoute(it.route::class) == true }
+    val selected = if (destination != null && isUnderTools(destination)) {
+        topLevel.indexOfFirst { it.route is ToolsRoute }
+    } else {
+        topLevel.indexOfFirst { destination?.hasRoute(it.route::class) == true }
+    }
     MainNavBar(
         items = topLevel.map { NavItem(it.tag, it.label, it.icon, it.filled, it.tag) },
         centre = centre,

@@ -18,7 +18,7 @@ class SearchAndAudioFlowTest {
     @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
 
     @Test fun searchingOpensTheAyahInTheReader() {
-        rule.clickTag("nav_search")
+        rule.openSearch()
         rule.awaitTag("search_field")
         rule.onNodeWithTag("search_field").performTextInput("الله الصمد")
         rule.awaitTag("result_112_2")
@@ -40,14 +40,14 @@ class SearchAndAudioFlowTest {
     }
 
     @Test fun homeButtonReturnsHomeFromEverySection() {
-        for (tab in listOf("nav_index", "nav_search", "nav_settings")) {
+        for (tab in listOf("nav_index", "nav_tools", "nav_settings")) {
             rule.clickTag(tab)
             rule.awaitNoTag("home")
             rule.clickTag("nav_home")
             rule.awaitTag("home")
         }
         // After a search with text typed, and after visiting the reader from it.
-        rule.clickTag("nav_search")
+        rule.openSearch()
         rule.onNodeWithTag("search_field").performTextInput("2:255")
         rule.clickTag("search_reference")
         rule.awaitTag("mushaf_page_42")
@@ -64,7 +64,7 @@ class SearchAndAudioFlowTest {
     }
 
     @Test fun aTypedReferenceOffersToGoThere() {
-        rule.clickTag("nav_search")
+        rule.openSearch()
         rule.awaitTag("search_field")
         rule.onNodeWithTag("search_field").performTextInput("2:255")
         rule.awaitTag("search_reference")
@@ -75,9 +75,9 @@ class SearchAndAudioFlowTest {
     @Test fun recitersAndTheirSurahsAreListed() {
         rule.clickTag("quick_recitations")
         rule.awaitTag("reciter_7")
-        // Every reciter has a portrait.
+        // Reciters have portraits; the four added from mp3quran.net (decision 127) have none yet
+        // and show the plain figure.
         assertThat(rule.onAllNodes(androidx.compose.ui.test.hasTestTag("reciter_photo"), useUnmergedTree = true).fetchSemanticsNodes()).isNotEmpty()
-        assertThat(rule.onAllNodes(androidx.compose.ui.test.hasTestTag("reciter_no_photo"), useUnmergedTree = true).fetchSemanticsNodes()).isEmpty()
         Screenshots.check(rule, "reciters", compare = false)
         rule.clickTag("reciter_7")
         rule.awaitTag("audio_surah_1")
@@ -91,5 +91,31 @@ class SearchAndAudioFlowTest {
         rule.awaitTag("action_play")
         // Repeat-for-memorising was taken out until the memorisation feature is redone.
         org.junit.Assert.assertFalse(rule.exists("action_repeat"))
+    }
+
+    @Test fun toolsIsAGridThatOpensEachTool() {
+        rule.clickTag("nav_tools")
+        rule.awaitTag("tools")
+        for (tile in listOf("tool_search", "tool_memorize", "tool_page_test", "tool_recitations", "tool_listen", "tool_khatmat", "tool_stats")) rule.awaitTag(tile)
+        Screenshots.check(rule, "tools", compare = false)
+        // Search and Recitations keep the bar; Back returns to the grid.
+        rule.clickTag("tool_search")
+        rule.awaitTag("search_field")
+        rule.awaitTag("nav_tools")
+        androidx.test.espresso.Espresso.pressBack()
+        rule.awaitTag("tools")
+        rule.clickTag("tool_recitations")
+        rule.awaitTag("reciter_list")
+        androidx.test.espresso.Espresso.pressBack()
+        // The others are screens of their own.
+        for ((tile, screen) in listOf(
+            "tool_memorize" to "memorize", "tool_page_test" to "page_test", "tool_listen" to "listen",
+            "tool_khatmat" to "khatmah_new", "tool_stats" to "stats",
+        )) {
+            rule.clickTag(tile)
+            rule.awaitTag(screen)
+            androidx.test.espresso.Espresso.pressBack()
+            rule.awaitTag("tools")
+        }
     }
 }

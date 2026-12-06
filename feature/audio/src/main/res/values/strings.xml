@@ -71,4 +71,14 @@
     <string name="audio_collapse">Close the player</string>
     <string name="audio_options">Listening</string>
     <string name="audio_downloads_empty_title">Nothing downloaded yet</string>
+    <string name="listen_title">Listening</string>
+    <string name="listen_reciter">Reciter</string>
+    <string name="listen_from">From</string>
+    <string name="listen_to">To</string>
+    <string name="listen_repeat_passage">Repeat the passage</string>
+    <string name="listen_start">Listen</string>
+    <string name="listen_ayah_of">Ayah, of %1$s</string>
+    <string name="listen_ayah_before">The ayah before</string>
+    <string name="listen_ayah_after">The ayah after</string>
+    <string name="listen_summary">Ayat in the passage: %1$s</string>
 </resources>

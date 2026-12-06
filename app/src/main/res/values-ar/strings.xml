@@ -5,6 +5,12 @@
     <string name="nav_settings">الإعدادات</string>
     <string name="nav_audio">التلاوات</string>
     <string name="nav_mushaf">المصحف</string>
+    <string name="nav_tools">الأدوات</string>
+    <string name="tool_search">البحث</string>
+    <string name="tool_memorize">التحفيظ</string>
+    <string name="tool_recitations">التلاوات</string>
+    <string name="tool_khatmat">الختمات</string>
+    <string name="tool_stats">إحصائيات القراءة</string>
     <string name="nav_search">البحث</string>
     <string name="widget_continue_title">متابعة القراءة</string>
     <string name="widget_continue_start">افتح المصحف</string>
@@ -32,4 +38,6 @@
     <string name="nav_menu_last_read">آخر ما قرأت</string>
     <string name="nav_menu_bookmarks">العلامات</string>
     <string name="nav_menu_go_to">انتقال إلى صفحة</string>
+    <string name="tool_listen">الاستماع</string>
+    <string name="tool_page_test">اختبار الحفظ</string>
 </resources>

@@ -157,6 +157,35 @@ class AudioDownloadTest {
         assertThat(none.reciters()).isEmpty()
     }
 
+    @Test fun theShippedCatalogueKnowsWhereTheBasmalaHasToBeRecited() = runBlocking {
+        val shipped = ReciterRepository(context, { AssetAudioPinSource(context).load() }, Dispatchers.IO).reciters()
+        assertThat(shipped.size).isAtLeast(17)
+        for (r in shipped) {
+            // Never before al-Fatihah, whose first ayah it is, nor before at-Tawbah, which has none.
+            assertThat(r.needsBasmalaBefore(1)).isFalse()
+            assertThat(r.needsBasmalaBefore(9)).isFalse()
+            if (r.basmalaMissing.isNotEmpty()) {
+                // It is cut from the reciter's own al-Fatihah: a few seconds near its start.
+                assertThat(r.basmalaFromMs!!).isIn(0L..1_000L)
+                assertThat(r.basmalaToMs!! - r.basmalaFromMs!!).isIn(2_000L..15_000L)
+            }
+        }
+        // Quran.com's files start at ayah 1: the basmala is recited before them.
+        val afasy = shipped.first { it.id == 7 }
+        assertThat((2..114).filter { it != 9 }.all(afasy::needsBasmalaBefore)).isTrue()
+        // Yasser ad-Dussary's files have it up to an-Naba and not after.
+        val dussary = shipped.first { it.id == 97 }
+        assertThat(dussary.needsBasmalaBefore(2)).isFalse()
+        assertThat(dussary.needsBasmalaBefore(78)).isFalse()
+        assertThat(dussary.needsBasmalaBefore(79)).isTrue()
+        assertThat(dussary.needsBasmalaBefore(114)).isTrue()
+        // The mp3quran.net reciters' files open with it themselves.
+        val ghamdi = shipped.first { it.id == 1030 }
+        assertThat(ghamdi.nameAr).contains("الغامدي")
+        assertThat((1..114).none(ghamdi::needsBasmalaBefore)).isTrue()
+        assertThat(ghamdi.durationsMs.all { it > 0 }).isTrue()
+    }
+
     @Test fun catalogueIsCompleteAndSecure() = runBlocking {
         val all = reciters.reciters()
         assertThat(all).isNotEmpty()

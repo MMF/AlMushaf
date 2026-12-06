@@ -1,0 +1,572 @@
+{
+"1": {
+"sha256": "bc72ba2ac0807914cd8092212173eca5ebc8a16c83b814a02702b0c03c761916",
+"size": 577295,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/001.mp3"
+},
+"10": {
+"sha256": "4812d479e1b064ba8afffce66d8710ae7421b8d4446b49695948a4058072b629",
+"size": 25465192,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/010.mp3"
+},
+"100": {
+"sha256": "26b99061543513937ebcebef5e5203c1f16b0f81fe86271270f1697b795ef15b",
+"size": 685442,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/100.mp3"
+},
+"101": {
+"sha256": "5a8b898b898126d6cf9a470a965a76d2179bad70b9775bdb6c75707da59e15e5",
+"size": 613344,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/101.mp3"
+},
+"102": {
+"sha256": "9b6c9aada6496b7948f55e8612e0d25f41bcf5e10ed16195873f4b113750287f",
+"size": 541561,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/102.mp3"
+},
+"103": {
+"sha256": "d7e4147e67485c0cb74c79a721e506d3f4b64cde8111c8bb237c3c2eb18338c3",
+"size": 265390,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/103.mp3"
+},
+"104": {
+"sha256": "50a21a3b451a4174294a52c36bd856b024a488e542add341c3425edd5424818a",
+"size": 541560,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/104.mp3"
+},
+"105": {
+"sha256": "3017d3d0a3314c3924bb71ae071f8acda46cb2660c0a32407f62cee757404ebd",
+"size": 397360,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/105.mp3"
+},
+"106": {
+"sha256": "25a37e8b256ac77914ef3026b26e9645f5ded137c1b16dc8318ec1389f37cfb2",
+"size": 385449,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/106.mp3"
+},
+"107": {
+"sha256": "e4bd80b908df3b7121fc9ea188a981f935e2f8d43a4e5f8a5d9604ef3edf02a5",
+"size": 493283,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/107.mp3"
+},
+"108": {
+"sha256": "c9023199a29d546b65b264300b92a1aa938882e4f29bc6e4113e5afda6a482e0",
+"size": 229344,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/108.mp3"
+},
+"109": {
+"sha256": "21b25a427f8bd6ee669fcff5f8711cbca3783c0a988dcb493f5280828eb3510a",
+"size": 481374,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/109.mp3"
+},
+"11": {
+"sha256": "b2c0a1e215305070b0c4a2a64ee905860426278168b1cffaa0bc566550b783dc",
+"size": 25909377,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/011.mp3"
+},
+"110": {
+"sha256": "e03410d686f18c86fa80b7d5aacc61225fac6b55a71a7d3de9827c07069b06d0",
+"size": 337488,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/110.mp3"
+},
+"111": {
+"sha256": "34932a60de05d13bbfcd10c48a7778b35206d7ef3f899901f05cb05a35804e80",
+"size": 385450,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/111.mp3"
+},
+"112": {
+"sha256": "23ae68728e744f8ce7a84da8844b7b8e9357e90550afe34b1295d56902b94d83",
+"size": 217431,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/112.mp3"
+},
+"113": {
+"sha256": "eccab5d3deb73278b225f3c1ed7ccefb8a7b670d92366cafb48598f170446849",
+"size": 349401,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/113.mp3"
+},
+"114": {
+"sha256": "969c6148cc1d72ef4515e137e313147f52ae0dfb6f8ddc4c47a0be44a77c891e",
+"size": 433409,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/114.mp3"
+},
+"12": {
+"sha256": "572365e16e0db469eff2cfefd601cf56627310f23c8bc522c67e11d3663a4864",
+"size": 23245515,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/012.mp3"
+},
+"13": {
+"sha256": "fc5e81a35104d0e97eab13b7674b007df1fb77159c3aaf6f94f6912d5dba436c",
+"size": 10789498,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/013.mp3"
+},
+"14": {
+"sha256": "5d012e5eed13d0bc376671499d425bf9d096a2875439bfe2f53044229a58d505",
+"size": 12901341,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/014.mp3"
+},
+"15": {
+"sha256": "e3f99b0f7c3e5ff3b4a24a612e5eee978bdf966b94797daccc05debd51e57e38",
+"size": 10057547,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/015.mp3"
+},
+"16": {
+"sha256": "766522904eae9ce19e4036ab15ae3af9d5909138a3fba15eda0d5e1c514d5360",
+"size": 24625410,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/016.mp3"
+},
+"17": {
+"sha256": "73cffa1a5cfa858f5ac98d7fd26c67f4f54879ebafffa3ac3884a97572f0156d",
+"size": 20905468,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/017.mp3"
+},
+"18": {
+"sha256": "595f3ca736d453320795b69af4f06abec5912bf0e44d0662113f62d45bc95c55",
+"size": 21097312,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/018.mp3"
+},
+"19": {
+"sha256": "683c138ce30610b9f03d43cae10312626b6b2230e37d311b06d0c6224da8d3a1",
+"size": 12697272,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/019.mp3"
+},
+"2": {
+"sha256": "7502a6ea43a9e19e0c61723a7f4c7911d51bb197db00fcf1ac248f82c205cd78",
+"size": 84673609,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/002.mp3"
+},
+"20": {
+"sha256": "f8f1f0060d85d3a905cca86c77194e125906d448ea0107a91b20921c936e2b4e",
+"size": 16357339,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/020.mp3"
+},
+"21": {
+"sha256": "15ef311c4f572ea066edb4aa83695975020e7cab85553cb5b64aaf82cd9ff689",
+"size": 18157285,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/021.mp3"
+},
+"22": {
+"sha256": "bd1e608cd43c3068157b5c93aa0d63e12445d4c04396f0f04420fc7175badb74",
+"size": 17953527,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/022.mp3"
+},
+"23": {
+"sha256": "674d82cffa5fb6374ec6fa6d9d8f642d26f949e2c3c07740ad96b8c550b8bad1",
+"size": 15841375,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/023.mp3"
+},
+"24": {
+"sha256": "0f8b910f7493170d409ffee3c0a9cd41b6417d1f0c92b49685fdcddee557efa6",
+"size": 19081389,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/024.mp3"
+},
+"25": {
+"sha256": "84ac25c61df91092866f686e2fdd024fbc4bc4e977ab3d65cdc2e6c459596e57",
+"size": 12001373,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/025.mp3"
+},
+"26": {
+"sha256": "516ae748235069f79fa3b3c24ad278fb90d3beb271e23cfaf40d67e9a985c056",
+"size": 17053562,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/026.mp3"
+},
+"27": {
+"sha256": "f96c7158f7b0dea04de28729b74c8a164aa665cfd013c51bfd233d2037f556dd",
+"size": 17029420,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/027.mp3"
+},
+"28": {
+"sha256": "c077df38802f9c3f686e5f5802caaf26093ea7f47c628a150292d5bea6a49ef5",
+"size": 17821558,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/028.mp3"
+},
+"29": {
+"sha256": "1163cf18b4074c3b798a856644c25d5120886fa3efd425560a2f9321ae22e854",
+"size": 14401296,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/029.mp3"
+},
+"3": {
+"sha256": "c54e5171a3d5b491b5376e71bf83ead5120e7e589e985c4ae80523bcf4399b86",
+"size": 47245362,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/003.mp3"
+},
+"30": {
+"sha256": "a042e1477a26e0a5951fe719ddf3ec05d383ac4559a30592cd79ed9f94e455d0",
+"size": 10681351,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/030.mp3"
+},
+"31": {
+"sha256": "3cb118d7940dc34a6110fdd207735608c20f49a592872866920adb0788fa42ab",
+"size": 6829438,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/031.mp3"
+},
+"32": {
+"sha256": "4cb1bcbe03f6f8d64a41da40178174d3d9f5857c6933ed1844fa8437e1660924",
+"size": 5161470,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/032.mp3"
+},
+"33": {
+"sha256": "df3f33b28504981f20393dfe57160c809ef9a54a23d903e5f51810c7fe3981ac",
+"size": 18445362,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/033.mp3"
+},
+"34": {
+"sha256": "2af504bbc8d02376847bd197f7e4c9f90393297452c7289b9a0ecb7c42d9f981",
+"size": 12229574,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/034.mp3"
+},
+"35": {
+"sha256": "91099afe5d051297a80cb81ae87957f446e1dc4ff4273a686fbf7d7f8da1f944",
+"size": 10369447,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/035.mp3"
+},
+"36": {
+"sha256": "df0a47ea6c291146cb4e876cb753220cbfd96e8bed88db677e3714e0795f8831",
+"size": 9493301,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/036.mp3"
+},
+"37": {
+"sha256": "285ee49dbc4a225ee64a6c42cee494c9b558c2344e80ece2da4f60b4297ca166",
+"size": 12841470,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/037.mp3"
+},
+"38": {
+"sha256": "a4793f27a649c4e826d86a7982910087b64ce7a1fa90d3beeaa07340931dec7b",
+"size": 10597337,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/038.mp3"
+},
+"39": {
+"sha256": "1db61bacd4a4d45595f41e6f1717cd2f266df832150869dfe4035780e1540b0a",
+"size": 16981460,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/039.mp3"
+},
+"4": {
+"sha256": "e1b2ec8b43618a6796bb4c96f212a72f6d3203a4964d64dd4cf07ee3b9628957",
+"size": 52669323,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/004.mp3"
+},
+"40": {
+"sha256": "db9229b46f92cb26c65be394503fba96e3d099d92be476f26c2a54337b906bf8",
+"size": 16045438,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/040.mp3"
+},
+"41": {
+"sha256": "b8b1cbf65c38a15b6c7d9c38c3b13f94ae7e0485bb2aea38eb227c7c2e93792d",
+"size": 11077264,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/041.mp3"
+},
+"42": {
+"sha256": "9cba3cd984abdd6f3d4ed3338d3557f1394956d1d2ee63014396771650d914ae",
+"size": 11137451,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/042.mp3"
+},
+"43": {
+"sha256": "0ccca850254cde4df43cd8b77c20c92c33a901230c65bfaf91f7f34a6be3072d",
+"size": 12037423,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/043.mp3"
+},
+"44": {
+"sha256": "73a42b7674d7a172d62c902f4f463e36fdb888b7d7f150cf051e75d3858af8e9",
+"size": 4969627,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/044.mp3"
+},
+"45": {
+"sha256": "fe66f3a81ebed4f150e109edc396ff5a1a49d5dc3f8f5d1a36262d50ee3a2052",
+"size": 6505628,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/045.mp3"
+},
+"46": {
+"sha256": "abd4ff25abb8765c5ab71cea101ea96e2090680c01bf93eabeda8749786ff04e",
+"size": 8617469,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/046.mp3"
+},
+"47": {
+"sha256": "ef0d993a1b7d671afbe68857512a8cc68a63bb499c1fa82b1f1552b50c91de0a",
+"size": 7117518,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/047.mp3"
+},
+"48": {
+"sha256": "85cc7f42d712551de0988e091fb553f3f8fc1c08880c59892d3797547a9c4406",
+"size": 7477380,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/048.mp3"
+},
+"49": {
+"sha256": "e1aaf2cba32008449fdd1ceac556643b01dd5a3d6a882f52b5e05294f00d145f",
+"size": 4693462,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/049.mp3"
+},
+"5": {
+"sha256": "021d32e125d8d6c4aa25c6e23e6f1fac04ce3a3895b50a83fd5e9a0d3140b30d",
+"size": 36229423,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/005.mp3"
+},
+"50": {
+"sha256": "15b7e24e5072c3f23680fbfee481c21455ea5f3f8ee1beaa725e93d1135fc741",
+"size": 5269298,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/050.mp3"
+},
+"51": {
+"sha256": "81463577a173926d460b2acaf91de00d65cdba709f51e43bba329f756e6eefc3",
+"size": 5005364,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/051.mp3"
+},
+"52": {
+"sha256": "f8ab3c5ca909f181b75f607f5423bc0be05a3608f528b3ba60be4e74d71edb2f",
+"size": 4381242,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/052.mp3"
+},
+"53": {
+"sha256": "80781505cb73d05670d032e7c2583a9ca48560ee00f583c67a6f358f31b0120f",
+"size": 5185606,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/053.mp3"
+},
+"54": {
+"sha256": "4bfee832092bda843b4b5d161aa87cec3db15d2a0724faf90858007403ca0b60",
+"size": 4777469,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/054.mp3"
+},
+"55": {
+"sha256": "a355c10b9b82bd73c03aae682af3651aaa240941c9de75c988997f064ef798ae",
+"size": 6157676,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/055.mp3"
+},
+"56": {
+"sha256": "921f7cd50419d751c12d3c3f184b7a68a05c5cf5a859b3763dd7051409dd084a",
+"size": 6061442,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/056.mp3"
+},
+"57": {
+"sha256": "6663860e299ff95e7a6b77bba3dc4e45424507f03e512419c71622197ccba309",
+"size": 8125636,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/057.mp3"
+},
+"58": {
+"sha256": "b52b12944b0a68a24e5f5c01caae816a1a284225c25cd9126bafb96e6a95eba6",
+"size": 6361434,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/058.mp3"
+},
+"59": {
+"sha256": "4436d2f762fabf949e83c4ce45fedc2d0a2aeb77d962894ec8a7d4198355aa97",
+"size": 6049528,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/059.mp3"
+},
+"6": {
+"sha256": "b197c57ca09e9554c73f56e0f3849adb4416148362f359499000e43cccca14d4",
+"size": 40033372,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/006.mp3"
+},
+"60": {
+"sha256": "e37cbc0b58935690b364e40f078a39ef7a126a488c82195a4b3be498880f6e57",
+"size": 5041416,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/060.mp3"
+},
+"61": {
+"sha256": "e338b24266489507b4ee709d081fbc03e6195fc44851e2277ce9022f6b50064e",
+"size": 3025488,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/061.mp3"
+},
+"62": {
+"sha256": "7f5437fd7a19eaa5cf0fb1079af34047668485f4f45aa9e969c2451f5c3e8828",
+"size": 2305452,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/062.mp3"
+},
+"63": {
+"sha256": "4e69e95cba5a365e39de70a1d286400420765b3e5b8b39d0d8b0f9986c03ed03",
+"size": 2413287,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/063.mp3"
+},
+"64": {
+"sha256": "7bec712b9dd99aad5db55d6cbcdbf135d3f760f2b7fed73fee1149d332ef8532",
+"size": 3265610,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/064.mp3"
+},
+"65": {
+"sha256": "8f0a98c0eb4c2ee15e4f74f416cc47fbf8d8ac483dc8a733bfbc8290bfa3ebc3",
+"size": 3865274,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/065.mp3"
+},
+"66": {
+"sha256": "c2ae5ac0564eafa67ec7b014c1e7c981a5b567ecbe41bb0b9c79998733d04777",
+"size": 3517324,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/066.mp3"
+},
+"67": {
+"sha256": "fda8578151ef047355c17528c52f25f1537af40801f0cc22d21065d8ae62c50a",
+"size": 4633273,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/067.mp3"
+},
+"68": {
+"sha256": "c14b13ec1f641a5416574655a79ccb0e71c5f55c5c047e4b0f0d8dfef6034269",
+"size": 4309460,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/068.mp3"
+},
+"69": {
+"sha256": "2a117ba4dbedd740d797a6acdf54ed4e10b48b689afd8be62c36bbe25ab4b7c3",
+"size": 3985333,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/069.mp3"
+},
+"7": {
+"sha256": "2ab3d92cccc703aeb5d9e05017e5934e2df9a97ad3a35fed22a7f606c26adfe5",
+"size": 46273607,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/007.mp3"
+},
+"70": {
+"sha256": "fb04942c50bb2a13d97d43a3864abd8077a54aa29c6c7fcdbdacaf6483aa0c51",
+"size": 3373442,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/070.mp3"
+},
+"71": {
+"sha256": "4b968703d606152188c7e78f51558c4b119b89ed36aa39f36b8d9a6ba69a34cf",
+"size": 3169368,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/071.mp3"
+},
+"72": {
+"sha256": "4fe9913f79f5190e62681a9d1434eb2c72b62a76c71702c112395158985d9454",
+"size": 3673429,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/072.mp3"
+},
+"73": {
+"sha256": "faa89fc0003633e4b180d0b2fa696e85090d86900b5afda02e5d578759b42771",
+"size": 2833650,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/073.mp3"
+},
+"74": {
+"sha256": "7fadf950aff9807a36398c06fd86926348ee3e45d0c57987f32e24d86ff52810",
+"size": 3613564,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/074.mp3"
+},
+"75": {
+"sha256": "b6b6b9d3a40010ed809fb35c593484a4fc53ce2f1766a1f1dd8dd44820c09a2c",
+"size": 2185393,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/075.mp3"
+},
+"76": {
+"sha256": "7fe26cb9cd31a9c02abcac2e03e264eae20222027b4d957b476da3cfcc20e08a",
+"size": 3445538,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/076.mp3"
+},
+"77": {
+"sha256": "b9a105f2dc5e073ba905b8f9e0e809fd782c1ea1d1ab9180bbbe0d1907bc7c5c",
+"size": 2929257,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/077.mp3"
+},
+"78": {
+"sha256": "a4313d1f2dc07d8d3e09c97dac427da166d28b5dd98a209d49bd5fc70dbfdf53",
+"size": 2893205,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/078.mp3"
+},
+"79": {
+"sha256": "71f9633ba6e554f34db50cf94a4eba5986adc31e9fb1e1175d2019e29a9df38a",
+"size": 2653403,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/079.mp3"
+},
+"8": {
+"sha256": "5cca005698f7f657257610e2bf0cb3d1fcd5fde048361e8bb98ff54db0a5eecc",
+"size": 16273332,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/008.mp3"
+},
+"80": {
+"sha256": "3c4cb9ee3b4243c6ee025553da9ef50d000901b0094ae94afcd95fc747198e13",
+"size": 2245262,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/080.mp3"
+},
+"81": {
+"sha256": "6a31d3bf1937af5148bf71036d905704ebceadb632cd001f6b34a61bc823833e",
+"size": 1501402,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/081.mp3"
+},
+"82": {
+"sha256": "12fd6ffd4be0f99de42efce27a2a0a34422319b4ddfc81866a76185afc88fe65",
+"size": 1237462,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/082.mp3"
+},
+"83": {
+"sha256": "af0eff74c82775a26d65cebdf2a71bcb4917f9fbf02ae1d27769f7df2a5622ab",
+"size": 2737416,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/083.mp3"
+},
+"84": {
+"sha256": "cebe03eac956d0179942039a8a33581d7df2e23ccc1806b26f54b5cac18f19c4",
+"size": 1537453,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/084.mp3"
+},
+"85": {
+"sha256": "4dbe2bdd5bab3a6e265b31d2d6ed9df8680acaf027a7bab335f17326ae7c1835",
+"size": 1669421,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/085.mp3"
+},
+"86": {
+"sha256": "9b8072f2b3be5b498e2191d24f9de7cca317bf0927513557f5399ff2bccbe5a4",
+"size": 925244,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/086.mp3"
+},
+"87": {
+"sha256": "82aa5e9287b3bf0d688b5312f51b02c9b8ed4709b99deda516aa618984ed8be1",
+"size": 985429,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/087.mp3"
+},
+"88": {
+"sha256": "0ba686dad5ba270ba800b9c2c04c178e8b07f0737f755ed5d90c6f855fb54f7f",
+"size": 1369434,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/088.mp3"
+},
+"89": {
+"sha256": "1249e184559fbefa2d5ed4fd64ee2b4afceb1756dc3ace885735041b22b2d57b",
+"size": 2077557,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/089.mp3"
+},
+"9": {
+"sha256": "0697c6c8171d0e84ec399d6f0bd28edf2f55d349c1d230a3bbe0c8c7656d0f9b",
+"size": 35221304,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/009.mp3"
+},
+"90": {
+"sha256": "100280546bc56e8de0f89dce7b81b4117880b221b5fc110ba3f1f688d091b9ed",
+"size": 1165362,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/090.mp3"
+},
+"91": {
+"sha256": "1af052d9610cc6c3d609db523a9c935e3ca6a36dac44ea6f79f715857ffba6e9",
+"size": 865373,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/091.mp3"
+},
+"92": {
+"sha256": "33e8bd7dd638bbe803eea968974de0f5ce074c82453bfed5ff52e1226c4bc8e8",
+"size": 1117400,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/092.mp3"
+},
+"93": {
+"sha256": "5e667da760b019e78f66027d8d0d0c423810e850198a550b531d92f6393eed7c",
+"size": 649390,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/093.mp3"
+},
+"94": {
+"sha256": "5fa6e504761555a4f7ece23693bf4d89380479eeb32ca220126debc3b6a7556c",
+"size": 397363,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/094.mp3"
+},
+"95": {
+"sha256": "6babc6bba5203bb2bc4913d757c52b32aa5654d85040fd06762c816a8bee5500",
+"size": 589516,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/095.mp3"
+},
+"96": {
+"sha256": "9effc4edbdafe25daef4e273bed90aa81f411c893a9d1111997b22ecabe440a9",
+"size": 997656,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/096.mp3"
+},
+"97": {
+"sha256": "916d30882cdc068313dca92af6956dc5f554ee0f2961be1e7ea3342027bc7f23",
+"size": 457547,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/097.mp3"
+},
+"98": {
+"sha256": "b13af3c9c14e8d3dd9daf5ac762834d0e3f3b99a9228cc1b020af8776b37d006",
+"size": 1345610,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/098.mp3"
+},
+"99": {
+"sha256": "a154e2d3b87f80807a5380312eb36554e2e1242f2444404de48534f4df2d86bc",
+"size": 589521,
+"url": "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/099.mp3"
+}
+}

@@ -11,8 +11,8 @@ android {
     namespace = "com.mfouad.almushaf"
 
     defaultConfig {
-        applicationId = "com.almushaf.app"
-        versionCode = 1
+        applicationId = "com.mfouad.almushaf"
+        versionCode = 2
         versionName = "0.1.0"
     }
 

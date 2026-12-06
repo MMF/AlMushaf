@@ -99,7 +99,7 @@ fun ReaderScreen(
     castButton: @Composable () -> Unit = {},
     navBar: @Composable () -> Unit = {},
     tafsir: @Composable (key: AyahKey, asPane: Boolean, onClose: () -> Unit, onAyahChanged: (AyahKey) -> Unit) -> Unit = { _, _, _, _ -> },
-    wordContent: @Composable (ayahId: Int, position: Int, onDismiss: () -> Unit) -> Unit = { _, _, _ -> },
+    wordSheet: @Composable (WordSheetRequest) -> Unit = {},
     tajweedLegend: @Composable (onRule: (TajweedRule) -> Unit) -> Unit = {},
     tajweedRuleSheet: @Composable (rule: TajweedRule, ayahId: Int?, onDismiss: () -> Unit) -> Unit = { _, _, _ -> },
     viewModel: ReaderViewModel = hiltViewModel(),
@@ -333,6 +333,31 @@ fun ReaderScreen(
                 onDismiss = { viewModel.editNote(false) },
                 onSave = viewModel::saveNote,
             )
+        } else if (selected.wordPosition > 0) {
+            // A word was pressed: its own sheet, which also carries the ayah's main actions.
+            wordSheet(
+                WordSheetRequest(
+                    ayahId = selected.ayahId,
+                    position = selected.wordPosition,
+                    bookmarked = selected.bookmarked,
+                    hasNote = selected.note != null,
+                    onShare = {
+                        shareSurah = selected.key.surah
+                        shareAyah = selected.key.ayah
+                        viewModel.clearSelection()
+                    },
+                    onBookmark = viewModel::toggleAyahBookmark,
+                    onNote = { viewModel.editNote(true) },
+                    onMore = { viewModel.select(selected.ayahId, selected.key) },
+                    onTafsir = {
+                        tafsirSurah = selected.key.surah
+                        tafsirAyah = selected.key.ayah
+                        viewModel.clearSelection()
+                    },
+                    onListen = { viewModel.playAyah(selected.key) },
+                    onDismiss = viewModel::clearSelection,
+                ),
+            )
         } else {
             AyahActionsSheet(
                 selected = selected,
@@ -342,11 +367,6 @@ fun ReaderScreen(
                     tafsirSurah = selected.key.surah
                     tafsirAyah = selected.key.ayah
                     viewModel.clearSelection()
-                },
-                wordContent = if (selected.wordPosition > 0) {
-                    { wordContent(selected.ayahId, selected.wordPosition, viewModel::clearSelection) }
-                } else {
-                    null
                 },
                 onShare = {
                     shareSurah = selected.key.surah
@@ -682,3 +702,19 @@ private fun ReaderWindowEffects(chromeVisible: Boolean, pageIsDark: Boolean, app
         onDispose { view.keepScreenOn = false }
     }
 }
+
+/** What the reader asks of the word sheet, which another module draws: the word, and the ayah's actions. */
+class WordSheetRequest(
+    val ayahId: Int,
+    val position: Int,
+    val bookmarked: Boolean,
+    val hasNote: Boolean,
+    val onShare: () -> Unit,
+    val onBookmark: () -> Unit,
+    val onNote: () -> Unit,
+    /** Opens the ayah's own sheet: highlight, copy, recite from here. */
+    val onMore: () -> Unit,
+    val onTafsir: () -> Unit,
+    val onListen: () -> Unit,
+    val onDismiss: () -> Unit,
+)

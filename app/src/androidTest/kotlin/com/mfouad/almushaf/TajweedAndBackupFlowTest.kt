@@ -4,6 +4,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.flow.first
@@ -71,5 +73,15 @@ class TajweedAndBackupFlowTest {
         rule.onNodeWithTag("settings").performScrollToNode(hasTestTag("backup_export"))
         rule.onNodeWithTag("backup_export").assertIsDisplayed()
         rule.onNodeWithTag("backup_restore").assertIsDisplayed()
+        // Clear of the bar's raised centre button, which lies over the foot of the list.
+        rule.onNodeWithTag("settings").performTouchInput { swipeUp(startY = centerY, endY = centerY - 500f) }
+        // Saving and restoring both ask where: a file, or Google Drive.
+        for (button in listOf("backup_export", "backup_restore")) {
+            rule.clickTag(button)
+            rule.awaitTag("backup_place_file")
+            rule.onNodeWithTag("backup_place_drive").assertIsDisplayed()
+            rule.clickTag("backup_place_cancel")
+            rule.awaitNoTag("backup_place_file")
+        }
     }
 }

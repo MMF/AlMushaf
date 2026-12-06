@@ -327,7 +327,7 @@ private fun ContinueCard(
 @Composable
 private fun PageMiniatureView(miniature: PageMiniature?, onClick: () -> Unit) {
     val shape = RoundedCornerShape(10.dp)
-    val palette = PagePalette.of(miniature?.background ?: com.mfouad.almushaf.core.model.PageBackground.CREAM, LocalIsDark.current)
+    val palette = PagePalette.of(miniature?.background ?: com.mfouad.almushaf.core.model.PageBackground.WHITE, LocalIsDark.current)
     val description = stringResource(R.string.home_page_preview)
     Box(
         Modifier

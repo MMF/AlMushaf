@@ -11,7 +11,7 @@ core/database           Room: QuranDatabase, MushafDatabase (read-only), UserDat
 core/datastore          user preferences (DataStore)
 core/data               repositories, page-font store and downloader
 core/mushaf             page measurer, drawer and the MushafPage composable
-feature/onboarding      first run
+feature/onboarding      the tour (opened from Settings; nothing is shown on a first run)
 feature/home            continue reading, quick access, offline download
 feature/reader          paged mushaf, ayah list, ayah actions
 feature/index           surahs, juz, quarters, pages, sajdas, bookmarks, jump
@@ -124,6 +124,12 @@ ayah's end: repeat the ayah, loop a passage, pause for the listener to recite, s
 of a passage, sleep timer. `PlaybackService` (a `MediaLibraryService`) exposes the engine's
 player as a media session: notification, lock screen, headset buttons, and a browsable tree of
 reciters and surahs for Android Auto. Next and previous on the session move by ayah.
+
+Where a surah's file does not begin with the basmala, the queue holds an extra item before
+the surah: the reciter's al-Fatihah clipped to its first ayah. While that item plays the
+engine shows ayah 1 of the surah and ignores positions (they are not the surah's timings).
+The catalogue (`audio/reciters.json`) says which surah files lack the basmala and where it is
+in al-Fatihah. Reciters from mp3quran.net have ayah timings only: no word is marked.
 
 Downloads are rows in `audio_download` worked through by one WorkManager job that resumes
 partial files with HTTP range requests and stores each surah's timings with it.

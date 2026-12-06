@@ -33,21 +33,33 @@ class StudyToolsFlowTest {
 
     @Test fun aWordOfTheAyahOpensItsMeaningAndGrammar() {
         rule.openReader()
-        // A long press on a word opens one sheet: the ayah's actions, and the word in a second tab.
+        // A long press on a word opens its sheet: the ayah word by word, the word's facts in tabs.
         rule.onNodeWithTag("mushaf_page_1").performTouchInputLongPress()
-        rule.awaitTag("ayah_actions")
-        rule.clickTag("sheet_tab_word")
         rule.awaitTag("word_sheet")
+        rule.onNodeWithTag("word_reference").assertIsDisplayed()
         rule.onNodeWithTag("word_text").assertIsDisplayed()
-        rule.awaitTag("sheet_word_1")
+        rule.onNodeWithTag("word_speak").assertIsDisplayed()
+        // The tafsir and the recitation of the ayah are always at the bottom.
+        rule.onNodeWithTag("action_tafsir").assertIsDisplayed()
+        rule.onNodeWithTag("action_play").assertIsDisplayed()
         // Another word of the ayah moves the highlight without leaving the sheet.
         rule.clickTag("sheet_word_1")
-        rule.onNodeWithTag("word_sheet").assertIsDisplayed()
+        rule.awaitTag("word_meaning")
         Screenshots.check(rule, "word_sheet", compare = false)
+        // Each kind of fact has a tab of its own. The second word of the ayah has a root (the first is a pronoun).
+        rule.clickTag("sheet_word_2")
+        rule.clickTag("word_tab_morphology")
+        rule.awaitTag("word_root")
+        rule.clickTag("word_tab_form")
+        rule.awaitTag("word_lemma")
+        Screenshots.check(rule, "word_sheet_form", compare = false)
+        rule.clickTag("word_tab_parts")
+        rule.clickTag("word_tab_meaning")
+        rule.awaitTag("word_meaning")
     }
 
     @Test fun rootSearchFindsDerivedWords() {
-        rule.clickTag("nav_search")
+        rule.openSearch()
         rule.clickTag("mode_ROOT")
         rule.onNodeWithTag("search_field").performTextInput("رحم")
         // The basmala: الرحمن and الرحيم both come from this root.

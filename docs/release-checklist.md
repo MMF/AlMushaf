@@ -9,7 +9,7 @@ What is done in the code, and what only the owner can do, before this goes to a 
 - No analytics, ads or crash reporting. Privacy policy in the app and in `docs/privacy-policy.md`.
 - Arabic and English throughout, right-to-left layouts, per-app language.
 - Tablet layout (navigation rail, two-page mushaf), dark and sepia themes, TalkBack labels.
-- 44 unit tests and about 165 on-device tests, run on an emulator only.
+- 45 unit tests and about 190 on-device tests, run on an emulator only.
 
 ## Needs the owner
 1. **A release keystore.** Create one (`keytool -genkeypair -v -keystore almushaf.jks -alias almushaf
@@ -38,7 +38,7 @@ What is done in the code, and what only the owner can do, before this goes to a 
    (`store_listing/README.md`) so the address answers.
 6. **Store listing:** screenshots, descriptions in both languages, content rating, data-safety
    form (answers follow from the privacy policy: no data collected or shared).
-7. **Version:** `versionCode` 1 / `versionName` 0.1.0 in `app/build.gradle.kts`; raise both for
+7. **Version:** `versionCode` 2 / `versionName` 0.1.0 in `app/build.gradle.kts`; raise both for
    each upload.
 8. **Hosting:** downloads come from this GitHub repository's `main` branch. For real traffic
    move them to a proper file host or CDN and update the base URLs in the pipeline.

@@ -20,6 +20,8 @@ data class PlaylistState(
     val segments: List<PlanSegment> = emptyList(),
     val index: Int = 0,
     val loop: Boolean = false,
+    /** Times each ayah is recited before the next (1 = no repetition). */
+    val ayahRepeats: Int = 1,
     /** Stop at the end rather than going on to the next surah (always true for playlists). */
     val finished: Boolean = false,
 ) {
@@ -48,9 +50,17 @@ class PlaylistPlayer @Inject constructor(
     }
 
     /** Starts a playlist from its first passage (or [startIndex]). */
-    fun play(id: String, title: String, segments: List<PlanSegment>, loop: Boolean = false, reciterId: Int? = null, startIndex: Int = 0) {
+    fun play(
+        id: String,
+        title: String,
+        segments: List<PlanSegment>,
+        loop: Boolean = false,
+        reciterId: Int? = null,
+        startIndex: Int = 0,
+        ayahRepeats: Int = 1,
+    ) {
         if (segments.isEmpty()) return
-        _state.value = PlaylistState(id, title, segments, startIndex.coerceIn(0, segments.lastIndex), loop)
+        _state.value = PlaylistState(id, title, segments, startIndex.coerceIn(0, segments.lastIndex), loop, ayahRepeats.coerceAtLeast(1))
         playCurrent(reciterId)
     }
 
@@ -88,7 +98,9 @@ class PlaylistPlayer @Inject constructor(
         engine.play(
             segment.from,
             reciterId = reciterId,
-            repeat = RepeatSettings(rangeStart = segment.from, rangeEnd = segment.to, rangeRepeats = segment.repeat),
+            repeat = RepeatSettings(
+                ayahRepeats = _state.value.ayahRepeats, rangeStart = segment.from, rangeEnd = segment.to, rangeRepeats = segment.repeat,
+            ),
         )
     }
 

@@ -1,21 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="onboarding_language_title">اختر لغتك</string>
-    <string name="onboarding_language_body">يمكنك تغييرها في أي وقت من الإعدادات.</string>
-    <string name="onboarding_mushaf_title">مصحفك</string>
-    <string name="onboarding_mushaf_body">تظهر الصفحات كما في المصحف المطبوع، سطرًا بسطر.</string>
-    <string name="onboarding_mushaf_madinah_hafs">مصحف المدينة النبوية</string>
-    <string name="onboarding_mushaf_madinah_hafs_detail">رواية حفص عن عاصم · ٦٠٤ صفحات · مجمع الملك فهد</string>
-    <string name="onboarding_offline_title">التحميل للقراءة دون اتصال</string>
-    <string name="onboarding_offline_body">%1$s م.ب. وإلا فستُحمَّل كل صفحة عند فتحها أول مرة.</string>
     <string name="onboarding_next">التالي</string>
-    <string name="onboarding_start">ابدأ القراءة</string>
-    <string name="onboarding_reminder_title">تذكير يومي؟</string>
-    <string name="onboarding_reminder_body">تنبيه لطيف للقراءة كل يوم. يمكنك تغييره أو حذفه لاحقًا.</string>
-    <string name="onboarding_reminder_none">بلا تذكير</string>
-    <string name="onboarding_reminder_morning">صباحًا، ٦:٠٠</string>
-    <string name="onboarding_reminder_evening">مساءً، ٨:٠٠</string>
-    <string name="onboarding_reminder_night">ليلًا، ١٠:٠٠</string>
     <string name="journey_skip">تخطٍّ</string>
     <string name="journey_start">ابدأ</string>
     <string name="journey_welcome_title">مرحبًا بك في المصحف</string>

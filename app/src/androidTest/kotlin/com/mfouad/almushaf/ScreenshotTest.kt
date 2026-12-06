@@ -115,17 +115,3 @@ class ScreenshotArabicDarkTest {
         Screenshots.check(rule, "reader_page_2_dark")
     }
 }
-
-@RunWith(AndroidJUnit4::class)
-class ScreenshotOnboardingTest {
-    @get:Rule(order = 0) val state = AppStateRule(onboardingDone = false)
-    @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
-
-    @Test fun onboardingSteps() {
-        rule.awaitTag("onboarding")
-        Screenshots.check(rule, "onboarding_language")
-        rule.clickTag("onboarding_next")
-        rule.awaitTag("onboarding_mushaf_hafs")
-        Screenshots.check(rule, "onboarding_mushaf")
-    }
-}

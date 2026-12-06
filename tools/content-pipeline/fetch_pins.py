@@ -5,10 +5,13 @@
             -> downloads/library/v1/<work>/<surah>.json.gz (served from the repository)
   timings   verse and word timings, one file per reciter and surah
             -> downloads/audio/timings/v1/<reciter>/<surah>.json.gz (served from the repository)
+            mp3quran.net reciters have ayah timings only; theirs are rewritten into the same
+            shape (see mp3quran.py), and the length of each surah is noted in
+            sources/mp3quran/durations.json for the catalogue
   audio     the recitation files stay on their own host (20+ GB); each is streamed once here
             only to record its size and SHA-256 -> sources/audio_hashes/<reciter>.json
 
-Responses are stored exactly as served (gzip with a zeroed timestamp, so the bytes are
+Quran.com responses are stored exactly as served (gzip with a zeroed timestamp, so the bytes are
 reproducible). build_packs.py turns the results into the checksum catalogues bundled in the
 app. Everything is resumable: files that exist are skipped.
 
@@ -31,6 +34,9 @@ API = "https://api.quran.com/api/v4"
 AUDIO_API = "https://api.qurancdn.com/api/qdc/audio"
 UA = {"User-Agent": "almushaf-content-pipeline/1.0"}
 VERSION = "v1"
+
+sys.path.insert(0, str(HERE))
+import mp3quran  # noqa: E402
 
 # id -> (kind, Quran.com resource id). Must match LibraryRepository.CATALOGUE in the app.
 WORKS = {
@@ -94,13 +100,32 @@ def library() -> None:
 
 
 def reciters() -> list:
-    return json.loads((ROOT / "core/audio/src/main/assets/audio/reciters.json").read_text(encoding="utf-8"))["reciters"]
+    """The bundled catalogue, and the mp3quran.net reciters selected for it but not built into it yet."""
+    listed = json.loads((ROOT / "core/audio/src/main/assets/audio/reciters.json").read_text(encoding="utf-8"))["reciters"]
+    known = {r["id"] for r in listed}
+    for rid, name_en, _, _, server in mp3quran.catalogue():
+        if rid not in known:
+            listed.append({"id": rid, "nameEn": name_en, "urls": [f"{server}{s:03d}.mp3" for s in range(1, 115)]})
+    return listed
 
 
 def timings() -> None:
+    ayah_counts = {c["id"]: c["verses_count"] for c in
+                   json.loads((SOURCES / "qdc/chapters.json").read_text(encoding="utf-8"))["chapters"]}
+    durations_file = mp3quran.CACHE / "durations.json"
+    durations = json.loads(durations_file.read_text()) if durations_file.exists() else {}
+
     def job(rid, surah):
         def go():
             dest = DOWNLOADS / f"audio/timings/{VERSION}/{rid}/{surah:03d}.json.gz"
+            if mp3quran.is_mp3quran(rid):
+                if dest.exists() and str(surah) in durations.get(str(rid), {}):
+                    return
+                data, length = mp3quran.convert_timings(surah, ayah_counts[surah], fetch(mp3quran.timing_url(rid, surah)))
+                durations.setdefault(str(rid), {})[str(surah)] = length
+                if not dest.exists():
+                    store_gz(dest, data)
+                return
             if dest.exists():
                 return
             data = fetch(f"{AUDIO_API}/reciters/{rid}/audio_files?chapter={surah}&segments=true")
@@ -109,7 +134,11 @@ def timings() -> None:
                 raise RuntimeError(f"reciter {rid} surah {surah}: no timings")
             store_gz(dest, data)
         return go
-    run([job(r["id"], s) for r in reciters() for s in range(1, 115)], 6, "timings")
+    try:
+        run([job(r["id"], s) for r in reciters() for s in range(1, 115)], 6, "timings")
+    finally:
+        if durations:
+            durations_file.write_text(json.dumps(durations, indent=0, sort_keys=True))
 
 
 def audio() -> None:

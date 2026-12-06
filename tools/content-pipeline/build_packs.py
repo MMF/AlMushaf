@@ -14,6 +14,7 @@ entities the app compiles against. The script never alters Quran text: it copies
 strings byte-for-byte and aborts if any verification fails.
 """
 import datetime
+import gzip
 import hashlib
 import json
 import pathlib
@@ -52,6 +53,7 @@ FONT_BASE_URL = "https://raw.githubusercontent.com/MMF/AlMushaf/main/downloads/m
 sys.path.insert(0, str(HERE))
 from normalize import normalize  # noqa: E402
 import tajweed  # noqa: E402
+import mp3quran  # noqa: E402
 
 
 def fail(msg: str) -> None:
@@ -681,6 +683,38 @@ TAJWEED_BUNDLED_PAGES = [1, 2, 3]
 
 # ---------------------------------------------------------------- recitations
 
+# Quran.com surah files do not begin with the basmala, with these exceptions (reciter id ->
+# surahs whose file does begin with it). The app recites the reciter's own basmala, the first
+# ayah of his al-Fatihah, before every other surah. How this was established is in
+# docs/content-status.md; a recitation added later must be checked the same way.
+QDC_BASMALA_IN_FILE = {97: set(range(2, 79)) - {9}}
+
+
+def basmala_fields(reciter_id: int) -> dict:
+    """Where the basmala is in a Quran.com reciter's al-Fatihah, and which surah files lack it."""
+    timings_dir = ROOT / f"downloads/audio/timings/{PIN_VERSION}/{reciter_id}"
+
+    def first_ayah(surah: int) -> dict:
+        path = timings_dir / f"{surah:03d}.json.gz"
+        if not path.exists():
+            fail(f"timings of reciter {reciter_id} are incomplete; run fetch_pins.py timings")
+        verses = json.loads(gzip.decompress(path.read_bytes()))["audio_files"][0]["verse_timings"]
+        return next(v for v in verses if v["verse_key"] == f"{surah}:1")
+
+    in_file = QDC_BASMALA_IN_FILE.get(reciter_id, set())
+    for surah in sorted(in_file):
+        ayah = first_ayah(surah)
+        words = [seg for seg in ayah["segments"] if len(seg) >= 3]
+        starts = int(words[0][1]) if words else int(ayah["timestamp_from"])
+        if starts < mp3quran.MIN_OPENING_MS:
+            fail(f"reciter {reciter_id} surah {surah}: said to open with the basmala, but ayah 1 starts at {starts} ms")
+    basmala = first_ayah(1)
+    clip = [int(basmala["timestamp_from"]), int(basmala["timestamp_to"])]
+    if not 0 <= clip[0] < clip[1] <= 30_000:
+        fail(f"reciter {reciter_id}: implausible basmala {clip}")
+    return {"basmala": clip, "basmalaMissing": [s for s in range(2, 115) if s != 9 and s not in in_file]}
+
+
 def build_reciters() -> pathlib.Path:
     """Bundles the reciter catalogue: names, style and the URL, size and length of every surah file."""
     en = json.loads((CACHE / "qdc/audio/reciters_en.json").read_text(encoding="utf-8"))["reciters"]
@@ -716,7 +750,26 @@ def build_reciters() -> pathlib.Path:
             "sizes": [int(f["file_size"] or 0) for f in files],
             "durationsMs": [int(f["duration"] or 0) for f in files],
             "image": photo_of.get(r["id"]),
+            **basmala_fields(r["id"]),
         })
+    # Reciters from mp3quran.net: ayah timings only. Sizes come from the pinned hashes; the
+    # length of a surah is the end of its last ayah, known once fetch_pins.py has the timings.
+    # Their surah files open with the basmala themselves (mp3quran.MIN_OPENING_MS).
+    durations_file = mp3quran.CACHE / "durations.json"
+    durations = json.loads(durations_file.read_text()) if durations_file.exists() else {}
+    for rid, name_en, name_ar, style, server in mp3quran.catalogue():
+        reciters.append({
+            "id": rid,
+            "nameEn": name_en,
+            "nameAr": name_ar,
+            "style": style,
+            "riwayah": "Hafs",
+            "urls": [f"{server}{s:03d}.mp3" for s in range(1, 115)],
+            "sizes": [0] * 114,
+            "durationsMs": [int(durations.get(str(rid), {}).get(str(s), 0)) for s in range(1, 115)],
+            "image": photo_of.get(rid),
+        })
+    reciters.sort(key=lambda r: r["nameEn"])
     out = AUDIO_ASSETS / "reciters.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"version": 1, "reciters": reciters}, ensure_ascii=False, separators=(",", ":")),
@@ -848,6 +901,14 @@ def write_sources(outputs: list) -> None:
         "Catalogue bundled; audio and timings are streamed or downloaded at the user's request. "
         "Recording rights belong to each reciter or publisher. **To confirm before release.**",
         manifest("qdc_audio_catalogue", audio_files), f"manifests/qdc_audio_catalogue.sha256 ({len(audio_files)} files)"))
+    mp3quran_files = [mp3quran.CACHE / "reciters_ar.json", mp3quran.CACHE / "reads.json"]
+    rows.append((
+        f"Recitations: {len(mp3quran.SELECTED)} more reciters, surah audio URLs, ayah timings (no word timings)",
+        "mp3quran.net API v3 (www.mp3quran.net/api/v3), audio hosted by cdn.mp3quran.net", f"retrieved {today}",
+        "Catalogue bundled; audio is streamed or downloaded at the user's request, and the ayah timings are "
+        "served from this repository in the shape of the Quran.com timings. Recording rights belong to each "
+        "reciter or publisher. **To confirm before release.**",
+        manifest("mp3quran_audio_catalogue", mp3quran_files), "manifests/mp3quran_audio_catalogue.sha256 (2 files)"))
     out = ["# Content sources", "",
            "Generated by `tools/content-pipeline/build_packs.py`. Do not edit by hand.", "",
            "Every dataset the app ships or downloads is listed here with its origin, version, licence "

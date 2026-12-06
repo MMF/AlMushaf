@@ -60,6 +60,40 @@ object SearchQuery {
     }
 
     /**
+     * The ayah a query points at, or null when it is not a reference. Three ways of writing one:
+     * two numbers ("2:255"), a surah's name and a number ("البقرة 255", "سورة الكهف آية 10",
+     * "Yusuf 4"), or a number alone when the search is limited to one surah ([withinSurah]).
+     * Digits must already be Western. An ayah the surah does not have is not a reference.
+     */
+    fun reference(input: String, surahs: List<Surah>, withinSurah: Int = 0): AyahKey? {
+        fun valid(surah: Int, ayah: Int): AyahKey? =
+            surahs.getOrNull(surah - 1)?.takeIf { ayah in 1..it.ayahCount }?.let { AyahKey(surah, ayah) }
+
+        val text = input.trim()
+        AyahKey.parse(text)?.let { return valid(it.surah, it.ayah) }
+        val words = terms(text).filterNot { it in REFERENCE_WORDS }
+        val numbers = words.mapNotNull { it.toIntOrNull() }
+        if (numbers.size != 1) return null
+        val name = words.filter { it.toIntOrNull() == null }.joinToString("")
+        if (name.isEmpty()) return if (withinSurah > 0) valid(withinSurah, numbers[0]) else null
+
+        fun bare(s: String) = s.removePrefix("ال")
+        fun arabic(s: Surah) = ArabicNormalizer.normalize(s.nameArabic).replace(" ", "")
+        // "Al-Baqarah" is found by "baqarah", "al baqarah" and "albaqarah".
+        fun latin(s: Surah) = s.nameLatin.lowercase().filter { it.isLetter() }
+        fun latinBare(s: Surah) = s.nameLatin.lowercase().substringAfter('-').filter { it.isLetter() }
+        val surah = surahs.firstOrNull { arabic(it) == name || latin(it) == name }
+            ?: surahs.firstOrNull { bare(arabic(it)) == bare(name) || latinBare(it) == name }
+            // A part of a name counts only when it leaves no doubt which surah is meant.
+            ?: surahs.filter { name.length >= 3 && (arabic(it).contains(name) || latin(it).contains(name)) }.singleOrNull()
+            ?: return null
+        return valid(surah.number, numbers[0])
+    }
+
+    /** Words people put around a reference; they carry no meaning of their own here. */
+    private val REFERENCE_WORDS = setOf("سوره", "ايه", "الايه", "رقم", "surah", "sura", "ayah", "aya", "verse")
+
+    /**
      * Consonant skeleton used only to decide which words to highlight. The Uthmani spelling
      * shown on screen differs from the everyday spelling people type (الصلوة / الصلاة), so
      * long vowels and hamza seats are dropped before comparing.

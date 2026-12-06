@@ -48,4 +48,10 @@
     <string name="memo_q_reset">Start over</string>
     <string name="memo_q_missed">I missed it</string>
     <string name="memo_q_knew">I knew it</string>
+    <string name="page_test_title">Memorisation test</string>
+    <string name="page_test_whole_quran">Whole Quran</string>
+    <string name="page_test_hint">Touch after the ayah for the next one, before it for the one that precedes.</string>
+    <string name="page_test_previous">Before</string>
+    <string name="page_test_next">After</string>
+    <string name="page_test_another">Another ayah</string>
 </resources>

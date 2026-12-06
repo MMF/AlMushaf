@@ -38,6 +38,9 @@ import javax.inject.Singleton
  * and applies repeat, pause-for-repetition and sleep-timer rules.
  *
  * Each surah is one gapless audio file; the queue runs from the starting surah to an-Nas.
+ * A surah recited from its beginning opens with the basmala (never al-Fatihah, whose first ayah
+ * it is, nor at-Tawbah). Where the surah's file does not contain it, the reciter's own basmala
+ * is queued before the surah: the first ayah of al-Fatihah, cut out of that file.
  * All methods must be called on the main thread.
  */
 @Singleton
@@ -84,6 +87,15 @@ class PlaybackEngine @Inject constructor(
 
     private var reciter: Reciter? = null
     private var firstSurah = 1
+    /** What the player's queue holds, item by item: surahs, some with their basmala before them. */
+    private var queue: List<QueueEntry> = emptyList()
+    /** The item being played is a basmala, not a surah file: positions are not ayah timings. */
+    private var inBasmala = false
+
+    private data class QueueEntry(val surah: Int, val basmala: Boolean)
+
+    private fun indexOfSurah(surah: Int): Int = queue.indexOfFirst { it.surah == surah && !it.basmala }
+    private fun indexOfBasmala(surah: Int): Int = queue.indexOfFirst { it.surah == surah && it.basmala }
     private var timing: SurahTiming? = null
     /** The ayah the rules currently treat as "playing", and how often it and the range have played. */
     private var currentAyah: AyahTiming? = null
@@ -155,17 +167,32 @@ class PlaybackEngine @Inject constructor(
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-            val surah = mediaItem?.mediaId?.substringAfter('/')?.toIntOrNull() ?: return
-            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) {
+            // "reciter/surah" for a surah file, "reciter/surah/basmala" for the basmala before it.
+            val parts = mediaItem?.mediaId?.split('/') ?: return
+            val surah = parts.getOrNull(1)?.toIntOrNull() ?: return
+            val basmala = parts.size > 2
+            val afterBasmala = inBasmala
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && !afterBasmala) {
                 // The file ended: that is the end of the surah's last ayah.
                 val finished = currentAyah
                 val previousSurah = _state.value.surah
                 if (finished != null && previousSurah > 0 && onAyahFinished(previousSurah, finished, surahEnded = true)) return
             }
-            onSurahChanged(surah)
+            inBasmala = basmala
+            if (basmala) onBasmalaStarted(surah) else onSurahChanged(surah)
         }
 
         override fun onPlayerError(error: PlaybackException) {
+            // The basmala could not be fetched (al-Fatihah is not on the device and there is no
+            // connection): the surah itself may well be stored, so go on to it.
+            val p = exo
+            if (inBasmala && p != null && p.currentMediaItemIndex + 1 < p.mediaItemCount) {
+                inBasmala = false
+                p.seekTo(p.currentMediaItemIndex + 1, 0L)
+                p.prepare()
+                p.play()
+                return
+            }
             _state.update { it.copy(error = true, playing = false, buffering = false) }
         }
     }
@@ -176,7 +203,8 @@ class PlaybackEngine @Inject constructor(
         val finished = currentAyah
         if (finished != null && s.surah > 0 && onAyahFinished(s.surah, finished, surahEnded = true)) return
         if (s.active && s.surah in 1..113) {
-            play(AyahKey(s.surah + 1, 1))
+            // Still the same recitation: a passage being repeated keeps its count.
+            start(AyahKey(s.surah + 1, 1), rangePlaysSoFar = rangePlays)
         } else {
             _state.update { it.copy(playing = false) }
         }
@@ -185,7 +213,14 @@ class PlaybackEngine @Inject constructor(
     // ---------------------------------------------------------------- commands
 
     /** Starts reciting at [from] with the given reciter (the user's default when null). */
-    fun play(from: AyahKey, reciterId: Int? = null, repeat: RepeatSettings? = null) {
+    fun play(from: AyahKey, reciterId: Int? = null, repeat: RepeatSettings? = null) = start(from, reciterId, repeat)
+
+    /**
+     * @param rangePlaysSoFar how often the repeated passage has been played, when this start is
+     * the engine itself moving on (the queue ran out, or the passage begins again further back
+     * than the queue reaches) rather than the listener asking for something new
+     */
+    private fun start(from: AyahKey, reciterId: Int? = null, repeat: RepeatSettings? = null, rangePlaysSoFar: Int = 1) {
         playJob?.cancel()
         playJob = scope.launch {
             val prefs = preferences.preferences.first()
@@ -195,13 +230,14 @@ class PlaybackEngine @Inject constructor(
             waitJob?.cancel()
             exo?.pause()
             resetCounters()
+            rangePlays = rangePlaysSoFar
             timing = null
             currentAyah = null
             pendingAyah = from.ayah
             _state.update {
                 PlaybackState(
                     active = true, buffering = true, reciter = r, surah = from.surah, ayah = from.ayah,
-                    speed = prefs.playbackSpeed, repeat = repeat ?: it.repeat, sleepAt = it.sleepAt,
+                    speed = prefs.playbackSpeed, repeat = repeat ?: it.repeat.keptFor(from), sleepAt = it.sleepAt,
                     preparing = false,
                 )
             }
@@ -217,7 +253,7 @@ class PlaybackEngine @Inject constructor(
             last = if (casting) 114 else minOf(114, from.surah + 2)
             lastQueuedSurah = last
             // Shown under the surah's name in the car and the notification when a passage is set.
-            val range = repeat ?: _state.value.repeat
+            val range = _state.value.repeat
             fun rangeLabel(s: Int): String? {
                 val start = range.rangeStart ?: return null
                 val end = range.rangeEnd ?: return null
@@ -226,11 +262,33 @@ class PlaybackEngine @Inject constructor(
                 val lastAyah = if (s == end.surah) end.ayah else surahs[s - 1].ayahCount
                 return context.getString(R.string.library_ayah_range, first, lastAyah)
             }
-            val items = (from.surah..last).map { s ->
+            fun uri(s: Int): Uri =
+                if (!casting && reciters.isDownloaded(r.id, s)) Uri.fromFile(reciters.audioFile(r.id, s)) else Uri.parse(r.url(s))
+            // The basmala comes before every surah recited from its first ayah. A Cast receiver
+            // cannot play part of a file, so there it is left out.
+            val entries = (from.surah..last).flatMap { s ->
+                val opens = !casting && r.needsBasmalaBefore(s) && (s != from.surah || from.ayah <= 1)
+                if (opens) listOf(QueueEntry(s, true), QueueEntry(s, false)) else listOf(QueueEntry(s, false))
+            }
+            // A stored surah should not need the network for its basmala: fetch al-Fatihah to go with it.
+            if (entries.any { it.basmala } && reciters.isDownloaded(r.id, from.surah) && !reciters.isDownloaded(r.id, 1)) {
+                scope.launch { downloads.enqueue(r.id, listOf(1)) }
+            }
+            val items = entries.map { (s, basmala) ->
                 MediaItem.Builder()
-                    .setMediaId("${r.id}/$s")
-                    .setUri(if (!casting && reciters.isDownloaded(r.id, s)) Uri.fromFile(reciters.audioFile(r.id, s)) else Uri.parse(r.url(s)))
+                    .setMediaId(if (basmala) "${r.id}/$s/basmala" else "${r.id}/$s")
+                    .setUri(uri(if (basmala) 1 else s))
                     .setMimeType("audio/mpeg")
+                    .apply {
+                        if (basmala) {
+                            setClippingConfiguration(
+                                MediaItem.ClippingConfiguration.Builder()
+                                    .setStartPositionMs(r.basmalaFromMs ?: 0L)
+                                    .setEndPositionMs(r.basmalaToMs ?: 0L)
+                                    .build(),
+                            )
+                        }
+                    }
                     .setMediaMetadata(
                         MediaMetadata.Builder()
                             .setTitle(surahs[s - 1].nameArabic)
@@ -248,6 +306,8 @@ class PlaybackEngine @Inject constructor(
             onBeforeRemoteLoad?.invoke(r, from.surah..last)
             val p = player()
             p.setPlaybackSpeed(prefs.playbackSpeed)
+            queue = entries
+            inBasmala = entries.first().basmala
             p.setMediaItems(items, 0, 0L)
             p.prepare()
             // Find where the ayah starts before making a sound, so playback begins on it.
@@ -293,6 +353,8 @@ class PlaybackEngine @Inject constructor(
             it.stop()
             it.clearMediaItems()
         }
+        queue = emptyList()
+        inBasmala = false
         timing = null
         currentAyah = null
         _state.value = PlaybackState(repeat = RepeatSettings())
@@ -312,6 +374,10 @@ class PlaybackEngine @Inject constructor(
     fun previousAyah() {
         val s = _state.value
         if (!s.active) return
+        if (inBasmala) {
+            exo?.seekTo(0L) // the basmala again
+            return
+        }
         val t = timing ?: return
         val current = t.ayah(s.ayah)
         // Like a music player: go back to the start of this ayah first, then to the one before.
@@ -323,7 +389,7 @@ class PlaybackEngine @Inject constructor(
         val s = _state.value
         if (!s.active) return
         if (key.surah == s.surah) {
-            timing?.ayah(key.ayah)?.let(::seekWithin)
+            if (key.ayah == 1) goToSurah(key.surah, 1) else timing?.ayah(key.ayah)?.let(::seekWithin)
         } else {
             goToSurah(key.surah, key.ayah)
         }
@@ -377,6 +443,8 @@ class PlaybackEngine @Inject constructor(
             it.stop()
             it.clearMediaItems()
         }
+        queue = emptyList()
+        inBasmala = false
         remote?.removeListener(listener)
         remote = player
         player?.addListener(listener)
@@ -399,6 +467,18 @@ class PlaybackEngine @Inject constructor(
 
     // ---------------------------------------------------------------- internals
 
+    /**
+     * The repeat settings to carry over when something new is started at [from]: a passage set
+     * earlier stays only if [from] lies inside it. Otherwise playing another surah would stop at
+     * once, being "past the end" of a passage that is no longer being listened to.
+     */
+    private fun RepeatSettings.keptFor(from: AyahKey): RepeatSettings {
+        val start = rangeStart
+        val end = rangeEnd
+        val inside = (start == null || from >= start) && (end == null || from <= end)
+        return if (inside) this else copy(rangeStart = null, rangeEnd = null, rangeRepeats = 1)
+    }
+
     private fun resetCounters() {
         ayahPlays = 1
         rangePlays = 1
@@ -408,7 +488,10 @@ class PlaybackEngine @Inject constructor(
         waitJob?.cancel()
         resetCountersForManualSeek()
         currentAyah = target
-        exo?.seekTo(target.fromMs)
+        // Named by item: the player may be on the basmala before this surah.
+        val index = indexOfSurah(_state.value.surah)
+        inBasmala = false
+        if (index >= 0) exo?.seekTo(index, target.fromMs) else exo?.seekTo(target.fromMs)
         _state.update { it.copy(ayah = target.ayah, word = 0, positionMs = target.fromMs, waitingForRepeat = false) }
         exo?.let { if (!it.isPlaying) it.play() }
     }
@@ -417,24 +500,44 @@ class PlaybackEngine @Inject constructor(
         ayahPlays = 1
     }
 
-    /** Moves to another surah: inside the queue when it is there, otherwise by starting a new one. */
-    private fun goToSurah(surah: Int, ayah: Int) {
-        if (surah in firstSurah..lastQueuedSurah) seekToSurah(surah, ayah) else play(AyahKey(surah, ayah))
+    /**
+     * Moves to [ayah] of [surah]: inside the queue when it is there, otherwise by starting a new one.
+     * Going to a first ayah is beginning the surah, so it is recited from its opening.
+     */
+    private fun goToSurah(surah: Int, ayah: Int, rangePlaysSoFar: Int = 1) {
+        val queued = indexOfSurah(surah) >= 0
+        val basmalaNotQueued = ayah <= 1 && remote == null && reciter?.needsBasmalaBefore(surah) == true && indexOfBasmala(surah) < 0
+        if (queued && !basmalaNotQueued) seekToSurah(surah, ayah) else start(AyahKey(surah, ayah), rangePlaysSoFar = rangePlaysSoFar)
     }
 
     private fun seekToSurah(surah: Int, ayah: Int) {
         val p = exo ?: return
-        val index = surah - firstSurah
+        val opening = if (ayah <= 1) indexOfBasmala(surah) else -1
+        val index = if (opening >= 0) opening else indexOfSurah(surah)
         if (index !in 0 until p.mediaItemCount) return
         waitJob?.cancel()
         ayahPlays = 1
         pendingAyah = ayah
         timing = null
         currentAyah = null
+        inBasmala = opening >= 0
         p.seekTo(index, 0L)
         _state.update { it.copy(surah = surah, ayah = ayah, word = 0, positionMs = 0, waitingForRepeat = false) }
         loadTiming(surah)
         if (!p.isPlaying) p.play()
+    }
+
+    /** The basmala before [surah] has begun: the surah is shown, and its timings are fetched meanwhile. */
+    private fun onBasmalaStarted(surah: Int) {
+        currentAyah = null
+        if (timing?.surah != surah) {
+            timing = null
+            pendingAyah = 1
+            _state.update { it.copy(surah = surah, ayah = 1, word = 0, positionMs = 0) }
+            loadTiming(surah)
+        } else {
+            _state.update { it.copy(surah = surah, ayah = 1, word = 0, positionMs = 0) }
+        }
     }
 
     private fun onSurahChanged(surah: Int) {
@@ -463,11 +566,17 @@ class PlaybackEngine @Inject constructor(
         pendingAyah = 0
         if (t == null) return
         val p = exo ?: return
+        if (inBasmala) {
+            // Positions are those of the basmala for now; ayah 1 follows it.
+            currentAyah = null
+            _state.update { it.copy(ayah = 1) }
+            return
+        }
         if (wanted > 1) {
             t.ayah(wanted)?.let { target ->
                 currentAyah = target
                 // Only jump when playback has not already moved past the start of the file on its own.
-                if (p.currentMediaItemIndex == surah - firstSurah) p.seekTo(target.fromMs)
+                if (p.currentMediaItemIndex == indexOfSurah(surah)) p.seekTo(target.fromMs)
                 _state.update { it.copy(ayah = target.ayah, positionMs = target.fromMs) }
                 return
             }
@@ -493,6 +602,10 @@ class PlaybackEngine @Inject constructor(
         if (s.sleepAt != null && now >= s.sleepAt) {
             pause()
             _state.update { it.copy(sleepAt = null) }
+            return
+        }
+        if (inBasmala) {
+            _state.update { it.copy(ayah = 1, word = 0, positionMs = 0) }
             return
         }
         val position = p.currentPosition
@@ -532,7 +645,8 @@ class PlaybackEngine @Inject constructor(
     private fun onAyahFinished(surah: Int, finished: AyahTiming, surahEnded: Boolean): Boolean {
         val p = exo ?: return false
         val repeat = _state.value.repeat
-        val index = surah - firstSurah
+        val index = indexOfSurah(surah)
+        if (index < 0) return false
         val key = AyahKey(surah, finished.ayah)
 
         if (ayahPlays < repeat.ayahRepeats) {
@@ -542,16 +656,23 @@ class PlaybackEngine @Inject constructor(
         }
         if (repeat.rangeEnd != null && key >= repeat.rangeEnd) {
             val start = repeat.rangeStart
-            if (rangePlays < repeat.rangeRepeats && start != null && start.surah >= firstSurah) {
+            if (rangePlays < repeat.rangeRepeats && start != null) {
                 rangePlays++
                 ayahPlays = 1
                 replayAfterPause(repeat, finished) {
-                    if (start.surah == surah) {
+                    if (start.surah == surah && start.ayah > 1) {
                         val target = timing?.ayah(start.ayah)
                         currentAyah = target
                         p.seekTo(index, target?.fromMs ?: 0L)
+                    } else if (start.surah == surah) {
+                        // The passage starts the surah: recite it from its opening again.
+                        val opening = indexOfBasmala(surah)
+                        currentAyah = if (opening >= 0) null else timing?.ayah(1)
+                        inBasmala = opening >= 0
+                        p.seekTo(if (opening >= 0) opening else index, 0L)
                     } else {
-                        goToSurah(start.surah, start.ayah)
+                        // Another surah, perhaps one the queue no longer holds.
+                        goToSurah(start.surah, start.ayah, rangePlaysSoFar = rangePlays)
                     }
                 }
             } else {

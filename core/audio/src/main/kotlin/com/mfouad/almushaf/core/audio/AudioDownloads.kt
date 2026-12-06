@@ -85,7 +85,10 @@ class AudioDownloadRepository @Inject constructor(
     suspend fun enqueue(reciterId: Int, surahs: Collection<Int>, urgent: Boolean = false) {
         val reciter = reciters.reciter(reciterId) ?: return
         val now = if (urgent) 0L else System.currentTimeMillis()
-        val rows = surahs.filter { it in 1..114 }.mapNotNull { surah ->
+        // The basmala recited before a surah whose file lacks it is taken from al-Fatihah,
+        // so that goes with it: recitation is then complete without a connection too.
+        val wanted = if (surahs.any(reciter::needsBasmalaBefore)) (surahs + 1).distinct() else surahs
+        val rows = wanted.filter { it in 1..114 }.mapNotNull { surah ->
             val existing = dao.get(reciterId, surah)
             when (existing?.state) {
                 DownloadState.DONE.ordinal -> if (reciters.isDownloaded(reciterId, surah)) null else existing.copy(state = 0, bytesDownloaded = 0)

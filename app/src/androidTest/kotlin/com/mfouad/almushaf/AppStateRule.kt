@@ -14,11 +14,11 @@ import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 
 /**
- * Puts the app in a known state before the activity starts: empty user data, chosen language
- * and theme, and onboarding either done or not.
+ * Puts the app in a known state before the activity starts: empty user data and the chosen
+ * language and theme, or ([firstRun]) nothing stored at all, as on a fresh install.
  */
 class AppStateRule(
-    private val onboardingDone: Boolean = true,
+    private val firstRun: Boolean = false,
     private val language: AppLanguage = AppLanguage.ENGLISH,
     private val theme: ThemeMode = ThemeMode.LIGHT,
     private val pageBackground: PageBackground = PageBackground.CREAM,
@@ -45,10 +45,12 @@ class AppStateRule(
             entryPoint.userDatabase().clearAllTables()
             val prefs = entryPoint.preferences()
             prefs.reset()
-            prefs.setLanguage(language)
-            prefs.setThemeMode(theme)
-            prefs.setPageBackground(pageBackground)
-            if (onboardingDone) prefs.setOnboardingDone()
+            if (!firstRun) {
+                prefs.setLanguage(language)
+                prefs.setThemeMode(theme)
+                prefs.setPageBackground(pageBackground)
+                prefs.setOnboardingDone()
+            }
         }
         // Before any activity exists AppCompat cannot reach the system's per-app language, so a
         // language left by an earlier run would win. Set it on the system service directly.

@@ -94,9 +94,7 @@ class SearchRepository @Inject constructor(
         withContext(io) {
             val trimmed = query.trim()
             val surahs = quran.surahs()
-            val reference = AyahKey.parse(toWesternDigits(trimmed))?.takeIf { key ->
-                surahs.getOrNull(key.surah - 1)?.let { key.ayah in 1..it.ayahCount } == true
-            }
+            val reference = SearchQuery.reference(toWesternDigits(trimmed), surahs, filter.surah)
             val terms = SearchQuery.terms(trimmed)
             if (terms.isEmpty()) return@withContext SearchResults(trimmed, 0, emptyList(), reference = reference)
             val rows: List<AyahEntity>

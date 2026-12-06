@@ -22,7 +22,7 @@
     <string name="search_clear_history">مسح</string>
     <string name="search_remove_recent">إزالة من عمليات البحث الأخيرة</string>
     <string name="search_empty_title">ابحث في القرآن كاملًا</string>
-    <string name="search_empty_body">اكتب كلمة دون تشكيل، أو اسم سورة، أو مرجعًا مثل ٢:٢٥٥.</string>
+    <string name="search_empty_body">اكتب كلمة دون تشكيل، أو اسم سورة، أو مرجعًا مثل ٢:٢٥٥ أو «البقرة ٢٥٥». وإذا اخترت سورة كفى رقم الآية وحده.</string>
     <string name="search_scope_quran">القرآن</string>
     <string name="search_scope_translations">الترجمات</string>
     <string name="search_scope_tafsir">التفاسير</string>

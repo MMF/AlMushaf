@@ -28,7 +28,19 @@ data class Reciter(
     val durationsMs: List<Long>,
     /** Asset path of the reciter's photograph, when one with a clear licence is bundled. */
     val image: String? = null,
+    /** Where the basmala (ayah 1) starts and ends in this reciter's al-Fatihah file; null when unknown. */
+    val basmalaFromMs: Long? = null,
+    val basmalaToMs: Long? = null,
+    /** Surahs whose file does not begin with the basmala although the surah does. */
+    val basmalaMissing: Set<Int> = emptySet(),
 ) {
+    /**
+     * True when the basmala has to be recited before [surah] because its file starts at ayah 1.
+     * Never for al-Fatihah, whose first ayah it is, nor for at-Tawbah, which has none.
+     */
+    fun needsBasmalaBefore(surah: Int): Boolean =
+        surah != 1 && surah != 9 && surah in basmalaMissing && basmalaFromMs != null && basmalaToMs != null
+
     fun url(surah: Int): String = urls[surah - 1]
     fun size(surah: Int): Long = sizes[surah - 1]
     val totalSize: Long get() = sizes.sum()
@@ -48,6 +60,9 @@ internal data class ReciterDto(
     val sizes: List<Long>,
     val durationsMs: List<Long>,
     val image: String? = null,
+    /** Start and end, in milliseconds, of the basmala in the al-Fatihah file. */
+    val basmala: List<Long>? = null,
+    val basmalaMissing: List<Int> = emptyList(),
 )
 
 /** The bundled catalogue of reciters, and where their files live on the device. */
@@ -76,6 +91,9 @@ class ReciterRepository @Inject constructor(
                     },
                     riwayah = it.riwayah, urls = it.urls, sizes = it.sizes, durationsMs = it.durationsMs,
                     image = it.image,
+                    basmalaFromMs = it.basmala?.takeIf { clip -> clip.size == 2 && clip[0] >= 0 && clip[0] < clip[1] }?.get(0),
+                    basmalaToMs = it.basmala?.takeIf { clip -> clip.size == 2 && clip[0] >= 0 && clip[0] < clip[1] }?.get(1),
+                    basmalaMissing = it.basmalaMissing.toSet(),
                 )
             }.let { all ->
                 // Only reciters whose every file has a pinned checksum are offered.

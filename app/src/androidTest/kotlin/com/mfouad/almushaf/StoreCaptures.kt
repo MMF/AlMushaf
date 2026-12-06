@@ -70,7 +70,7 @@ abstract class StoreCaptures(private val suffix: String) {
         rule.awaitTag("surah_1")
         shot("index")
 
-        rule.clickTag("nav_search")
+        rule.openSearch()
         rule.awaitTag("search_field")
         rule.onNodeWithTag("search_field").performTextInput("الصابرين")
         rule.waitUntil(TIMEOUT) { rule.exists("search_text_results") || rule.exists("search_results") }

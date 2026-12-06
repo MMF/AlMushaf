@@ -80,6 +80,12 @@ class SearchTest {
         assertThat(search.search("2:255").reference).isEqualTo(AyahKey(2, 255))
         assertThat(search.search("٢:٢٥٥").reference).isEqualTo(AyahKey(2, 255))
         assertThat(search.search("2:999").reference).isNull()
+        // By surah name and ayah number, and by number alone inside a chosen surah.
+        assertThat(search.search("البقرة ٢٥٥").reference).isEqualTo(AyahKey(2, 255))
+        assertThat(search.search("الكهف 10").reference).isEqualTo(AyahKey(18, 10))
+        assertThat(search.search("yusuf 4").reference).isEqualTo(AyahKey(12, 4))
+        assertThat(search.search("255", SearchFilter(surah = 2)).reference).isEqualTo(AyahKey(2, 255))
+        assertThat(search.search("255").reference).isNull()
         assertThat(search.search("البقرة").surahs.map { it.number }).contains(2)
         assertThat(search.search("yusuf").surahs.map { it.number }).contains(12)
     }

@@ -1,6 +1,6 @@
 # Privacy policy
 
-AlMushaf has no accounts, no advertising and no analytics. This policy describes exactly what the app keeps and what it sends. Last updated: 29 November 2026.
+AlMushaf has no accounts, no advertising and no analytics. This policy describes exactly what the app keeps and what it sends. Last updated: 6 December 2026.
 
 ## What we collect
 
@@ -12,7 +12,7 @@ Your last-read place, bookmarks, highlights, notes, khatmah and memorisation pla
 
 ## When the app uses the internet
 
-Only to download content you ask for: mushaf pages, tafsir, translations and recitation timings from GitHub (raw.githubusercontent.com), and recitation audio from quranicaudio.com. As with any download, those servers see your IP address and the file requested; their own privacy policies apply. The app sends them nothing else, and works offline once the content is on your device.
+Only to download content you ask for: mushaf pages, tafsir, translations and recitation timings from GitHub (raw.githubusercontent.com), recitation audio from quranicaudio.com and mp3quran.net, and the recording of a single word, when you ask to hear it, from Quran.com (audio.qurancdn.com). As with any download, those servers see your IP address and the file requested; their own privacy policies apply. The app sends them nothing else, and works offline once the content is on your device.
 
 ## Permissions
 

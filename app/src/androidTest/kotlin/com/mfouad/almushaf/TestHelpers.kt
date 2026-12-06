@@ -27,6 +27,13 @@ fun AppRule.clickTag(tag: String) {
 
 fun AppRule.exists(tag: String): Boolean = onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
 
+/** Opens Search: it is a tile of the Tools section of the bar. */
+fun AppRule.openSearch() {
+    clickTag("nav_tools")
+    clickTag("tool_search")
+    awaitTag("search_field")
+}
+
 /** Opens the reader from the home screen and waits for a page to be drawn. */
 fun AppRule.openReader(page: Int = 1) {
     clickTag("continue_reading")

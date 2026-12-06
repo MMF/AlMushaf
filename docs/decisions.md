@@ -2,7 +2,7 @@
 
 Decisions taken while the owner was away. Each can be revisited.
 
-1. **Application id `com.almushaf.app`** (confirmed by the owner). The code namespace stays `com.mfouad.almushaf`.
+1. **Application id `com.mfouad.almushaf`**, the same as the code namespace. It was `com.almushaf.app` until 2026-11-30, when Play Console refused it: that id belongs to another developer.
 2. **Toolchain: AGP 9.2.1, Kotlin 2.2.10, Gradle 9.4.1, KSP 2.3.4, compileSdk 37, targetSdk 36,
    minSdk 24.** The combination is already proven on this machine. Target 36 rather than 37
    because behaviour changes of API 37 have not been reviewed.
@@ -439,3 +439,74 @@ Decisions taken while the owner was away. Each can be revisited.
      Not yet redrawn: the ayah action sheet and word sheet, search, tafsir, plans, memorisation
      and onboarding beyond their new colours, icons and chips; loading skeletons; the index row
      growing into its page; the ayah highlight fading in; the celebration on finishing a wird.
+127. **Four more reciters, from mp3quran.net** (owner's request, 6 December 2026): Saad
+     al-Ghamdi, Maher al-Muaiqly (the source's "mujawwad" recording, the only one of his with
+     timings), Muhammad Ayyub and Muhammad al-Tablawi. The Quran.com audio API has none of
+     them. Their ids in the catalogue are the source's recitation id plus 1000. mp3quran.net
+     gives the time of each ayah but not of each word, so with these reciters the ayah being
+     recited is marked and the word is not. The audio stays on cdn.mp3quran.net and is pinned
+     by SHA-256 like the rest; the ayah timings are rewritten into the shape of the Quran.com
+     timings and served from `downloads/`. They have no portraits yet. Twelve other reciters
+     were looked at and left out: three for faulty timings (a missing or empty ayah), nine
+     because their files do not clearly open every surah with the basmala (see 128).
+     `tools/content-pipeline/mp3quran.py` holds the list.
+128. **A surah recited from its beginning opens with the basmala**, except at-Tawbah, and
+     al-Fatihah whose first ayah it is (owner's instruction, 6 December 2026). The Quran.com
+     surah files start at ayah 1 without it, so until now the app recited surahs without the
+     basmala. Now the reciter's own basmala, the first ayah of his al-Fatihah cut out of that
+     file, is played before the surah. It is played when a surah is started at ayah 1, when
+     recitation runs on into the next surah, when the listener moves to a surah's first ayah,
+     and each time a repeated passage that begins a surah starts again. It is not repeated
+     when ayah 1 alone is repeated, nor when stepping back to ayah 1 with "previous". The
+     catalogue says for each reciter which surah files lack it (`basmalaMissing`) and where it
+     is in his al-Fatihah (`basmala`); how that was established is in `docs/content-status.md`.
+     Downloading a surah that needs it downloads al-Fatihah too, so it also works offline; if
+     the basmala cannot be fetched, the surah is recited without it rather than not at all.
+     **Not on a Cast device**: the receiver cannot play part of a file.
+129. **Nothing is asked on a first run** (owner's instruction, 6 December 2026). After the
+     splash the app opens on Home, in Arabic, with the light theme and a white mushaf page.
+     The language, mushaf and reminder steps are gone, and with them the offer to download the
+     whole mushaf and to set a reminder at once; all of these are in Settings. The tour is no
+     longer shown by itself; it stays in Settings for whoever wants it. The theme no longer
+     follows the device unless "system" is chosen. This replaces decision 13 and the first-run
+     parts of decisions 42 and 122 (the welcome journey).
+130. **The bar's fourth section is Tools, not Search** (owner's instruction, 6 December 2026).
+     Tools is a grid of tiles, an icon on a medallion with its name beneath: Search,
+     Memorisation, Memorisation test, Recitations, Listening, Khatmah and Reading statistics.
+     Search and Recitations keep the bar and mark Tools as the section one is in.
+131. **Search finds an ayah by its number in a surah.** Besides "2:255", a surah's name with a
+     number ("البقرة ٢٥٥", "سورة الكهف آية ١٠", "Yusuf 4") is a reference, and so is a number
+     alone when the search is limited to one surah. `SearchQuery.reference`.
+132. **Listening** (Tools): from a surah and ayah to a surah and ayah, each ayah repeated a
+     chosen number of times and the whole passage a chosen number of times, with the reciter
+     last chosen anywhere in the app (changing him here changes the default). It plays as a
+     one-passage playlist. For this a repeated passage may now span surahs: the count of
+     passes survives the engine's own restarts (queue ran out, or the passage begins in a
+     surah no longer queued). A passage set earlier is dropped when something outside it is
+     played; before, playing another surah after a repeat could stop at once.
+133. **Memorisation test on the page** (Tools). One ayah, picked at random from the whole Quran
+     or from a chosen surah, is shown where it stands on its mushaf page and the rest of the
+     page is hidden. A touch on the page after what is shown uncovers the next ayah, a touch
+     before it the previous one; two buttons do the same, and the page follows onto the next
+     or previous page. Nothing is scored or stored. The page is drawn whole, narrower where
+     the screen is short, so the ayah is where it is in the mushaf.
+134. **A backup goes to a file or to Google Drive, and comes back from either.** Drive is
+     reached through the Google Drive app (the file is handed to it to upload; for restoring,
+     its picker is opened), with the account signed in there. The app itself has no Google
+     sign-in, no Drive API and no account, so the privacy policy stands. Where the Drive app
+     is missing the system's file chooser opens instead. Not checked on a device with Drive
+     signed in: the emulator has no account.
+135. **A long press on a word opens the word's own sheet** (owner's design, 6 December 2026),
+     in place of the "Ayah / Word" tabs. From the top: a brown header with the surah, ayah and
+     juz and the ayah's share, bookmark and note on white discs (a fourth disc opens the
+     ayah's other actions: highlight, copy, recite from here); the whole ayah on one line that
+     scrolls sideways only, the English meaning under each word, the pressed word marked and
+     any other selectable; a box of fixed height with the word and a "Hear the word" button,
+     and tabs Meaning, Morphology (root and its occurrences), Form (dictionary form, verb
+     pattern, pronunciation) and Parts; and, always in view, Tafsir (the tafsir panel as it
+     was) and "Listen to the ayah" (that ayah alone; the sheet stays open). A long press on an
+     ayah's number still opens the ayah's sheet directly.
+136. **Word audio** is streamed from Quran.com's word-by-word recordings,
+     `https://audio.qurancdn.com/wbw/SSS_AAA_WWW.mp3`. It is not stored and not pinned by
+     hash, unlike downloaded content. A recitation in progress gives way for the word and
+     resumes. The privacy texts name the address.

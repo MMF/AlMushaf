@@ -44,14 +44,14 @@
     <string name="about_morph_title">معاني الكلمات والتصريف</string>
     <string name="about_morph_body">معاني الكلمات: Quran.com. الجذور وصيغ الكلمات والوسوم النحوية: «المدوّنة القرآنية العربية» (corpus.quran.com) بمراجعة مشروع quran-morphology، برخصة GNU GPL.</string>
     <string name="about_audio_title">التلاوات والتفاسير والترجمات</string>
-    <string name="about_audio_body">التلاوات وتوقيتاتها والتفاسير والترجمات مقدَّمة من Quran.com (Quran Foundation) و quranicaudio.com، وحقوق كل عمل لمؤلفه أو ناشره.</string>
+    <string name="about_audio_body">التلاوات وتوقيتاتها والتفاسير والترجمات مقدَّمة من Quran.com (Quran Foundation) و quranicaudio.com و mp3quran.net، وحقوق كل عمل لمؤلفه أو ناشره.</string>
     <string name="settings_reminders">التنبيهات</string>
     <string name="settings_reminders_manage">الورد اليومي، سورة الكهف، مراجعة الحفظ</string>
     <string name="settings_learn">تعلّم</string>
     <string name="settings_tajweed">أحكام التجويد ودروسه</string>
     <string name="settings_backup">النسخ الاحتياطي</string>
-    <string name="settings_backup_hint">احفظ علاماتك وملاحظاتك وتظليلاتك وختماتك وخطة حفظك وتنبيهاتك في ملف، أو استعدها منه.</string>
-    <string name="settings_backup_export">نسخ احتياطي إلى ملف</string>
+    <string name="settings_backup_hint">احفظ علاماتك وملاحظاتك وتظليلاتك وختماتك وخطة حفظك وتنبيهاتك في ملف على الجهاز أو في Google Drive، واستعدها من أيهما.</string>
+    <string name="settings_backup_export">نسخ احتياطي</string>
     <string name="settings_backup_restore">استعادة</string>
     <string name="settings_backup_restore_confirm">سيحلّ محتوى النسخة الاحتياطية محل علاماتك وملاحظاتك وتظليلاتك وختماتك وخطة حفظك وتنبيهاتك الحالية.</string>
     <string name="settings_backup_saved">تم حفظ النسخة الاحتياطية</string>
@@ -83,13 +83,13 @@
     <string name="settings_about_group">حول التطبيق</string>
     <string name="settings_privacy">سياسة الخصوصية</string>
     <string name="settings_tajweed_colors">ألوان التجويد في عرض الآيات</string>
-    <string name="privacy_intro">لا يحتوي تطبيق المصحف على حسابات ولا إعلانات ولا أدوات تحليل. توضّح هذه السياسة بدقة ما يحتفظ به التطبيق وما يرسله. آخر تحديث: ٢٩ نوفمبر ٢٠٢٦.</string>
+    <string name="privacy_intro">لا يحتوي تطبيق المصحف على حسابات ولا إعلانات ولا أدوات تحليل. توضّح هذه السياسة بدقة ما يحتفظ به التطبيق وما يرسله. آخر تحديث: ٦ ديسمبر ٢٠٢٦.</string>
     <string name="privacy_collect_title">ما الذي نجمعه</string>
     <string name="privacy_collect_body">لا شيء. لا يتلقى القائمون على التطبيق أي معلومات عنك أو عن طريقة استخدامك له. لا حسابات، ولا معرّفات إعلانية، ولا تحليلات، ولا تقارير أعطال تُرسل إلينا.</string>
     <string name="privacy_device_title">ما يبقى على جهازك</string>
     <string name="privacy_device_body">موضع القراءة الأخير، والعلامات، والتظليل، والملاحظات، وخطط الختمة والحفظ، والتذكيرات، وسجل البحث، ومدة قراءتك في كل يوم، والإعدادات: كلها محفوظة على جهازك فقط. ولا تغادره إلا إذا صدّرت نسخة احتياطية بنفسك إلى مكان تختاره. حذف التطبيق أو مسح بياناته يحذفها.</string>
     <string name="privacy_network_title">متى يستخدم التطبيق الإنترنت</string>
-    <string name="privacy_network_body">فقط لتنزيل المحتوى الذي تطلبه: صفحات المصحف والتفاسير والترجمات وتوقيتات التلاوة من GitHub (raw.githubusercontent.com)، وملفات التلاوة الصوتية من quranicaudio.com. وكأي تنزيل، ترى تلك الخوادم عنوان IP الخاص بك والملف المطلوب، وتسري عليها سياسات الخصوصية الخاصة بها. لا يرسل التطبيق إليها شيئًا آخر، ويعمل دون اتصال بعد وجود المحتوى على جهازك.</string>
+    <string name="privacy_network_body">فقط لتنزيل المحتوى الذي تطلبه: صفحات المصحف والتفاسير والترجمات وتوقيتات التلاوة من GitHub (raw.githubusercontent.com)، وملفات التلاوة الصوتية من quranicaudio.com و mp3quran.net، وتسجيل نطق الكلمة الواحدة حين تطلب سماعها من Quran.com (audio.qurancdn.com). وكأي تنزيل، ترى تلك الخوادم عنوان IP الخاص بك والملف المطلوب، وتسري عليها سياسات الخصوصية الخاصة بها. لا يرسل التطبيق إليها شيئًا آخر، ويعمل دون اتصال بعد وجود المحتوى على جهازك.</string>
     <string name="privacy_permissions_title">الأذونات</string>
     <string name="privacy_permissions_body">الإشعارات: لعرض تذكيرات القراءة وأزرار التحكم أثناء تشغيل التلاوة. المنبّهات: لتصل التذكيرات في الوقت الذي تحدده. الإنترنت: للتنزيلات المذكورة أعلاه. لا يطلب التطبيق موقعك ولا جهات اتصالك ولا الميكروفون ولا الكاميرا ولا ملفاتك.</string>
     <string name="privacy_children_title">الأطفال</string>
@@ -104,4 +104,11 @@
     <string name="about_gloss_title">معاني الكلمات بالعربية</string>
     <string name="about_gloss_body">«السراج في بيان غريب القرآن» للدكتور محمد بن عبد العزيز الخضيري، كما نشره موقع موسوعة القرآن الكريم QuranEnc.com (اللغة العربية - معاني الكلمات). النص معروض كما هو دون تغيير، وهو يشرح الكلمات والعبارات الغريبة فقط، وعددها نحو ستة آلاف.</string>
     <string name="settings_tour">جولة في التطبيق</string>
+    <string name="settings_backup_where_to">النسخ الاحتياطي إلى</string>
+    <string name="settings_backup_where_from">الاستعادة من</string>
+    <string name="settings_backup_place_file">ملف</string>
+    <string name="settings_backup_place_file_hint">على هذا الجهاز أو أي مكان يعرضه منتقي الملفات</string>
+    <string name="settings_backup_place_drive">Google Drive</string>
+    <string name="settings_backup_place_drive_hint">عبر تطبيق Google Drive وبالحساب المسجَّل فيه</string>
+    <string name="settings_backup_no_drive">تطبيق Google Drive غير مثبت على هذا الجهاز. اختر مكانًا من القائمة.</string>
 </resources>

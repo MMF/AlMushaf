@@ -18,7 +18,7 @@
     <string name="search_clear_history">Clear</string>
     <string name="search_remove_recent">Remove from recent searches</string>
     <string name="search_empty_title">Search the whole Quran</string>
-    <string name="search_empty_body">Type a word without diacritics, a surah name, or a reference such as 2:255.</string>
+    <string name="search_empty_body">Type a word without diacritics, a surah name, or a reference such as 2:255 or “Al-Baqarah 255”. With a surah chosen, an ayah number alone is enough.</string>
     <string name="search_scope_quran">Quran</string>
     <string name="search_scope_translations">Translations</string>
     <string name="search_scope_tafsir">Tafsir</string>

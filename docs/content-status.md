@@ -13,7 +13,7 @@ What is in the app, what is not, and what needs the owner's confirmation before 
 | Word-by-word English meanings, transliteration | Quran.com API v4 | **Confirm** |
 | Morphology (root, lemma, tags) | quran-morphology, from the Quranic Arabic Corpus | **GPL: confirm it is compatible with how the app is distributed** |
 | Tajweed rule positions | Quran.com API v4 | **Confirm**; text itself not shipped |
-| Reciter catalogue (13 reciters) | Quran.com audio API | **Confirm** |
+| Reciter catalogue (17 reciters) | Quran.com audio API (13), mp3quran.net API (4) | **Confirm** |
 | Interface font | IBM Plex Sans Arabic | SIL OFL 1.1 |
 | Title font | Reem Kufi (variable), from the Google Fonts repository | SIL OFL 1.1; licence text in `content/licenses/ReemKufi-OFL.txt`. Reserved font name "Josefin Sans" is not used |
 
@@ -22,7 +22,7 @@ What is in the app, what is not, and what needs the owner's confirmation before 
 | Content | Source | Notes |
 |---|---|---|
 | Remaining 583 page fonts (about 199 MB) | `downloads/` in this repository | Each verified against a SHA-256 recorded at build time; **redistributing the KFGQPC fonts publicly makes confirming their licence more pressing** |
-| Recitations (surah MP3s) and timings | quranicaudio.com, Quran.com audio API | No checksums published; **recording rights per reciter to confirm** |
+| Recitations (surah MP3s) and timings | quranicaudio.com and the Quran.com audio API; cdn.mp3quran.net and the mp3quran.net API (ayah timings only) | No checksums published; **recording rights per reciter to confirm** |
 | Tafasir: al-Muyassar, as-Sa'di, Ibn Kathir, at-Tabari, al-Qurtubi, al-Baghawi, Ibn Kathir abridged (English) | Quran.com API v4 | No checksums; **rights per work to confirm** |
 | Translations: Saheeh International, Abdel Haleem, Pickthall, Yusuf Ali, Hilali and Khan, Taqi Usmani | Quran.com API v4 | No checksums; **several are under copyright: confirm permission per work** |
 
@@ -91,3 +91,24 @@ included: the plan is Quran recitation only. To use 7:117–119 instead, change 
 
 **Changed on 29 November 2026 at the owner's request:** al-A'raf is now 7:117–119, as in source 2
 (Majmu' Fatawa 6/368). The rest of the list is unchanged.
+
+## The basmala in the recitation files
+
+A surah recited from its beginning must open with the basmala (decision 128), so the pipeline
+records for each reciter which surah files contain it. This is what was found on 6 December
+2026 and how. **Nobody listened to the files**: the findings rest on the timings and on
+measuring where there is sound, and should be confirmed by ear before release.
+
+| Reciters | Finding | Evidence |
+|---|---|---|
+| Quran.com ids 2, 3, 4, 5, 6, 7, 9, 10, 12, 161, 168 | No file has the basmala | In every surah the first word of ayah 1 starts at the very beginning of the file (al-Ikhlas by al-Afasy is 13 seconds in all) |
+| Abdul Basit, mujawwad (1) | No file has the basmala | Up to 5 seconds pass before the first word, but that stretch is silence (ffmpeg `silencedetect`, first 14 seconds of each file) |
+| Yasser ad-Dussary (97) | Surahs 2 to 78 have it, 79 to 114 do not | About 3.1 s of recitation before ayah 1 in surahs 2 to 78, the length of his basmala in al-Fatihah (2.8 s); about 7.2 s where the isti'adha (3.7 s, as before at-Tawbah) comes first; nothing from surah 79 on. **Inferred, the least certain of these** |
+| mp3quran.net: al-Ghamdi, al-Muaiqly, Ayyub, at-Tablawi | Every file has it | At least 3.6 s of recitation before ayah 1 in every surah but at-Tawbah. For al-Muaiqly and Ayyub the at-Tawbah file has no opening at all, so the opening elsewhere is the basmala; for al-Ghamdi and at-Tablawi at-Tawbah opens with about 3.7 s (taken to be the isti'adha), so theirs is **inferred** |
+
+Left out for now: Ahmad al-Ajmi, Ali Jaber, Fares Abbad, Nasser al-Qatami, Idrees Abkar,
+Bandar Baleela, Khalid al-Jalil, Salah al-Budair and Salah Bukhatir (some or many of their
+files show little or nothing before ayah 1, or what is there cannot be told from an
+isti'adha alone); Abdullah Basfar, Abdullah al-Juhani and Ali al-Hudhaify (faulty timings).
+Listening to the first seconds of each file, or running speech recognition over them, would
+settle these and allow more of them in.

@@ -373,6 +373,9 @@ class ReaderViewModel @Inject constructor(
 
     // ---- recitation
 
+    /** Recites one ayah and stops; the sheet it was asked from stays open. */
+    fun playAyah(key: AyahKey) = engine.play(key, repeat = RepeatSettings(rangeStart = key, rangeEnd = key))
+
     fun playFrom(key: AyahKey) {
         engine.play(key, repeat = RepeatSettings())
         clearSelection()

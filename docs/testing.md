@@ -6,10 +6,10 @@
 | `core/database` (device) | migration | User database 1 to 2, 2 to 3 and 1 to 3 with data preserved, validated against Room's exported schemas |
 | `core/data` (device) | integration | Bundled Quran database (counts, divisions, word alignment); all 604 page layouts; reading position and history; bookmarks, notes, highlights; font download with checksum acceptance and rejection; search (text, exact phrase, filters, root, lemma, references, history); word tools; tafsir library against a mock server; khatmah; memorisation and quiz; backup and restore; tajweed spans |
 | `core/mushaf` (device) | integration | Page measuring (flush lines, right-to-left order, centring, spacing, hit-testing, fallback font) and drawing |
-| `core/audio` (device) | integration | Timing parsing and lookup; download worker (queue, resume by range, timings stored); reciter catalogue |
+| `core/audio` (device) | integration | Timing parsing and lookup; download worker (queue, resume by range, timings stored); reciter catalogue, including where the basmala must be recited |
 | `core/reminders` (device) | integration | Scheduling, rescheduling after ring and reboot, enable/disable, Friday rule |
-| `app` (device) | Compose UI | Onboarding; reader paging, chrome, ayah actions, notes, list mode, resume; index and jump; search; recitations list; tafsir, word tools, root search, library; khatmah; memorisation review; reminders; memorisation mode; tajweed; backup controls |
-| `app` (device) | screenshot | Reader, reader chrome, index (English light, Arabic dark), onboarding compared with references; other screens recorded |
+| `app` (device) | Compose UI | First run (opens on Home, nothing asked); reader paging, chrome, ayah actions, notes, list mode, resume; index and jump; search; recitations list; tafsir, word tools, root search, library; khatmah; memorisation review; reminders; memorisation mode; tajweed; backup controls |
+| `app` (device) | screenshot | Reader, reader chrome, index (English light, Arabic dark) compared with references; other screens recorded |
 
 Run:
 
@@ -72,6 +72,15 @@ migrations: they are replaced, not migrated.
 ## Manual checklist: things automated tests cannot judge
 
 Run these on a real phone (and a real TV for Cast) before a release.
+
+### The basmala in recitation (decision 128)
+- [ ] Play al-Baqarah from ayah 1 with al-Minshawi: the basmala is heard first, in his voice, then "الم" with no gap or click.
+- [ ] Let a short surah run into the next (al-Falaq into an-Nas): the basmala is heard between them, once.
+- [ ] Play at-Tawbah from ayah 1, and let al-Anfal run into it: no basmala. Play al-Fatihah: the basmala once, as its first ayah.
+- [ ] Play from the middle of a surah: no basmala. Repeat ayah 1 three times: the basmala once, before the first.
+- [ ] Yasser ad-Dussary: al-Baqarah and an-Naba open with the basmala once (it is in his files), and so do an-Nazi'at and an-Nas (added by the app). **If any surah has it twice or not at all, correct `QDC_BASMALA_IN_FILE` in the pipeline.**
+- [ ] Saad al-Ghamdi, Maher al-Muaiqly, Muhammad Ayyub, Muhammad al-Tablawi: several surahs each open with the basmala, once; the ayah (not the word) is marked as it is recited.
+- [ ] Download one surah of a Quran.com reciter, go offline and play it: the basmala is still heard (al-Fatihah was downloaded with it).
 
 ### Page curl
 - [ ] Drag a page slowly: the paper bends under the finger, the back is darker, a soft shadow follows the fold.

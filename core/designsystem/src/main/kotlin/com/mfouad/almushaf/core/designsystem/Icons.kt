@@ -24,6 +24,12 @@ import androidx.compose.ui.util.lerp
  *
  * Icons whose shape has a direction are marked to mirror in right-to-left layouts.
  */
+private const val TOOLS_TILES =
+    "M5.5 4.5 h4 a1 1 0 0 1 1 1 v4 a1 1 0 0 1 -1 1 h-4 a1 1 0 0 1 -1 -1 v-4 a1 1 0 0 1 1 -1 z " +
+        "M14.5 4.5 h4 a1 1 0 0 1 1 1 v4 a1 1 0 0 1 -1 1 h-4 a1 1 0 0 1 -1 -1 v-4 a1 1 0 0 1 1 -1 z " +
+        "M5.5 13.5 h4 a1 1 0 0 1 1 1 v4 a1 1 0 0 1 -1 1 h-4 a1 1 0 0 1 -1 -1 v-4 a1 1 0 0 1 1 -1 z"
+private const val TOOLS_DIAMOND = "M16.5 12.9 l3.6 3.6 -3.6 3.6 -3.6 -3.6 z"
+
 object AppIcons {
     // Navigation.
     /** A house with an arched door. */
@@ -67,6 +73,11 @@ object AppIcons {
         fills = listOf("M15 5 a2 2 0 1 0 0 4 a2 2 0 0 0 0 -4 z M9 10 a2 2 0 1 0 0 4 a2 2 0 0 0 0 -4 z M16 15 a2 2 0 1 0 0 4 a2 2 0 0 0 0 -4 z"),
     )
     val Search: ImageVector by icon("Search", "M11 4.5 a6.5 6.5 0 1 0 0 13 a6.5 6.5 0 0 0 0 -13 z", "M20 20 l-4.3 -4.3")
+
+    /** Four tiles, the last one turned into a diamond: the tools. */
+    val Tools: ImageVector by icon("Tools", TOOLS_TILES, TOOLS_DIAMOND)
+
+    val ToolsFilled: ImageVector by icon("ToolsFilled", TOOLS_TILES, TOOLS_DIAMOND, fills = listOf(TOOLS_TILES, TOOLS_DIAMOND))
 
     /** Three sliders. */
     val Settings: ImageVector by icon(

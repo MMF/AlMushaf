@@ -45,6 +45,36 @@ class SearchQueryTest {
         assertThat(SearchQuery.match("  \" * ")).isNull()
     }
 
+    @Test fun findsAnAyahByNumbersBySurahNameOrWithinAChosenSurah() {
+        fun surah(n: Int, ar: String, latin: String, ayat: Int) =
+            Surah(n, ar, latin, latin, RevelationPlace.MAKKAH, n, ayat, hasBasmala = n != 1, firstAyahId = 1)
+        val surahs = listOf(
+            surah(1, "الفاتحة", "Al-Fatihah", 7), surah(2, "البقرة", "Al-Baqarah", 286),
+            surah(3, "آل عمران", "Ali 'Imran", 200), surah(4, "النساء", "An-Nisa", 176),
+        )
+        fun ref(q: String, within: Int = 0) = SearchQuery.reference(q, surahs, within)
+        assertThat(ref("2:255")).isEqualTo(AyahKey(2, 255))
+        assertThat(ref("2:999")).isNull()
+        // A surah's name and an ayah number, however it is phrased.
+        assertThat(ref("البقرة 255")).isEqualTo(AyahKey(2, 255))
+        assertThat(ref("بقرة 255")).isEqualTo(AyahKey(2, 255))
+        assertThat(ref("سورة البقرة آية 255")).isEqualTo(AyahKey(2, 255))
+        assertThat(ref("255 البقرة")).isEqualTo(AyahKey(2, 255))
+        assertThat(ref("آل عمران 7")).isEqualTo(AyahKey(3, 7))
+        assertThat(ref("baqarah 255")).isEqualTo(AyahKey(2, 255))
+        assertThat(ref("Al-Baqarah 255")).isEqualTo(AyahKey(2, 255))
+        assertThat(ref("surah an-nisa verse 3")).isEqualTo(AyahKey(4, 3))
+        // Not an ayah of that surah, not a surah, or not a reference at all.
+        assertThat(ref("الفاتحة 8")).isNull()
+        assertThat(ref("الكهف 10")).isNull()
+        assertThat(ref("البقرة")).isNull()
+        assertThat(ref("البقرة 2 255")).isNull()
+        // A number alone means an ayah only when the search is limited to one surah.
+        assertThat(ref("255")).isNull()
+        assertThat(ref("255", within = 2)).isEqualTo(AyahKey(2, 255))
+        assertThat(ref("300", within = 2)).isNull()
+    }
+
     @Test fun highlightsUthmaniSpellingForEverydayQuery() {
         // The page shows الصلوة / العلمين where people type الصلاة / العالمين.
         val words = listOf("وَأَقِيمُواْ", "ٱلصَّلَوٰةَ", "رَبِّ", "ٱلۡعَٰلَمِينَ")

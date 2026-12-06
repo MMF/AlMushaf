@@ -12,6 +12,8 @@ import time
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+import mp3quran  # noqa: E402
 CACHE = ROOT / "sources"
 # Files the app downloads on demand live in the repository itself, under downloads/.
 PAGE_FONTS = ROOT.parent.parent / "downloads/mushaf/hafs_madinah_1422"
@@ -80,6 +82,9 @@ def main() -> None:
     get(f"{AUDIO}/reciters?locale=ar", CACHE / "qdc/audio/reciters_ar.json")
     for r in json.loads((CACHE / "qdc/audio/reciters_en.json").read_text())["reciters"]:
         jobs.append((f"{AUDIO}/reciters/{r['id']}/audio_files", CACHE / f"qdc/audio/files_{r['id']}.json"))
+    # More reciters, from mp3quran.net: its reciter list and the recitations that have ayah timings.
+    jobs.append((f"{mp3quran.API}/reciters?language=ar", mp3quran.CACHE / "reciters_ar.json"))
+    jobs.append((f"{mp3quran.API}/ayat_timing/reads", mp3quran.CACHE / "reads.json"))
     done = 0
     with cf.ThreadPoolExecutor(max_workers=6) as ex:
         futs = [ex.submit(get, u, d) for u, d in jobs]
