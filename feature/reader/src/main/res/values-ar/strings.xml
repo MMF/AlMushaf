@@ -25,6 +25,7 @@
     <string name="reader_bg_cream">كريمي</string>
     <string name="reader_bg_sepia">بني فاتح</string>
     <string name="reader_bg_green">أخضر</string>
+    <string name="reader_bg_blue">أزرق فاتح</string>
     <string name="reader_bg_dark">داكن</string>
     <string name="reader_bg_black">أسود</string>
     <string name="reader_action_play">استماع</string>

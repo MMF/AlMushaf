@@ -13,10 +13,14 @@ object Defaults {
     const val LEGACY_RECITER = 7
 }
 
-enum class ThemeMode { SYSTEM, LIGHT, SEPIA, DARK }
+/**
+ * The app's colour theme. LIGHT is the brown one. SYSTEM and SEPIA are no longer offered; a
+ * stored choice of either is read as LIGHT. New values go at the end: the choice is stored by name.
+ */
+enum class ThemeMode { SYSTEM, LIGHT, SEPIA, DARK, GREEN, BLUE }
 
-/** Background of the mushaf page; independent of the app theme. */
-enum class PageBackground { SYSTEM, WHITE, CREAM, SEPIA, GREEN, DARK, BLACK }
+/** Background of the mushaf page; independent of the app theme. New values go at the end: the choice is stored by name. */
+enum class PageBackground { SYSTEM, WHITE, CREAM, SEPIA, GREEN, DARK, BLACK, BLUE }
 
 enum class ReaderMode { PAGE, LIST }
 
@@ -24,7 +28,7 @@ enum class ReaderMode { PAGE, LIST }
 enum class PageTurnStyle { CURL, SLIDE, NONE }
 
 data class UserPreferences(
-    /** The first launch has happened. There are no first-run screens: the app opens on Home. */
+    /** The first-run setup has been finished (or skipped by an install from before it existed). */
     val onboardingDone: Boolean = false,
     val language: AppLanguage? = null,
     /** Light until the user chooses otherwise, whatever the device is set to. */
@@ -81,9 +85,9 @@ data class UserPreferences(
     fun themeAt(minuteOfDay: Int): ThemeMode = when {
         !nightSchedule -> themeMode
         NightSchedule.isNight(minuteOfDay, nightStartMinutes, nightEndMinutes) -> ThemeMode.DARK
-        // By day the schedule shows the chosen light theme (sepia stays sepia).
-        themeMode == ThemeMode.SEPIA -> ThemeMode.SEPIA
-        else -> ThemeMode.LIGHT
+        // By day the schedule shows the chosen light theme (green stays green, and so on).
+        themeMode == ThemeMode.DARK || themeMode == ThemeMode.SYSTEM -> ThemeMode.LIGHT
+        else -> themeMode
     }
 }
 

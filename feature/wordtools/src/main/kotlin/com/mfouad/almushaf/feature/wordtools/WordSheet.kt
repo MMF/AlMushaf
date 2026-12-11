@@ -95,7 +95,6 @@ class WordSheetActions(
     val onBookmark: () -> Unit,
     val onNote: () -> Unit,
     val onTafsir: () -> Unit,
-    val onListen: () -> Unit,
 )
 
 /**
@@ -119,6 +118,7 @@ fun WordSheet(
     onDismiss: () -> Unit,
     onOpenAyah: (surah: Int, ayah: Int) -> Unit,
     onSearchRoot: (String) -> Unit,
+    onListenRepeat: (surah: Int, ayah: Int) -> Unit,
     viewModel: WordViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -146,7 +146,10 @@ fun WordSheet(
         dragHandle = null,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().testTag("word_sheet")) {
-            Header(state, actions)
+            Header(state, actions, onClose = {
+                viewModel.stopSpeaking()
+                onDismiss()
+            })
             AyahWords(state, quranFont, onSelect = viewModel::select)
             WordBox(state, quranFont, onSpeak = viewModel::speak, onOpenAyah = onOpenAyah, onSearchRoot = onSearchRoot)
             Row(
@@ -158,7 +161,10 @@ fun WordSheet(
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.word_tafsir), style = MaterialTheme.typography.titleSmall, maxLines = 1)
                 }
-                Button(onClick = actions.onListen, modifier = Modifier.weight(1f).heightIn(min = 52.dp).testTag("action_play")) {
+                Button(onClick = {
+                    viewModel.stopSpeaking()
+                    state.key?.let { onListenRepeat(it.surah, it.ayah) }
+                }, modifier = Modifier.weight(1f).heightIn(min = 52.dp).testTag("action_play")) {
                     Icon(AppIcons.Play, null, Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.word_listen_ayah), style = MaterialTheme.typography.titleSmall, maxLines = 1)
@@ -170,7 +176,7 @@ fun WordSheet(
 
 /** The brown field at the top: where the ayah is, and what can be done with it. */
 @Composable
-private fun Header(state: WordUiState, actions: WordSheetActions) {
+private fun Header(state: WordUiState, actions: WordSheetActions, onClose: () -> Unit) {
     val surah = state.key?.let { state.surahs.getOrNull(it.surah - 1) }
     SheetHeader(
         title = surah?.let { stringResource(DesignR.string.common_surah_name, it.displayName()) }.orEmpty(),
@@ -187,6 +193,8 @@ private fun Header(state: WordUiState, actions: WordSheetActions) {
             "action_bookmark", marked = actions.bookmarked, onClick = actions.onBookmark,
         )
         SheetHeaderAction(AppIcons.Note, stringResource(R.string.word_note), "action_note", marked = actions.hasNote, onClick = actions.onNote)
+        // Last, so on the far left in Arabic: beside the note, away from the title.
+        SheetHeaderAction(AppIcons.Close, stringResource(DesignR.string.common_close), "action_close", onClick = onClose)
     }
 }
 
@@ -195,6 +203,14 @@ private fun Header(state: WordUiState, actions: WordSheetActions) {
 private fun AyahWords(state: WordUiState, quranFont: FontFamily, onSelect: (Int) -> Unit) {
     val colors = AppTheme.colors
     val listState = rememberLazyListState()
+    // Every word gets the room of the tallest possible one (the word, the gloss mark and a
+    // two-line meaning). Sized by its content, the strip took the height of whichever words were
+    // in view, so swiping along the ayah made the sheet, and its header, rise and fall.
+    val meaningStyle = MaterialTheme.typography.bodySmall
+    val wordHeight = with(androidx.compose.ui.platform.LocalDensity.current) {
+        val meaningLine = if (meaningStyle.lineHeight.isSp) meaningStyle.lineHeight else meaningStyle.fontSize * 1.4f
+        48.sp.toDp() + 7.dp + meaningLine.toDp() * 2 + 8.dp
+    }
     LaunchedEffect(state.ayahId, state.selected) {
         if (state.selected > 0) listState.animateScrollToItem((state.selected - 2).coerceAtLeast(0))
     }
@@ -227,6 +243,7 @@ private fun AyahWords(state: WordUiState, quranFont: FontFamily, onSelect: (Int)
                             .background(field)
                             .clickable(role = Role.Button) { onSelect(position) }
                             .semantics { selected = chosen }
+                            .height(wordHeight)
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                             .testTag("sheet_word_$position"),
                     ) {

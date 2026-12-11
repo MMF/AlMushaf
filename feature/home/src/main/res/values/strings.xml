@@ -28,6 +28,7 @@
     <string name="home_memorize_clear">Nothing due for review today</string>
     <string name="home_memorize_due">%1$s passages to review today</string>
     <string name="home_daily_ayah">Ayah of the day</string>
+    <string name="home_share_ayah">Share the ayah</string>
     <string name="home_khatmah_pages">%1$s of %2$s pages</string>
     <plurals name="home_khatmah_days_left">
         <item quantity="one">%1$s day left</item>

@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -168,10 +170,21 @@ fun HomeScreen(
         }
         daily?.let { d ->
             item(key = "daily_ayah") {
+                val shareContext = androidx.compose.ui.platform.LocalContext.current
+                val shareScope = androidx.compose.runtime.rememberCoroutineScope()
+                val chooser = stringResource(R.string.home_share_ayah)
                 DailyAyahCard(
                     ayah = d,
                     font = remember { FontFamily(viewModel.quranTypeface) },
                     onClick = { onOpenAyah(d.key.surah, d.key.ayah) },
+                    onShare = {
+                        shareScope.launch {
+                            val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+                                .setType("text/plain")
+                                .putExtra(android.content.Intent.EXTRA_TEXT, viewModel.shareText(d))
+                            shareContext.startActivity(android.content.Intent.createChooser(send, chooser))
+                        }
+                    },
                     modifier = Modifier.padding(horizontal = spacing.gutter).padding(top = spacing.xl).staggeredEnter(stagger, 3),
                 )
             }
@@ -515,7 +528,7 @@ private fun QuickTile(action: QuickAction, badge: Int?, state: String?, modifier
 
 /** Today's ayah inside a thin illuminated border. The border is the only ornament; the text sits on a plain surface. */
 @Composable
-private fun DailyAyahCard(ayah: DailyAyahUi, font: FontFamily, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun DailyAyahCard(ayah: DailyAyahUi, font: FontFamily, onClick: () -> Unit, onShare: () -> Unit, modifier: Modifier = Modifier) {
     val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
@@ -546,6 +559,11 @@ private fun DailyAyahCard(ayah: DailyAyahUi, font: FontFamily, onClick: () -> Un
                 color = AppTheme.colors.textSecondary,
                 textAlign = TextAlign.Center,
             )
+            TextButton(onClick = onShare, modifier = Modifier.padding(top = 6.dp).testTag("daily_ayah_share")) {
+                Icon(AppIcons.Share, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.home_share_ayah))
+            }
         }
     }
 }

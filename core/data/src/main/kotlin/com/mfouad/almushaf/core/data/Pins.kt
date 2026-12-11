@@ -56,7 +56,7 @@ data class LibraryPins(
     /** Work id -> SHA-256 of each surah's file, index = surah - 1. */
     val works: Map<String, List<String>>,
 ) {
-    fun url(workId: String, surah: Int): String = "$baseUrl/$workId/${"%03d".format(surah)}.json.gz"
+    fun url(workId: String, surah: Int): String = "$baseUrl/$workId/${"%03d".format(java.util.Locale.ROOT, surah)}.json.gz"
     fun sha256(workId: String, surah: Int): String? = works[workId]?.getOrNull(surah - 1)
 }
 

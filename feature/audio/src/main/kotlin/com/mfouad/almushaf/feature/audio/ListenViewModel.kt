@@ -2,6 +2,7 @@ package com.mfouad.almushaf.feature.audio
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.mfouad.almushaf.core.audio.PlaylistPlayer
 import com.mfouad.almushaf.core.audio.Reciter
 import com.mfouad.almushaf.core.audio.ReciterRepository
@@ -42,6 +43,7 @@ data class ListenState(
 
 @HiltViewModel
 class ListenViewModel @Inject constructor(
+    savedStateHandle: androidx.lifecycle.SavedStateHandle,
     private val quran: QuranRepository,
     private val reciterRepository: ReciterRepository,
     private val preferences: UserPreferencesStore,
@@ -50,21 +52,25 @@ class ListenViewModel @Inject constructor(
     private val _state = MutableStateFlow(ListenState())
     val state: StateFlow<ListenState> = _state.asStateFlow()
 
+    private val route = savedStateHandle.toRoute<ListenRoute>()
+
     init {
         viewModelScope.launch {
             val surahs = quran.surahs()
             val reciters = reciterRepository.reciters()
             val prefs = preferences.preferences.first()
-            // Starts where listening last was, to the end of that surah.
-            val surah = surahs.getOrNull(prefs.lastListenedSurah - 1) ?: surahs.first()
-            val ayah = prefs.lastListenedAyah.coerceIn(1, surah.ayahCount)
+            // Opened from an ayah (the word sheet): that ayah alone, ready to repeat.
+            val asked = surahs.getOrNull(route.surah - 1)?.takeIf { route.ayah in 1..it.ayahCount }
+            // Otherwise it starts where listening last was, to the end of that surah.
+            val surah = asked ?: surahs.getOrNull(prefs.lastListenedSurah - 1) ?: surahs.first()
+            val ayah = if (asked != null) route.ayah else prefs.lastListenedAyah.coerceIn(1, surah.ayahCount)
             _state.value = ListenState(
                 surahs = surahs,
                 reciters = reciters,
                 // The reciter last chosen, here or anywhere else in the app.
                 reciter = reciterRepository.reciterOrDefault(prefs.reciterId),
                 from = AyahKey(surah.number, ayah),
-                to = AyahKey(surah.number, surah.ayahCount),
+                to = AyahKey(surah.number, if (asked != null) ayah else surah.ayahCount),
             )
         }
     }

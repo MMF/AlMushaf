@@ -19,6 +19,7 @@ abstract class QuranDatabase : RoomDatabase() {
     companion object {
         const val VERSION = 4
         const val ASSET = "content/quran.db"
-        const val FILE = "quran.db"
+        // Prefixed: this app installs over an older one with the same package, whose files must never be mistaken for its own.
+        const val FILE = "almushaf_quran.db"
     }
 }

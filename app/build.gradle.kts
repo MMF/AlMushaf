@@ -11,9 +11,11 @@ android {
     namespace = "com.mfouad.almushaf"
 
     defaultConfig {
-        applicationId = "com.mfouad.almushaf"
-        versionCode = 3
-        versionName = "0.2.0"
+        // The Play listing this app updates: the id of the old Xamarin app (versionCode 4), with
+        // its capitals. The code keeps its own namespace and packages.
+        applicationId = "com.Quran.Tajweed"
+        versionCode = 5
+        versionName = "5.0"
     }
 
     androidResources {
@@ -21,13 +23,18 @@ android {
         generateLocaleConfig = true
     }
 
-    // Release signing: put keystore.properties (ignored by git) in the project root with
-    // storeFile, storePassword, keyAlias and keyPassword. Without it the release build is signed
-    // with the debug key, which is fine for testing but cannot be uploaded to a store.
+    // Release signing with the Play upload key (keystore/upload.keystore). Its alias and passwords
+    // are read from keystore.properties in the project root (storeFile, storePassword, keyAlias,
+    // keyPassword); both the keystore folder and that file are ignored by git, and no password
+    // is written in this file. Without a complete keystore.properties the release APK is signed
+    // with the debug key for testing, and the Play bundle refuses to build (see below).
     val keystoreFile = rootProject.file("keystore.properties")
     val keystore = Properties().apply { if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) } }
+    val uploadKeyReady = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+        .all { !keystore.getProperty(it).isNullOrBlank() } &&
+        rootProject.file(keystore.getProperty("storeFile")).isFile
     signingConfigs {
-        if (keystoreFile.exists()) {
+        if (uploadKeyReady) {
             create("release") {
                 storeFile = rootProject.file(keystore.getProperty("storeFile"))
                 storePassword = keystore.getProperty("storePassword")
@@ -39,11 +46,24 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName(if (keystoreFile.exists()) "release" else "debug")
+            signingConfig = signingConfigs.getByName(if (uploadKeyReady) "release" else "debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+    }
+}
+
+// A bundle for Play must carry the upload key: never let one be built with the debug key.
+// Checked when the task graph is ready, before anything runs: the bundle is packaged and
+// signed by tasks that run before bundleRelease itself.
+val uploadKeyConfigured = android.signingConfigs.findByName("release") != null
+gradle.taskGraph.whenReady {
+    if (!uploadKeyConfigured && allTasks.any { it.project == project && it.name.startsWith("bundle") && it.name.contains("Release") }) {
+        throw GradleException(
+            "keystore.properties is missing or incomplete: fill in storePassword and keyPassword " +
+                "for keystore/upload.keystore before building the Play bundle.",
+        )
     }
 }
 

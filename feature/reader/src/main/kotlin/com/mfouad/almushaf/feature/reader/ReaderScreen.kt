@@ -1,5 +1,7 @@
 package com.mfouad.almushaf.feature.reader
 
+import com.mfouad.almushaf.core.mushaf.pageBorder
+
 import android.app.Activity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -157,7 +159,12 @@ fun ReaderScreen(
     }
     LaunchedEffect(currentPage, chromeVisible, state.selected, prefs.readerMode, tafsirSurah) { viewModel.readingActivity(currentPage) }
 
-    ReaderWindowEffects(chromeVisible = chromeVisible, pageIsDark = palette.isDark, appIsDark = appDark, keepScreenOn = prefs.keepScreenOn)
+    // A sheet is its own window, which shows the system bars. Hiding them in the reader at the
+    // same time makes the two windows fight over the status bar: it flickers, and the sheet
+    // re-measures and jumps with every flip. So while a sheet is up the bars stay shown.
+    val sheetOpen = showAppearance || state.selected != null || (tafsirKey != null && !tafsirAsPane) ||
+        shareSurah > 0 || tajweedRule >= 0
+    ReaderWindowEffects(chromeVisible = chromeVisible, barsVisible = chromeVisible || sheetOpen, pageIsDark = palette.isDark, appIsDark = appDark, keepScreenOn = prefs.keepScreenOn)
 
     // Opened to resume reading, the reader grows out of the page miniature on the home screen.
     val shared = if (viewModel.resumes) Modifier.sharedSurface(SharedKeys.READER_PAGE) else Modifier
@@ -358,11 +365,6 @@ fun ReaderScreen(
                     onTafsir = {
                         tafsirSurah = selected.key.surah
                         tafsirAyah = selected.key.ayah
-                        viewModel.clearSelection()
-                    },
-                    // The sheet makes way for the mushaf and the player.
-                    onListen = {
-                        viewModel.playAyah(selected.key)
                         viewModel.clearSelection()
                     },
                     onDismiss = viewModel::clearSelection,
@@ -584,7 +586,7 @@ private fun PagedMushaf(
                 modifier = modifier.testTag("mushaf_pager"),
             ) { index ->
                 Screen(index) { dir ->
-                    scope.launch { turnState.animateTurn(dir, animate = curl) }
+                    scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { turnState.animateTurn(dir, animate = curl) }
                 }
             }
         }
@@ -691,14 +693,14 @@ private fun MushafPageItem(
 
 /** Immersive system bars, bar icon colours that suit the page, and keep-screen-on. */
 @Composable
-private fun ReaderWindowEffects(chromeVisible: Boolean, pageIsDark: Boolean, appIsDark: Boolean, keepScreenOn: Boolean) {
+private fun ReaderWindowEffects(chromeVisible: Boolean, barsVisible: Boolean, pageIsDark: Boolean, appIsDark: Boolean, keepScreenOn: Boolean) {
     val view = LocalView.current
     val window = (view.context as? Activity)?.window
-    DisposableEffect(chromeVisible, pageIsDark, window) {
+    DisposableEffect(chromeVisible, barsVisible, pageIsDark, window) {
         if (window != null) {
             val controller = WindowCompat.getInsetsController(window, view)
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            if (chromeVisible) {
+            if (barsVisible) {
                 controller.show(WindowInsetsCompat.Type.systemBars())
             } else {
                 controller.hide(WindowInsetsCompat.Type.systemBars())
@@ -736,6 +738,5 @@ class WordSheetRequest(
     val onBookmark: () -> Unit,
     val onNote: () -> Unit,
     val onTafsir: () -> Unit,
-    val onListen: () -> Unit,
     val onDismiss: () -> Unit,
 )

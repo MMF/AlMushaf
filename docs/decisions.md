@@ -2,10 +2,11 @@
 
 Decisions taken while the owner was away. Each can be revisited.
 
-1. **Application id `com.mfouad.almushaf`**, the same as the code namespace. It was `com.almushaf.app` until 2026-11-30, when Play Console refused it: that id belongs to another developer.
+1. **Application id `com.Quran.Tajweed`** (since 2026-12-11, version 5.0, versionCode 5): the app ships as an update of the owner's existing Play app, an old Xamarin build (versionCode 4). The code namespace and packages stay `com.mfouad.almushaf`. It was `com.mfouad.almushaf` before that, and `com.almushaf.app` until 2026-11-30, when Play Console refused it: that id belongs to another developer. Signed with the existing Play upload key (`keystore/upload.keystore`, alias `upload`).
 2. **Toolchain: AGP 9.2.1, Kotlin 2.2.10, Gradle 9.4.1, KSP 2.3.4, compileSdk 37, targetSdk 36,
    minSdk 24.** The combination is already proven on this machine. Target 36 rather than 37
-   because behaviour changes of API 37 have not been reviewed.
+   because behaviour changes of API 37 have not been reviewed. compileSdk 36 was tried on
+   2026-12-11 at the owner's request: Compose 1.12 requires 37, so compileSdk stays 37.
 3. **Page-accurate rendering with the 604 KFGQPC page fonts**, drawn on a canvas from per-word
    glyph codes. Identical to print, every word addressable. Fonts total 208 MB, so three are
    bundled and the rest download on demand (see 4).

@@ -87,6 +87,12 @@ class HomeViewModel @Inject constructor(
     val surahNameTypeface: Typeface = typefaces.surahNames
     val quranTypeface: Typeface = typefaces.unicodeHafs
 
+    /** Today's ayah as other apps get it: the standard Uthmani text in ornate brackets, with its place. */
+    suspend fun shareText(ayah: DailyAyahUi): String {
+        val text = quran.shareText(ayah.key) ?: ayah.text
+        return "﴿$text﴾ [${ayah.surah?.nameArabic.orEmpty()}: ${ayah.key.ayah}]"
+    }
+
     /** The reference changes with the calendar day; the text always comes from the Quran database. */
     val dailyAyah: StateFlow<DailyAyahUi?> = flow {
         val key = DailyAyah.forDay(LocalDate.now().toEpochDay())

@@ -28,6 +28,7 @@
     <string name="home_memorize_clear">لا مراجعة مطلوبة اليوم</string>
     <string name="home_memorize_due">%1$s مقاطع للمراجعة اليوم</string>
     <string name="home_daily_ayah">آية اليوم</string>
+    <string name="home_share_ayah">مشاركة الآية</string>
     <string name="home_khatmah_pages">%1$s من %2$s صفحة</string>
     <plurals name="home_khatmah_days_left">
         <item quantity="zero">انتهت المدة</item>

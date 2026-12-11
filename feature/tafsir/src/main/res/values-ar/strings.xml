@@ -21,4 +21,7 @@
     <string name="library_megabytes">%1$s٫%2$s م.ب</string>
     <string name="library_download">تحميل</string>
     <string name="library_cancel">إلغاء التحميل</string>
+    <string name="tafsir_listen">استماع</string>
+    <string name="tafsir_stop_listening">إيقاف</string>
+    <string name="tafsir_no_voice">لا يوجد صوت عربي للقراءة على هذا الهاتف. أضِفه من الإعدادات التي ستُفتح الآن.</string>
 </resources>

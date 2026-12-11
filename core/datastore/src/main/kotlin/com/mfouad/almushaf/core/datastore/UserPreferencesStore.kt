@@ -25,7 +25,8 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.userPrefs: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
+// Prefixed, like the databases: never the name of a file left by the older app this one replaces.
+private val Context.userPrefs: DataStore<Preferences> by preferencesDataStore(name = "almushaf_user_preferences")
 
 @Singleton
 class UserPreferencesStore @Inject constructor(
@@ -37,7 +38,10 @@ class UserPreferencesStore @Inject constructor(
         UserPreferences(
             onboardingDone = p[Keys.ONBOARDING_DONE] ?: false,
             language = p[Keys.LANGUAGE]?.let { tag -> AppLanguage.entries.firstOrNull { it.tag == tag } },
-            themeMode = enumOr(p[Keys.THEME], ThemeMode.LIGHT),
+            themeMode = enumOr(p[Keys.THEME], ThemeMode.LIGHT).let {
+                // Choices no longer offered fall back to the brown theme.
+                if (it == ThemeMode.SYSTEM || it == ThemeMode.SEPIA) ThemeMode.LIGHT else it
+            },
             pageBackground = enumOr(p[Keys.PAGE_BACKGROUND], PageBackground.WHITE),
             mushaf = p[Keys.MUSHAF]?.let(::MushafId) ?: MushafId.HAFS_MADINAH_1422,
             readerMode = enumOr(p[Keys.READER_MODE], ReaderMode.PAGE),
@@ -76,6 +80,14 @@ class UserPreferencesStore @Inject constructor(
     suspend fun setOnboardingDone() = store.edit {
         if (it[Keys.ONBOARDING_DONE] != true && it[Keys.RECITER] == null) it[Keys.RECITER] = Defaults.RECITER
         it[Keys.ONBOARDING_DONE] = true
+    }
+    /**
+     * Shows the first-run setup again (from Settings). The reciter in use is written down first:
+     * an older install that never stored one would otherwise read as the new default.
+     */
+    suspend fun reopenSetup() = store.edit {
+        if (it[Keys.RECITER] == null) it[Keys.RECITER] = if (it[Keys.ONBOARDING_DONE] == true) Defaults.LEGACY_RECITER else Defaults.RECITER
+        it[Keys.ONBOARDING_DONE] = false
     }
     suspend fun setLanguage(language: AppLanguage) = store.edit { it[Keys.LANGUAGE] = language.tag }
     suspend fun setThemeMode(mode: ThemeMode) = store.edit { it[Keys.THEME] = mode.name }

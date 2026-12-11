@@ -24,6 +24,7 @@ data class PagePalette(
             PageBackground.CREAM -> Cream
             PageBackground.SEPIA -> Sepia
             PageBackground.GREEN -> Green
+            PageBackground.BLUE -> Blue
             PageBackground.DARK -> Dark
             PageBackground.BLACK -> Black
         }
@@ -45,6 +46,11 @@ data class PagePalette(
         val Green = PagePalette(
             background = Color(0xFFE7F1EA), ink = Color(0xFF12261F), accent = Color(0xFF0F5C4A),
             muted = Color(0xFF4F6A5E), selection = Color(0x400F5C4A), isDark = false,
+        )
+        /** A pale sky blue, with the ink and accent of the blue app theme. */
+        val Blue = PagePalette(
+            background = Color(0xFFE8F0F8), ink = Color(0xFF14202C), accent = Color(0xFF1D4F7C),
+            muted = Color(0xFF4F5F70), selection = Color(0x401D4F7C), isDark = false,
         )
         val Dark = PagePalette(
             background = Color(0xFF14110E), ink = Color(0xFFEFE8DB), accent = Color(0xFFD9B56A),

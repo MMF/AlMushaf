@@ -38,6 +38,9 @@ class AlMushafApp : Application(), Configuration.Provider {
 
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     override fun onCreate() {
+        // First, before Hilt or anything else opens a file: clear what the older app with this
+        // package left behind (once).
+        LegacyCleanup.runOnce(this)
         super.onCreate()
         // Keep home-screen widgets in step with reading position and khatmah progress.
         appScope.launch {

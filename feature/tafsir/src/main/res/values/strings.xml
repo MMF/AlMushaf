@@ -21,4 +21,7 @@
     <string name="library_megabytes">%1$s.%2$s MB</string>
     <string name="library_download">Download</string>
     <string name="library_cancel">Cancel download</string>
+    <string name="tafsir_listen">Listen</string>
+    <string name="tafsir_stop_listening">Stop</string>
+    <string name="tafsir_no_voice">No voice for this language on this phone. Add one in the settings that open now.</string>
 </resources>

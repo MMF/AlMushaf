@@ -22,7 +22,7 @@
     <string name="word_speak_stop">إيقاف</string>
     <string name="word_speak_failed">تعذّر تشغيل نطق الكلمة. تحقق من الاتصال.</string>
     <string name="word_tafsir">التفسير</string>
-    <string name="word_listen_ayah">استماع للآية</string>
+    <string name="word_listen_ayah">استماع / تكرار</string>
     <string name="word_share">مشاركة</string>
     <string name="word_bookmark">علامة مرجعية</string>
     <string name="word_bookmarked">عليها علامة</string>

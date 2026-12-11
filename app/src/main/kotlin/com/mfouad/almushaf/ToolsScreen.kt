@@ -110,12 +110,14 @@ private fun ToolMedallion(icon: ImageVector) {
 }
 
 /** Where the app is in the store: what "Share the app" sends. */
-const val STORE_ADDRESS = "https://play.google.com/store/apps/details?id=com.mfouad.almushaf"
+/** The app's Play Store page, from the installed application id (com.Quran.Tajweed), never a written-out copy of it. */
+fun storeAddress(context: android.content.Context): String =
+    "https://play.google.com/store/apps/details?id=${context.packageName}"
 
 /** Opens the system's share sheet with a line about the app and its address in the store. */
 fun shareApp(context: android.content.Context) {
     val send = android.content.Intent(android.content.Intent.ACTION_SEND)
         .setType("text/plain")
-        .putExtra(android.content.Intent.EXTRA_TEXT, context.getString(R.string.share_app_text, STORE_ADDRESS))
+        .putExtra(android.content.Intent.EXTRA_TEXT, context.getString(R.string.share_app_text, storeAddress(context)))
     context.startActivity(android.content.Intent.createChooser(send, context.getString(R.string.tool_share_app)))
 }

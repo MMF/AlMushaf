@@ -119,6 +119,7 @@ abstract class LibraryDatabase : RoomDatabase() {
     abstract fun libraryDao(): LibraryDao
 
     companion object {
-        const val FILE = "library.db"
+        // Prefixed: this app installs over an older one with the same package, whose files must never be mistaken for its own.
+        const val FILE = "almushaf_library.db"
     }
 }

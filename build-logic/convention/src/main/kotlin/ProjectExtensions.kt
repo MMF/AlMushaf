@@ -14,6 +14,8 @@ internal val Project.libs: VersionCatalog
     get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 internal object Sdk {
+    // 37, not 36: Compose 1.12 will not build against anything older. Compiling against 37
+    // changes no behaviour; the app targets 36 (TARGET), which is what Play and the platform go by.
     const val COMPILE = 37
     const val TARGET = 36
     const val MIN = 24

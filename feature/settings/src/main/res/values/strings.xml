@@ -6,7 +6,9 @@
     <string name="settings_language_en" translatable="false">English</string>
     <string name="settings_theme">App theme</string>
     <string name="settings_theme_system">System</string>
-    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_light">Brown</string>
+    <string name="settings_theme_green">Green</string>
+    <string name="settings_theme_blue">Blue</string>
     <string name="settings_theme_sepia">Sepia</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_page_background">Mushaf page background</string>
@@ -15,6 +17,7 @@
     <string name="settings_bg_cream">Cream</string>
     <string name="settings_bg_sepia">Sepia</string>
     <string name="settings_bg_green">Green</string>
+    <string name="settings_bg_blue">Light blue</string>
     <string name="settings_bg_dark">Dark</string>
     <string name="settings_bg_black">Black</string>
     <string name="settings_reading">Reading</string>
@@ -104,4 +107,5 @@
     <string name="about_gloss_title">Arabic word meanings</string>
     <string name="about_gloss_body">“As-Siraj fi Bayan Gharib al-Qur’an” by Dr. Muhammad ibn Abd al-Aziz al-Khudayri, as published by QuranEnc.com (Arabic: meanings of words). The text is shown unchanged. It explains difficult words and phrases only, about 6,000 of them.</string>
     <string name="settings_tour">Tour of the app</string>
+    <string name="settings_setup_again">Initial setup</string>
 </resources>

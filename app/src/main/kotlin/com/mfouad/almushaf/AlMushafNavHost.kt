@@ -339,7 +339,7 @@ fun AlMushafNavHost(link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
                             Tool.MEMORIZE -> navController.navigate(MemorizeRoute) { launchSingleTop = true }
                             Tool.PAGE_TEST -> navController.navigate(com.mfouad.almushaf.feature.memorize.PageTestRoute) { launchSingleTop = true }
                             Tool.RECITATIONS -> navController.navigate(AudioRoute) { launchSingleTop = true }
-                            Tool.LISTEN -> navController.navigate(com.mfouad.almushaf.feature.audio.ListenRoute) { launchSingleTop = true }
+                            Tool.LISTEN -> navController.navigate(com.mfouad.almushaf.feature.audio.ListenRoute()) { launchSingleTop = true }
                             Tool.KHATMAT -> navController.navigate(KhatmahRoute) { launchSingleTop = true }
                             Tool.STATS -> navController.navigate(com.mfouad.almushaf.feature.stats.StatsRoute) { launchSingleTop = true }
                             Tool.TAJWEED -> navController.navigate(TajweedRoute) { launchSingleTop = true }
@@ -400,7 +400,7 @@ fun AlMushafNavHost(link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
                             actions = com.mfouad.almushaf.feature.wordtools.WordSheetActions(
                                 bookmarked = request.bookmarked, hasNote = request.hasNote,
                                 onShare = request.onShare, onBookmark = request.onBookmark, onNote = request.onNote,
-                                onTafsir = request.onTafsir, onListen = request.onListen,
+                                onTafsir = request.onTafsir,
                             ),
                             onDismiss = request.onDismiss,
                             onOpenAyah = { surah, ayah ->
@@ -410,6 +410,10 @@ fun AlMushafNavHost(link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
                             onSearchRoot = { root ->
                                 request.onDismiss()
                                 navController.navigate(SearchRoute(query = root, mode = SearchMode.ROOT.ordinal))
+                            },
+                            onListenRepeat = { surah, ayah ->
+                                request.onDismiss()
+                                navController.navigate(com.mfouad.almushaf.feature.audio.ListenRoute(surah = surah, ayah = ayah)) { launchSingleTop = true }
                             },
                         )
                     },

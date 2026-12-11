@@ -28,7 +28,7 @@ data class AudioPins(
 
     fun audio(reciterId: Int, surah: Int): FilePin? = audio[reciterId.toString()]?.getOrNull(surah - 1)
     fun timingSha(reciterId: Int, surah: Int): String? = timings[reciterId.toString()]?.getOrNull(surah - 1)
-    fun timingUrl(reciterId: Int, surah: Int): String = "$timingsBaseUrl/$reciterId/${"%03d".format(surah)}.json.gz"
+    fun timingUrl(reciterId: Int, surah: Int): String = "$timingsBaseUrl/$reciterId/${"%03d".format(java.util.Locale.ROOT, surah)}.json.gz"
 
     /** A reciter can be offered only when every one of its files can be verified. */
     fun covers(reciterId: Int): Boolean =

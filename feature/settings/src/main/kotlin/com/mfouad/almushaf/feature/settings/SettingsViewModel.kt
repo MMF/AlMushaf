@@ -95,6 +95,9 @@ class SettingsViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), OfflineState())
 
     /** Switches the app language through AppCompat's per-app locales; the activity is recreated. */
+    /** Shows the first-run setup again; it covers the app until it is finished. */
+    fun reopenSetup() = viewModelScope.launch { store.reopenSetup() }
+
     fun setLanguage(language: AppLanguage) {
         viewModelScope.launch {
             store.setLanguage(language)

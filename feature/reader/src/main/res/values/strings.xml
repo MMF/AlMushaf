@@ -25,6 +25,7 @@
     <string name="reader_bg_cream">Cream</string>
     <string name="reader_bg_sepia">Sepia</string>
     <string name="reader_bg_green">Green</string>
+    <string name="reader_bg_blue">Light blue</string>
     <string name="reader_bg_dark">Dark</string>
     <string name="reader_bg_black">Black</string>
     <string name="reader_action_play">Play</string>

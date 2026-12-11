@@ -41,6 +41,7 @@ abstract class UserDatabase : RoomDatabase() {
     abstract fun backupDao(): BackupDao
 
     companion object {
-        const val FILE = "user.db"
+        // Prefixed: this app installs over an older one with the same package, whose files must never be mistaken for its own.
+        const val FILE = "almushaf_user.db"
     }
 }

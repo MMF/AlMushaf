@@ -22,7 +22,7 @@
     <string name="word_speak_stop">Stop</string>
     <string name="word_speak_failed">The word could not be played. Check the connection.</string>
     <string name="word_tafsir">Tafsir</string>
-    <string name="word_listen_ayah">Listen to the ayah</string>
+    <string name="word_listen_ayah">Listen / repeat</string>
     <string name="word_share">Share</string>
     <string name="word_bookmark">Bookmark</string>
     <string name="word_bookmarked">Bookmarked</string>

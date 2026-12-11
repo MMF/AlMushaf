@@ -48,12 +48,12 @@ fun SheetHeader(
     val colors = AppTheme.colors
     Column(modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(colors.heroTop, colors.heroBottom)))) {
         if (grip) {
-            Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().padding(top = 6.dp), contentAlignment = Alignment.Center) {
                 Box(Modifier.size(width = 36.dp, height = 4.dp).clip(CircleShape).background(colors.onHero.copy(alpha = 0.45f)))
             }
         }
         Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = if (grip) 8.dp else 14.dp, bottom = 14.dp),
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = if (grip) 4.dp else 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }.testTag(tag)) {

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -34,9 +35,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.launch
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,20 +86,32 @@ fun TafsirSheet(
     onAyahChanged: (AyahKey) -> Unit = {},
     onManageLibrary: () -> Unit = {},
 ) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val windowHeight = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height
+    val sheetHeight = with(density) { (windowHeight * 0.92f).toDp() }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        // Hidden only by our own close button, back or a tap outside, never by dragging. The
+        // sheet's drag to dismiss shares the gesture with the commentary's scrolling: reading on
+        // at the end of the text moved the sheet, and it shook up and down.
+        sheetState = sheetState,
+        sheetGesturesEnabled = false,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        // The brown header is the handle, as on the word sheet.
+        // No handle: the sheet is not dragged. The header carries a close button instead.
         dragHandle = null,
     ) {
         TafsirPanel(
             key = key,
-            onClose = null,
+            // Slides away like a dismissed sheet, then is gone.
+            onClose = { scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() } },
             onAyahChanged = onAyahChanged,
             onManageLibrary = onManageLibrary,
-            modifier = Modifier.fillMaxHeight(0.92f).navigationBarsPadding(),
+            // A fixed height from the window's size, not a share of whatever the sheet is offered:
+            // that changes as the status bar comes and goes, and the sheet would jump with it.
+            modifier = Modifier.height(sheetHeight).navigationBarsPadding(),
         )
     }
 }
@@ -104,7 +120,7 @@ fun TafsirSheet(
  * Tafsir and translation for one ayah, with previous/next, a choice of work, and an optional
  * second work alongside for comparison. Used inside the sheet on phones and as a side pane on tablets.
  *
- * @param onClose shown as a close button when the panel is a pane; null inside a sheet
+ * @param onClose shown as a close button; null for none (the panel then shows a drag grip)
  */
 @Composable
 fun TafsirPanel(
@@ -116,6 +132,21 @@ fun TafsirPanel(
     viewModel: TafsirViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // Reading the commentary aloud: one voice for the window, silenced when it closes or the
+    // ayah or work changes.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val speaker = remember { TafsirSpeaker(context) }
+    androidx.compose.runtime.DisposableEffect(speaker) { onDispose { speaker.release() } }
+    val speech by speaker.status.collectAsStateWithLifecycle()
+    LaunchedEffect(state.key, state.primary?.pack?.id) { speaker.stop() }
+    val noVoice = stringResource(R.string.tafsir_no_voice)
+    LaunchedEffect(speech) {
+        if (speech == TafsirSpeaker.Status.NO_VOICE) {
+            android.widget.Toast.makeText(context, noVoice, android.widget.Toast.LENGTH_LONG).show()
+            speaker.installVoices(context)
+            speaker.acknowledge()
+        }
+    }
     LaunchedEffect(key) { viewModel.show(key) }
     LaunchedEffect(state.key) { state.key?.let { if (it != key) onAyahChanged(it) } }
     val quranFont = remember { FontFamily(viewModel.quranTypeface) }
@@ -124,21 +155,40 @@ fun TafsirPanel(
     // and scrolling back the other way brings it out again.
     val scroll = rememberScrollState()
     var showAyah by remember { mutableStateOf(true) }
+    // Height of the ayah when last shown, in px: what folding it gives back to the text.
+    var ayahHeight by remember { mutableIntStateOf(0) }
     LaunchedEffect(state.key, state.primary?.pack) {
         scroll.scrollTo(0)
         showAyah = true
     }
-    LaunchedEffect(scroll) {
-        var anchor = 0
-        snapshotFlow { scroll.value }.collect { value ->
-            val threshold = 48
-            when {
-                value <= 0 -> { showAyah = true; anchor = 0 }
-                value > anchor + threshold -> { showAyah = false; anchor = value }
-                value < anchor - threshold -> { showAyah = true; anchor = value }
-                // Keep the anchor at the furthest point reached in the current direction.
-                !showAyah && value > anchor -> anchor = value
-                showAyah && value < anchor -> anchor = value
+    // Driven by the reader's own scrolling only, never by the scroll position: folding the ayah
+    // changes the room the text has, which moves the position by itself. Watching the position,
+    // a text only a little longer than the room folded the ayah, then fitted, sprang back to the
+    // top, unfolded it, overflowed again, and so on: the sheet shook up and down.
+    val foldThreshold = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.toPx() }
+    val fold = remember(scroll, foldThreshold) {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            var travel = 0f
+            override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                val dy = available.y
+                if (dy < 0) {
+                    // Reading on. Fold only if the text would still need scrolling without the
+                    // ayah; otherwise there is nothing to make room for.
+                    if (travel > 0) travel = 0f
+                    travel += dy
+                    if (showAyah && travel < -foldThreshold && scroll.maxValue > ayahHeight + foldThreshold) {
+                        showAyah = false
+                        travel = 0f
+                    }
+                } else if (dy > 0) {
+                    if (travel < 0) travel = 0f
+                    travel += dy
+                    if (!showAyah && travel > foldThreshold) {
+                        showAyah = true
+                        travel = 0f
+                    }
+                }
+                return androidx.compose.ui.geometry.Offset.Zero
             }
         }
     }
@@ -184,7 +234,9 @@ fun TafsirPanel(
                     style = TextStyle(fontFamily = quranFont, fontSize = 22.sp, lineHeight = 42.sp, color = MaterialTheme.colorScheme.onSurface),
                     maxLines = 4,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.gutter, vertical = 4.dp).testTag("tafsir_ayah"),
+                    modifier = Modifier.fillMaxWidth()
+                        .onSizeChanged { if (it.height > 0) ayahHeight = it.height }
+                        .padding(horizontal = AppTheme.spacing.gutter, vertical = 4.dp).testTag("tafsir_ayah"),
                 )
             }
         }
@@ -193,6 +245,18 @@ fun TafsirPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             state.primary?.let { PackPicker(it.pack, viewModel.packs, "tafsir_pick_primary", onPick = { p -> p?.let(viewModel::selectPrimary) }) }
+            val found = state.primary?.result as? TextResult.Found
+            ListenButton(
+                status = speech,
+                enabled = found != null,
+                onClick = {
+                    if (speech == TafsirSpeaker.Status.IDLE) {
+                        found?.let { speaker.speak(it.text, state.primary?.pack?.language ?: "ar") }
+                    } else {
+                        speaker.stop()
+                    }
+                },
+            )
             IconButton(onClick = { viewModel.setFontScale(state.fontScale - 0.1f) }) {
                 Icon(AppIcons.TextSmaller, stringResource(R.string.tafsir_smaller_text))
             }
@@ -207,7 +271,7 @@ fun TafsirPanel(
         if (primary != null) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 if (secondary == null) {
-                    Pane(primary, state.fontScale, viewModel::retry, Modifier.fillMaxSize(), showTitle = false, scroll = scroll)
+                    Pane(primary, state.fontScale, viewModel::retry, Modifier.fillMaxSize().nestedScroll(fold), showTitle = false, scroll = scroll)
                 } else if (maxWidth >= 560.dp) {
                     // Wide enough: the two works side by side.
                     Row(Modifier.fillMaxSize()) {
@@ -317,5 +381,36 @@ fun TafsirSidePane(key: AyahKey, onClose: () -> Unit, onAyahChanged: (AyahKey) -
             VerticalDivider()
             TafsirPanel(key, onClose, Modifier.fillMaxSize(), onAyahChanged, onManageLibrary)
         }
+    }
+}
+
+/** Listen, or stop while the commentary is being read (or the voice is starting). */
+@Composable
+private fun ListenButton(status: TafsirSpeaker.Status, enabled: Boolean, onClick: () -> Unit) {
+    val active = status == TafsirSpeaker.Status.SPEAKING || status == TafsirSpeaker.Status.PREPARING
+    androidx.compose.material3.FilledTonalButton(
+        onClick = onClick,
+        enabled = enabled || active,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+        colors = if (active) {
+            androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
+                containerColor = AppTheme.colors.primary,
+                contentColor = AppTheme.colors.onPrimary,
+            )
+        } else {
+            androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
+                containerColor = AppTheme.colors.primarySoft,
+                contentColor = AppTheme.colors.primary,
+            )
+        },
+        modifier = Modifier.padding(horizontal = 4.dp).testTag(if (active) "tafsir_stop_listening" else "tafsir_listen"),
+    ) {
+        if (status == TafsirSpeaker.Status.PREPARING) {
+            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = AppTheme.colors.onPrimary)
+        } else {
+            Icon(if (active) AppIcons.Stop else AppIcons.Volume, null, Modifier.size(18.dp))
+        }
+        androidx.compose.foundation.layout.Spacer(Modifier.size(6.dp))
+        Text(stringResource(if (active) R.string.tafsir_stop_listening else R.string.tafsir_listen))
     }
 }

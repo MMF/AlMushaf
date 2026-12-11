@@ -94,6 +94,52 @@ val SepiaAppColors = AppColors(
     isDark = false,
 )
 
+/** Islamic green: the deep green of mosque tiles and old mushaf covers, with the same gold. */
+val GreenColors = AppColors(
+    background = Color(0xFFF4F8F2),
+    surface = Color(0xFFFFFFFF),
+    raised = Color(0xFFE7F0E5),
+    primary = Color(0xFF0F6B4A),
+    primaryDark = Color(0xFF07372A),
+    onPrimary = Color(0xFFFFFFFF),
+    primarySoft = Color(0xFFD5EADD),
+    gold = Color(0xFFB8893A),
+    goldSoft = Color(0xFFE9D9B0),
+    goldInk = Color(0xFF7D5B1E),
+    text = Color(0xFF1C2620),
+    textSecondary = Color(0xFF55635A),
+    divider = Color(0xFFDAE5D9),
+    heroTop = Color(0xFF0F6B4A),
+    heroBottom = Color(0xFF073624),
+    onHero = Color(0xFFF4F8F2),
+    onHeroSecondary = Color(0xFFCFE4D7),
+    heroGold = Color(0xFFE9D9B0),
+    isDark = false,
+)
+
+/** Islamic blue: the deep blue of Iznik tiles, with the same gold. */
+val BlueColors = AppColors(
+    background = Color(0xFFF3F6FA),
+    surface = Color(0xFFFFFFFF),
+    raised = Color(0xFFE4EBF3),
+    primary = Color(0xFF1D4F7C),
+    primaryDark = Color(0xFF0B2540),
+    onPrimary = Color(0xFFFFFFFF),
+    primarySoft = Color(0xFFD4E2EF),
+    gold = Color(0xFFB8893A),
+    goldSoft = Color(0xFFE9D9B0),
+    goldInk = Color(0xFF7D5B1E),
+    text = Color(0xFF1B222B),
+    textSecondary = Color(0xFF54606E),
+    divider = Color(0xFFD8E0EA),
+    heroTop = Color(0xFF1D4F7C),
+    heroBottom = Color(0xFF0C2742),
+    onHero = Color(0xFFF3F6FA),
+    onHeroSecondary = Color(0xFFC2D3E5),
+    heroGold = Color(0xFFE9D9B0),
+    isDark = false,
+)
+
 val NightColors = AppColors(
     background = Color(0xFF14110E),
     surface = Color(0xFF1D1915),

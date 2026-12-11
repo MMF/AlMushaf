@@ -1,6 +1,7 @@
 package com.mfouad.almushaf.feature.reader
 
 import androidx.compose.animation.core.Animatable
+import kotlinx.coroutines.CoroutineStart
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -66,8 +67,27 @@ class PageTurnState(initial: Int, val count: Int) {
 
     fun canTurn(dir: Int): Boolean = if (dir > 0) current < count - 1 else current > 0
 
+    // The turn whose animation is still running: whether it completes, and which one it is, so a
+    // turn finished early is never applied a second time when its animation ends or is cut off.
+    private var settleComplete: Boolean? = null
+    private var settleToken = 0
+
+    /**
+     * Ends at once a turn that is still animating, as if its animation had finished. A new drag
+     * or tap calls it first: without it, turning again within the animation cut that animation off
+     * before the page counter moved, and quick successive turns stayed on the same page.
+     */
+    fun finishSettling() {
+        val complete = settleComplete ?: return
+        if (complete) current += direction
+        direction = 0
+        settleComplete = null
+    }
+
     /** Goes straight to a screen without animation. */
     suspend fun jumpTo(screen: Int) {
+        settleComplete = null
+        settleToken++
         progress.snapTo(0f)
         direction = 0
         current = screen.coerceIn(0, count - 1)
@@ -83,15 +103,21 @@ class PageTurnState(initial: Int, val count: Int) {
         val dir = direction
         if (dir == 0) return false
         val target = if ((dir > 0) == complete) 1f else 0f
-        if (animate) progress.animateTo(target, tween(durationMillis = TURN_MS, easing = TurnEasing)) else progress.snapTo(target)
-        if (complete) current += dir
-        direction = 0
-        progress.snapTo(0f)
+        val token = ++settleToken
+        settleComplete = complete
+        try {
+            if (animate) progress.animateTo(target, tween(durationMillis = TURN_MS, easing = TurnEasing)) else progress.snapTo(target)
+        } finally {
+            // Also when the animation is cut off by the next turn: the turn still counts.
+            if (token == settleToken) finishSettling()
+        }
+        if (token == settleToken) progress.snapTo(0f)
         return complete
     }
 
     /** Turns one screen with the full animation, as a tap on the page edge does. */
     suspend fun animateTurn(dir: Int, animate: Boolean = true): Boolean {
+        finishSettling()
         if (isTurning || !canTurn(dir)) return false
         touchY = 0.5f
         begin(dir)
@@ -135,32 +161,51 @@ fun CurlPager(
             .pointerInput(state, curl) {
                 val tracker = VelocityTracker()
                 var dragged = 0f
+                var firstMs = -1L
+                var lastMs = 0L
                 detectHorizontalDragGestures(
                     onDragStart = { start ->
+                        state.finishSettling()
                         tracker.resetTracking()
                         dragged = 0f
+                        firstMs = -1L
                         state.touchY = (start.y / size.height).coerceIn(0f, 1f)
                     },
                     onDragEnd = {
                         val velocity = tracker.calculateVelocity().x
                         val dir = state.direction
                         if (dir != 0) {
-                            val travelled = if (dir > 0) state.progress.value else 1f - state.progress.value
+                            // From the finger, not the drawn leaf: that follows a frame or more behind,
+                            // and a quick flick ends before it has moved at all.
+                            val travelled = if (dragged * dir < 0) 0f else (abs(dragged) / (size.width * DRAG_SPAN)).coerceIn(0f, 1f)
                             // A fast fling completes the turn; a slow drag completes only past halfway.
-                            val fling = velocity * dir > FLING_PX_PER_S
+                            // The tracker needs several samples; a quick flick may give it too few and
+                            // read as standing still, so its average speed counts too.
+                            val elapsed = lastMs - firstMs
+                            val average = if (firstMs >= 0 && elapsed > 0) dragged * 1000f / elapsed else 0f
+                            val fling = velocity * dir > FLING_PX_PER_S || (velocity * dir >= 0 && average * dir > FLING_PX_PER_S)
                             val against = velocity * dir < -FLING_PX_PER_S
                             val complete = !against && (fling || travelled > 0.5f)
-                            scope.launch { if (state.settle(complete, animate = curl)) onTurned(state.current) }
+                            // Undispatched: the turn must be on record before the next drag can start, which a
+                            // quick reader's next flick may do within the same frame.
+                            scope.launch(start = CoroutineStart.UNDISPATCHED) { if (state.settle(complete, animate = curl)) onTurned(state.current) }
                         }
                     },
-                    onDragCancel = { scope.launch { state.settle(complete = false, animate = curl) } },
+                    onDragCancel = { scope.launch(start = CoroutineStart.UNDISPATCHED) { state.settle(complete = false, animate = curl) } },
                 ) { change, dx ->
                     tracker.addPosition(change.uptimeMillis, change.position)
+                    if (firstMs < 0) firstMs = change.previousUptimeMillis
+                    lastMs = change.uptimeMillis
                     dragged += dx
                     state.touchY = (change.position.y / size.height).coerceIn(0f, 1f)
                     if (state.direction == 0 && abs(dragged) > 0f) {
                         val dir = if (dragged > 0) 1 else -1
-                        if (state.canTurn(dir)) scope.launch { state.begin(dir) }
+                        if (state.canTurn(dir)) {
+                            // Set now, not in the launched coroutine: a quick flick can end before
+                            // that runs, and would then turn nothing.
+                            state.direction = dir
+                            scope.launch(start = CoroutineStart.UNDISPATCHED) { state.begin(dir) }
+                        }
                     }
                     val dir = state.direction
                     if (dir != 0) {

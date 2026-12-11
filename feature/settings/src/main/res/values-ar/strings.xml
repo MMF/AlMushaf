@@ -4,7 +4,9 @@
     <string name="settings_language">اللغة</string>
     <string name="settings_theme">مظهر التطبيق</string>
     <string name="settings_theme_system">حسب النظام</string>
-    <string name="settings_theme_light">فاتح</string>
+    <string name="settings_theme_light">بني</string>
+    <string name="settings_theme_green">أخضر</string>
+    <string name="settings_theme_blue">أزرق</string>
     <string name="settings_theme_sepia">بني فاتح</string>
     <string name="settings_theme_dark">داكن</string>
     <string name="settings_page_background">خلفية صفحة المصحف</string>
@@ -13,6 +15,7 @@
     <string name="settings_bg_cream">كريمي</string>
     <string name="settings_bg_sepia">بني فاتح</string>
     <string name="settings_bg_green">أخضر</string>
+    <string name="settings_bg_blue">أزرق فاتح</string>
     <string name="settings_bg_dark">داكن</string>
     <string name="settings_bg_black">أسود</string>
     <string name="settings_reading">القراءة</string>
@@ -102,4 +105,5 @@
     <string name="about_gloss_title">معاني الكلمات بالعربية</string>
     <string name="about_gloss_body">«السراج في بيان غريب القرآن» للدكتور محمد بن عبد العزيز الخضيري، كما نشره موقع موسوعة القرآن الكريم QuranEnc.com (اللغة العربية - معاني الكلمات). النص معروض كما هو دون تغيير، وهو يشرح الكلمات والعبارات الغريبة فقط، وعددها نحو ستة آلاف.</string>
     <string name="settings_tour">جولة في التطبيق</string>
+    <string name="settings_setup_again">الإعداد الأولي</string>
 </resources>

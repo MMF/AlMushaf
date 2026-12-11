@@ -54,7 +54,7 @@ internal val AppShapes = Shapes(
 @Composable
 fun isDarkTheme(mode: ThemeMode): Boolean = when (mode) {
     ThemeMode.SYSTEM -> isSystemInDarkTheme()
-    ThemeMode.LIGHT, ThemeMode.SEPIA -> false
+    ThemeMode.LIGHT, ThemeMode.SEPIA, ThemeMode.GREEN, ThemeMode.BLUE -> false
     ThemeMode.DARK -> true
 }
 
@@ -67,6 +67,8 @@ fun AlMushafTheme(
     val colors = when {
         dark -> NightColors
         themeMode == ThemeMode.SEPIA -> SepiaAppColors
+        themeMode == ThemeMode.GREEN -> GreenColors
+        themeMode == ThemeMode.BLUE -> BlueColors
         else -> PaperColors
     }
     val scheme = remember(colors) { colors.toColorScheme() }

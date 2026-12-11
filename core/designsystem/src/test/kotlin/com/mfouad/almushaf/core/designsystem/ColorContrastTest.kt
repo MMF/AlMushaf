@@ -6,7 +6,7 @@ import org.junit.Test
 
 /** Every text and background pair of every theme meets WCAG AA. */
 class ColorContrastTest {
-    private val themes = mapOf("Paper" to PaperColors, "Sepia" to SepiaAppColors, "Night" to NightColors)
+    private val themes = mapOf("Paper" to PaperColors, "Sepia" to SepiaAppColors, "Green" to GreenColors, "Blue" to BlueColors, "Night" to NightColors)
 
     private fun check(theme: String, what: String, foreground: Color, background: Color, minimum: Float = 4.5f) {
         val ratio = contrastRatio(foreground, background)

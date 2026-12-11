@@ -103,7 +103,7 @@ class MushafDatabaseProvider @Inject constructor(
     @Synchronized
     fun get(mushafId: String, bundledAsset: String?, packFile: File? = null): MushafDatabase =
         open.getOrPut(mushafId) {
-            val builder = Room.databaseBuilder(context, MushafDatabase::class.java, "mushaf-$mushafId.db")
+            val builder = Room.databaseBuilder(context, MushafDatabase::class.java, "almushaf_mushaf-$mushafId.db")
             when {
                 bundledAsset != null -> builder.createFromAsset(bundledAsset)
                 packFile != null -> builder.createFromFile(packFile)

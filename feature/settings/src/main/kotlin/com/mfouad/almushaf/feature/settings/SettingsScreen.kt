@@ -76,6 +76,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mfouad.almushaf.core.designsystem.AppTheme
 import com.mfouad.almushaf.core.designsystem.Hairline
 import com.mfouad.almushaf.core.designsystem.isArabicUi
+import com.mfouad.almushaf.core.designsystem.geometricPattern
 import com.mfouad.almushaf.core.designsystem.localizedNumber
 import com.mfouad.almushaf.core.model.AppLanguage
 import com.mfouad.almushaf.core.model.PageBackground
@@ -141,6 +142,13 @@ fun SettingsScreen(
                 Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.gutter).padding(top = 4.dp)
                     .clip(MaterialTheme.shapes.large)
                     .background(Brush.verticalGradient(listOf(AppTheme.colors.heroTop, AppTheme.colors.heroBottom)))
+                    // The same lattice as the continue-reading card, thinning out towards the words.
+                    .geometricPattern(
+                        color = AppTheme.colors.heroGold.copy(alpha = 0.16f),
+                        fade = Brush.horizontalGradient(
+                            if (isArabicUi()) listOf(Color.Black, Color.Transparent) else listOf(Color.Transparent, Color.Black),
+                        ),
+                    )
                     .padding(20.dp).testTag("settings_header"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -171,7 +179,8 @@ fun SettingsScreen(
             }
             Group(stringResource(R.string.settings_theme), AppIcons.Palette) {
                 ChipRow {
-                    ThemeMode.entries.forEach { mode ->
+                    // Brown, green, blue, dark. System and sepia are no longer offered.
+                    listOf(ThemeMode.LIGHT, ThemeMode.GREEN, ThemeMode.BLUE, ThemeMode.DARK).forEach { mode ->
                         AppFilterChip(
                             selected = prefs.themeMode == mode,
                             onClick = { viewModel.setTheme(mode) },
@@ -340,6 +349,7 @@ fun SettingsScreen(
             Group(stringResource(R.string.settings_about_group), AppIcons.Info) {
                 // The welcome journey again, for whoever skipped it or wants a reminder of what is here.
                 LinkRow(stringResource(R.string.settings_tour), tag = "settings_tour", onClick = onOpenTour)
+                LinkRow(stringResource(R.string.settings_setup_again), tag = "settings_setup_again", onClick = viewModel::reopenSetup)
                 LinkRow(stringResource(R.string.settings_privacy), tag = "settings_privacy", onClick = onOpenPrivacy)
                 RowDivider()
                 LinkRow(stringResource(R.string.settings_about), tag = "settings_about", onClick = onOpenAbout)
@@ -587,6 +597,8 @@ internal fun ThemeMode.labelRes(): Int = when (this) {
     ThemeMode.LIGHT -> R.string.settings_theme_light
     ThemeMode.SEPIA -> R.string.settings_theme_sepia
     ThemeMode.DARK -> R.string.settings_theme_dark
+    ThemeMode.GREEN -> R.string.settings_theme_green
+    ThemeMode.BLUE -> R.string.settings_theme_blue
 }
 
 internal fun PageBackground.labelRes(): Int = when (this) {
@@ -595,6 +607,7 @@ internal fun PageBackground.labelRes(): Int = when (this) {
     PageBackground.CREAM -> R.string.settings_bg_cream
     PageBackground.SEPIA -> R.string.settings_bg_sepia
     PageBackground.GREEN -> R.string.settings_bg_green
+    PageBackground.BLUE -> R.string.settings_bg_blue
     PageBackground.DARK -> R.string.settings_bg_dark
     PageBackground.BLACK -> R.string.settings_bg_black
 }

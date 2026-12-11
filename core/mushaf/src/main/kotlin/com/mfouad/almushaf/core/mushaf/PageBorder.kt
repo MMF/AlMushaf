@@ -1,4 +1,4 @@
-package com.mfouad.almushaf.feature.reader
+package com.mfouad.almushaf.core.mushaf
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
@@ -32,7 +32,7 @@ private fun borderColors(palette: PagePalette) = if (palette.isDark) {
  * lozenges and light beads, a knot in each corner and a hairline inside. The text is moved in
  * to make room for it.
  */
-internal fun Modifier.pageBorder(palette: PagePalette): Modifier {
+fun Modifier.pageBorder(palette: PagePalette): Modifier {
     val colors = borderColors(palette)
     return drawBehind { drawPageBorder(colors) }.padding(BORDER_SPACE)
 }

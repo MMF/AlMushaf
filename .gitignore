@@ -14,3 +14,4 @@ keystore.properties
 
 # Release signing key and its passwords: never committed.
 secrets/
+keystore/

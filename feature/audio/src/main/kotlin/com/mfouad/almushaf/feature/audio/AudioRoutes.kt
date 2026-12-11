@@ -14,6 +14,9 @@ data class ReciterRoute(val reciterId: Int)
 @Serializable
 data object DownloadsRoute
 
-/** Listening to a chosen passage, with repeats. */
+/**
+ * Listening to a chosen passage, with repeats.
+ * @param surah with [ayah], the passage to start with (that one ayah); 0 = where listening last was
+ */
 @Serializable
-data object ListenRoute
+data class ListenRoute(val surah: Int = 0, val ayah: Int = 0)

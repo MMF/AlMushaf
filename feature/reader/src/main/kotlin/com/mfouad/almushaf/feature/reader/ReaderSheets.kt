@@ -403,6 +403,7 @@ internal fun PageBackground.labelRes(): Int = when (this) {
     PageBackground.CREAM -> R.string.reader_bg_cream
     PageBackground.SEPIA -> R.string.reader_bg_sepia
     PageBackground.GREEN -> R.string.reader_bg_green
+    PageBackground.BLUE -> R.string.reader_bg_blue
     PageBackground.DARK -> R.string.reader_bg_dark
     PageBackground.BLACK -> R.string.reader_bg_black
 }

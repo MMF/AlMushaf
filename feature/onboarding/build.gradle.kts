@@ -8,6 +8,8 @@ android {
 
 dependencies {
     implementation(project(":core:reminders"))
+    implementation(project(":core:audio"))
+    implementation(project(":core:mushaf"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)

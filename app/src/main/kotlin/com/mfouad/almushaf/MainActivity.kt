@@ -56,8 +56,6 @@ class MainActivity : AppCompatActivity() {
                 preferencesStore.setLanguage(Defaults.LANGUAGE)
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(Defaults.LANGUAGE.tag))
             }
-            // Nothing is asked on a first run: after the splash the app opens on Home.
-            if (!stored.onboardingDone) preferencesStore.setOnboardingDone()
             stored
         }
         link.value = AppLink.from(intent)
@@ -85,10 +83,15 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             AlMushafTheme(themeMode = theme) {
-                AlMushafNavHost(
-                    link = link.value,
-                    onLinkHandled = { link.value = null },
-                )
+                // First run (or "Initial setup" in Settings): the setup steps, then the app on Home.
+                if (!prefs.onboardingDone) {
+                    com.mfouad.almushaf.feature.onboarding.SetupScreen(onFinish = {})
+                } else {
+                    AlMushafNavHost(
+                        link = link.value,
+                        onLinkHandled = { link.value = null },
+                    )
+                }
                 // Counted from the moment the splash is first drawn, by the real clock: a slow
                 // start must not use up its time before it is seen.
                 androidx.compose.runtime.LaunchedEffect(Unit) {

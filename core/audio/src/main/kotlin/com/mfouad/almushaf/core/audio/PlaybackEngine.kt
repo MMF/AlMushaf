@@ -99,6 +99,8 @@ class PlaybackEngine @Inject constructor(
     private var timing: SurahTiming? = null
     /** The ayah the rules currently treat as "playing", and how often it and the range have played. */
     private var currentAyah: AyahTiming? = null
+    /** The ayah whose end was just passed without repeating it; see [tick]. */
+    private var movedOnFrom: AyahTiming? = null
     private var ayahPlays = 1
     private var rangePlays = 1
     /** Ayah to start from once the timings of its surah are known. */
@@ -618,13 +620,22 @@ class PlaybackEngine @Inject constructor(
         val playing = currentAyah ?: t.ayahAt(position).also { currentAyah = it } ?: return
         // The ayah has run its course (or playback has flowed into the next one).
         if (position >= playing.toMs - BOUNDARY_MS) {
-            if (onAyahFinished(s.surah, playing, surahEnded = false)) return
+            // The end counts a little before the ayah's last moment, so the next ticks can still
+            // fall inside it. Once its repeats are done and playback is moving on, it must not be
+            // finished again: its count had been reset, so it was replayed, again and again.
+            if (movedOnFrom !== playing) {
+                if (onAyahFinished(s.surah, playing, surahEnded = false)) return
+                movedOnFrom = playing
+            }
             val natural = t.ayahAt(position)
             if (natural != null && natural.ayah != playing.ayah && natural.fromMs <= position) {
                 currentAyah = natural
                 ayahPlays = 1
             }
-        } else if (position < playing.fromMs - 400) {
+        } else {
+            movedOnFrom = null
+        }
+        if (position < playing.fromMs - 400) {
             // The listener scrubbed backwards.
             currentAyah = t.ayahAt(position)
             ayahPlays = 1
