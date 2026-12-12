@@ -7,6 +7,59 @@ Mushaf, no ads, no tracking, offline once content is on the device.
 datasets by `tools/content-pipeline`, which aborts unless every ayah matches Tanzil. See
 `content/SOURCES.md`.
 
+## Screenshots
+
+| Home | The page | Index | Player |
+|:-:|:-:|:-:|:-:|
+| <img src="store_listing/en/phone/01-home.png" width="200"> | <img src="store_listing/en/phone/02-reader.png" width="200"> | <img src="store_listing/en/phone/03-index.png" width="200"> | <img src="store_listing/en/phone/04-player.png" width="200"> |
+| **Search** | **Statistics** | **Night** | **Arabic** |
+| <img src="store_listing/en/phone/05-search.png" width="200"> | <img src="store_listing/en/phone/06-stats.png" width="200"> | <img src="store_listing/en/phone/07-night.png" width="200"> | <img src="store_listing/ar/phone/01-home.png" width="200"> |
+
+On tablets:
+
+<img src="store_listing/en/tablet/02-reader.png" width="420"> <img src="store_listing/en/tablet/04-player.png" width="420">
+
+## Features
+
+**Read**
+- The Madinah Mushaf (Hafs from Asim, 604 pages), page for page and line for line, in the King Fahd Complex fonts
+- The page as printed, or one ayah under another with the text as large as you like
+- Page colours: white, cream, sepia, green, dark and black
+- Remembers your place and returns you to it in one tap
+- Index of surahs, juz, hizb, quarters, pages and sajdas
+- Bookmarks in colours and folders, highlights, and notes on ayat
+- Share an ayah as text or as a picture
+
+**Listen**
+- Recitations by a range of reciters: murattal, mujawwad and teaching styles
+- The page follows the reciter, and the ayah being recited is marked
+- Repeat an ayah, or leave a pause after each to recite it back
+- Recitation speed and a sleep timer
+- Download recitations to listen offline
+- Car mode with large controls, Android Auto, and casting to a TV
+
+**Understand**
+- Arabic tafsir: al-Muyassar, as-Sa'di, Ibn Kathir, at-Tabari, al-Qurtubi, al-Baghawi, and listening to tafsir
+- Translations of the meanings in English
+- Tap a word for its meaning, root, form and where else it occurs
+- Tajweed colours, with a lesson for each rule
+- Search by word, phrase, root or reference
+
+**Keep it up**
+- Plan a khatmah over the time you choose and get a portion for each day
+- Ready-made plans: Surah al-Kahf on Friday, Surah al-Mulk before sleep, Ayat al-Kursi and the last three surahs, and more
+- Reminders at the times you choose
+- Reading statistics: time read each day, a daily goal, and days in a row
+- Memorisation review with spaced repetition
+- Home-screen widgets
+
+**Privacy**
+- No advertising, no accounts, no analytics
+- Everything you create stays on the device and can be backed up to a file
+- The internet is used only to download the pages, tafsir and recitations you ask for
+
+In Arabic and English, on phones and tablets, in light and dark.
+
 ## Build and run
 
 ```sh
