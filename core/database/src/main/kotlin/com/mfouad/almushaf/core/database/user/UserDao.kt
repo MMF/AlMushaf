@@ -305,8 +305,21 @@ interface PlanDao {
 /** Reading time and pages read, a row per day. */
 @Dao
 interface ReadingStatsDao {
-    @Query("INSERT INTO reading_time (day, seconds) VALUES (:day, :seconds) ON CONFLICT(day) DO UPDATE SET seconds = seconds + :seconds")
-    suspend fun addSeconds(day: Long, seconds: Int)
+    /**
+     * Adds to the day's time, starting the day if need be. Two plain statements on purpose:
+     * "ON CONFLICT ... DO UPDATE" needs SQLite 3.24, and Android 10 and older have less.
+     */
+    @Transaction
+    suspend fun addSeconds(day: Long, seconds: Int) {
+        startDay(ReadingTimeEntity(day, 0))
+        addToDay(day, seconds)
+    }
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun startDay(day: ReadingTimeEntity)
+
+    @Query("UPDATE reading_time SET seconds = seconds + :seconds WHERE day = :day")
+    suspend fun addToDay(day: Long, seconds: Int)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun addPage(page: ReadingPageEntity)

@@ -51,6 +51,9 @@ class TajweedAndBackupFlowTest {
         rule.awaitTag("privacy")
         Screenshots.check(rule, "privacy", compare = false)
         androidx.test.espresso.Espresso.pressBack()
+        // Back from a page without the bottom bar, the last rows may lie under it again.
+        rule.awaitTag("settings")
+        rule.onNodeWithTag("settings").performScrollToNode(hasTestTag("settings_version"))
         rule.clickTag("settings_about")
         rule.awaitTag("about")
     }

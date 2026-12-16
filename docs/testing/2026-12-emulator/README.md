@@ -32,4 +32,23 @@ The growth is native (Android's glyph cache and the page fonts it holds); the Ja
 same process to 81 MB. Five image shares peaked at 139 MB, six rotations at 129 MB; the highest
 figure in any run was 227 MB.
 
-Not run: Android 16, Android 10 with 2 GB.
+## Android 10 with 2 GB (720 x 1520, 48 MB Java heap per app)
+Files are `*_android10-2gb.png`.
+
+| Check | Result |
+|---|---|
+| Reading for ten seconds | **crashed, fixed**: the reading-time query needed SQLite 3.24 (Android 11) |
+| 100 fast page turns (page 1 to 100) | pass: peak 110 MB, Java 8 MB in use, same process |
+| Five ayat shared as images | pass: peak 116 MB, Java 9 MB in use |
+| Six rotations | pass: peak 110 MB, page kept |
+| Killed in the background, opened again | pass: same page (100, 103), and the same tool screen |
+| 27 launches of heavy Google apps | pass: the app was not killed |
+| System bars, light and dark | pass |
+| Reader header on a narrow screen | **page number cut off, fixed** |
+
+The on-device suite there: 198 tests, 12 failures, none a crash. Four compare pictures made on another
+screen size or Android version; seven tap something the smaller screen puts under the bottom bar
+(six pass at the Pixel 8's size, the seventh now scrolls first); in one the reader's bars do not
+hide within the test, though by hand they hide after nine seconds.
+
+Not run: Android 16 (owner's decision).

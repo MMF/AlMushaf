@@ -44,6 +44,8 @@ What is done in the code, and what only the owner can do, before this goes to a 
    **With each release upload its `mapping.txt`**
    (`app/build/outputs/mapping/release/mapping.txt`, rewritten by every release build), so Play
    shows readable crash stack traces. Keep a copy per version.
+   Before uploading, read for a minute in the release build on an Android 10 emulator
+   (AVD `LowRAM_API_29`): older phones have an older SQLite, and nothing else catches that.
 8. **Hosting:** downloads come from this GitHub repository's `main` branch. For real traffic
    move them to a proper file host or CDN and update the base URLs in the pipeline.
 9. **Not finished:** Cast needs a registered receiver; the Desktop Head Unit was not run;

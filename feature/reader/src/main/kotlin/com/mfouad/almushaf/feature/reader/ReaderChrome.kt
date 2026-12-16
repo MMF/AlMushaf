@@ -1,5 +1,7 @@
 package com.mfouad.almushaf.feature.reader
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -90,6 +92,9 @@ internal fun ReaderTopBar(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        // Narrow phones: smaller rather than without its page number, which comes last.
+                        autoSize = TextAutoSize.StepBased(8.sp, MaterialTheme.typography.bodySmall.fontSize, 0.5.sp),
                     )
                 }
                 castButton()

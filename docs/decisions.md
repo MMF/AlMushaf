@@ -551,3 +551,7 @@ Decisions taken while the owner was away. Each can be revisited.
 147. **Lists scroll behind the gesture handle; three-button navigation gets a veil** in the
      page's colour, so the system's buttons stay readable over passing content. Home, whose
      title scrolls away too, has the same veil behind the status bar.
+148. **SQL stays within what Android 7 ships (SQLite 3.9)**: no `ON CONFLICT ... DO UPDATE`, window
+     functions or `RETURNING`, and lists in groups of at most 999. Version 5.0 crashed on
+     Android 10 and older after ten seconds of reading because of one such statement; the
+     compiler does not catch this.
