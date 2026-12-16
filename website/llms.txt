@@ -11,6 +11,14 @@ Facts:
 - Google Play package: com.Quran.Tajweed
 - Install: https://play.google.com/store/apps/details?id=com.Quran.Tajweed
 
+بالعربية: اقرأ مصحف المدينة صفحةً بصفحة كما طُبع، واستمع إلى ١٨ قارئًا، وافتح التفسير ومعاني الكلمات، وتابع ختمتك ووردك. تطبيق مجاني لأندرويد، بلا إعلانات ولا حسابات.
+
+- النظام: أندرويد ٧٫٠ أو أحدث، للهاتف والجهاز اللوحي. لا توجد نسخة للآيفون حاليًا.
+- السعر: مجاني. بلا إعلانات ولا مشتريات داخل التطبيق ولا اشتراك ولا حساب.
+- المصحف: مصحف المدينة، برواية حفص عن عاصم، ٦٠٤ صفحات.
+- لغات التطبيق: العربية والإنجليزية.
+- التثبيت: https://play.google.com/store/apps/details?id=com.Quran.Tajweed
+
 ## Pages
 
 - [Features and questions, English](https://almushaf-app.mfouad.dev/en/index.md): everything the app does, the reciters, and common questions

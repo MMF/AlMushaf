@@ -417,6 +417,14 @@ Facts:
 - Google Play package: com.Quran.Tajweed
 - Install: {PLAY}
 
+بالعربية: {T['ar']['desc']}
+
+- النظام: أندرويد ٧٫٠ أو أحدث، للهاتف والجهاز اللوحي. لا توجد نسخة للآيفون حاليًا.
+- السعر: مجاني. بلا إعلانات ولا مشتريات داخل التطبيق ولا اشتراك ولا حساب.
+- المصحف: مصحف المدينة، برواية حفص عن عاصم، ٦٠٤ صفحات.
+- لغات التطبيق: العربية والإنجليزية.
+- التثبيت: {PLAY}
+
 ## Pages
 
 - [Features and questions, English]({SITE}/en/index.md): everything the app does, the reciters, and common questions
@@ -453,6 +461,9 @@ wr('_headers',f'''/*
 
 /assets/img/*
   Cache-Control: public, max-age=604800
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
 
 /index.md
   Content-Type: text/markdown; charset=utf-8
