@@ -55,6 +55,7 @@ import com.mfouad.almushaf.core.designsystem.AppTheme
 import com.mfouad.almushaf.core.designsystem.Hairline
 import com.mfouad.almushaf.core.designsystem.NumberBadge
 import com.mfouad.almushaf.core.designsystem.displayName
+import com.mfouad.almushaf.core.designsystem.exceptBottom
 import com.mfouad.almushaf.core.designsystem.isArabicUi
 import com.mfouad.almushaf.core.designsystem.localizedNumber
 import com.mfouad.almushaf.core.designsystem.R as DesignR
@@ -105,7 +106,7 @@ fun RecitersScreen(
             }
         },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding).testTag("reciter_list"), contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding.exceptBottom()).testTag("reciter_list"), contentPadding = PaddingValues(bottom = 24.dp + padding.calculateBottomPadding())) {
             items(state.reciters, key = { it.reciter.id }) { row ->
                 Column(
                     Modifier.clickable(role = Role.Button) {
@@ -215,7 +216,7 @@ fun ReciterScreen(
             )
         },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding).testTag("reciter_surahs"), contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding.exceptBottom()).testTag("reciter_surahs"), contentPadding = PaddingValues(bottom = 24.dp + padding.calculateBottomPadding())) {
             items(state.rows, key = { it.surah.number }) { row ->
                 val nowPlaying = playback.active && playback.reciter?.id == state.reciter?.id && playback.surah == row.surah.number
                 Column(
@@ -342,7 +343,7 @@ fun DownloadsScreen(
             )
         },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding).testTag("downloads"), contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding.exceptBottom()).testTag("downloads"), contentPadding = PaddingValues(bottom = 24.dp + padding.calculateBottomPadding())) {
             if (state.queue.isEmpty() && state.storage.isEmpty()) {
                 item {
                     com.mfouad.almushaf.core.designsystem.EmptyState(

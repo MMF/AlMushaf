@@ -1,5 +1,13 @@
 package com.mfouad.almushaf.feature.search
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.ui.platform.LocalConfiguration
 import com.mfouad.almushaf.core.designsystem.AppIcons
 import com.mfouad.almushaf.core.designsystem.AppFilterChip
 import android.app.Activity
@@ -74,6 +82,7 @@ import com.mfouad.almushaf.core.designsystem.localizedNumber
 import com.mfouad.almushaf.core.model.Surah
 import com.mfouad.almushaf.core.designsystem.R as DesignR
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SearchScreen(
     onOpenAyah: (surah: Int, ayah: Int) -> Unit,
@@ -97,7 +106,15 @@ fun SearchScreen(
         onOpenAyah(surah, ayah)
     }
 
-    Column(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).testTag("search")) {
+    // On a phone held sideways the keyboard leaves room for little more than the field: while
+    // typing there, the filters make way for the results and return when the keyboard closes.
+    val cramped = WindowInsets.isImeVisible && LocalConfiguration.current.screenHeightDp < 480 && state.query.isNotEmpty()
+
+    // The results end at the keyboard, not behind it.
+    Column(
+        modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
+            .imePadding().testTag("search"),
+    ) {
         OutlinedTextField(
             value = state.query,
             onValueChange = viewModel::setQuery,
@@ -133,10 +150,10 @@ fun SearchScreen(
             }),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = AppTheme.spacing.lg, end = AppTheme.spacing.lg, top = AppTheme.spacing.lg, bottom = AppTheme.spacing.sm)
+                .padding(start = AppTheme.spacing.lg, end = AppTheme.spacing.lg, top = if (cramped) 0.dp else AppTheme.spacing.lg, bottom = if (cramped) 0.dp else AppTheme.spacing.sm)
                 .testTag("search_field"),
         )
-        Filters(state, viewModel)
+        if (!cramped) Filters(state, viewModel)
 
         val results = state.results
         val textHits = state.textHits

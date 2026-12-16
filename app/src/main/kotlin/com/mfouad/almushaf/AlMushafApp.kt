@@ -1,5 +1,9 @@
 package com.mfouad.almushaf
 
+import com.mfouad.almushaf.core.mushaf.MushafTypefaces
+import com.mfouad.almushaf.core.data.MushafRepository
+import com.mfouad.almushaf.core.audio.SurahArtwork
+import com.mfouad.almushaf.core.audio.ReciterPhotos
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
@@ -29,12 +33,28 @@ class AlMushafApp : Application(), Configuration.Provider {
     @Inject lateinit var khatmat: KhatmahRepository
     @Inject lateinit var preferences: UserPreferencesStore
 
+    @Inject lateinit var typefaces: MushafTypefaces
+    @Inject lateinit var mushaf: MushafRepository
+    @Inject lateinit var artwork: SurahArtwork
+
     @Inject
     @AppScope
     lateinit var appScope: CoroutineScope
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
+
+    /**
+     * The system wants memory back, or the app has left the screen: everything that can be made
+     * or read again is let go. What is on screen is held by the screen itself and stays.
+     */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        typefaces.clear()
+        mushaf.clearCache()
+        artwork.clear()
+        ReciterPhotos.clear()
+    }
 
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     override fun onCreate() {

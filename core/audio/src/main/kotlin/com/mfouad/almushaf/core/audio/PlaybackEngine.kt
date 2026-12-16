@@ -32,6 +32,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.withContext
 
 /**
  * The recitation player. Owns the ExoPlayer, turns its position into "which ayah, which word",
@@ -51,6 +52,7 @@ class PlaybackEngine @Inject constructor(
     private val quran: QuranRepository,
     private val preferences: UserPreferencesStore,
     private val downloads: AudioDownloadRepository,
+    private val artwork: SurahArtwork,
 ) {
     private var playJob: Job? = null
     /** Last surah in the player's queue; later surahs are fetched and verified when reached. */
@@ -72,9 +74,6 @@ class PlaybackEngine @Inject constructor(
 
     /** Asked to play a library item by id when a media controller (car, assistant) requests one. */
     var onLibraryRequest: ((mediaId: String) -> Unit)? = null
-
-    /** Supplies the picture shown with a surah in the car and the notification (PNG or JPEG bytes). */
-    var artwork: ((surah: Int, reciter: Reciter) -> ByteArray?)? = null
 
     /** Told when a passage set with a range has been recited to its end, with all its repeats. */
     var onPassageEnded: (() -> Unit)? = null
@@ -276,6 +275,10 @@ class PlaybackEngine @Inject constructor(
             if (entries.any { it.basmala } && reciters.isDownloaded(r.id, from.surah) && !reciters.isDownloaded(r.id, 1)) {
                 scope.launch { downloads.enqueue(r.id, listOf(1)) }
             }
+            // The picture shown with each surah in the notification, on the lock screen and in the car.
+            val pictures = withContext(Dispatchers.Default) {
+                entries.map { it.surah }.distinct().associateWith { artwork.get(it, null, surahs[it - 1].nameArabic) }
+            }
             val items = entries.map { (s, basmala) ->
                 MediaItem.Builder()
                     .setMediaId(if (basmala) "${r.id}/$s/basmala" else "${r.id}/$s")
@@ -298,7 +301,7 @@ class PlaybackEngine @Inject constructor(
                             .setAlbumTitle(rangeLabel(s) ?: r.nameEn)
                             .setSubtitle(rangeLabel(s))
                             .setTrackNumber(s)
-                            .apply { artwork?.invoke(s, r)?.let { setArtworkData(it, MediaMetadata.PICTURE_TYPE_FRONT_COVER) } }
+                            .apply { pictures[s]?.let { setArtworkData(it, MediaMetadata.PICTURE_TYPE_FRONT_COVER) } }
                             .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
                             .build(),
                     )

@@ -20,7 +20,8 @@ Run:
           :core:reminders:connectedDebugAndroidTest :app:connectedDebugAndroidTest --max-workers=3
 ```
 
-Last full run: 31 unit tests and 121 device tests, all passing. Running `connectedDebugAndroidTest`
+Last full run (16 December 2026, Android 17 emulator): 73 unit tests and 198 device tests, all
+passing but 9 skipped. Running `connectedDebugAndroidTest`
 for every module at once fails at dex merging in modules without tests; name the modules as above.
 
 Not covered by automated tests: actual audio playback and its repeat rules (checked by hand on

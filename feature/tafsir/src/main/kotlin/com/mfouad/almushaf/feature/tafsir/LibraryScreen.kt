@@ -38,6 +38,7 @@ import com.mfouad.almushaf.core.data.PackStatus
 import com.mfouad.almushaf.core.data.TextKind
 import com.mfouad.almushaf.core.designsystem.AppTheme
 import com.mfouad.almushaf.core.designsystem.Hairline
+import com.mfouad.almushaf.core.designsystem.exceptBottom
 import com.mfouad.almushaf.core.designsystem.localizedNumber
 import kotlinx.serialization.Serializable
 import com.mfouad.almushaf.core.designsystem.R as DesignR
@@ -62,7 +63,7 @@ fun LibraryScreen(onBack: () -> Unit, viewModel: LibraryViewModel = hiltViewMode
             )
         },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding).testTag("library"), contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding.exceptBottom()).testTag("library"), contentPadding = PaddingValues(bottom = 24.dp + padding.calculateBottomPadding())) {
             item {
                 Text(
                     stringResource(R.string.library_intro),

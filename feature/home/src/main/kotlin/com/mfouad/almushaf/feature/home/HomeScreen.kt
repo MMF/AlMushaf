@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mfouad.almushaf.core.data.KhatmahStatus
+import com.mfouad.almushaf.core.designsystem.StatusBarVeil
 import com.mfouad.almushaf.core.designsystem.AppCard
 import com.mfouad.almushaf.core.designsystem.AppIcons
 import com.mfouad.almushaf.core.designsystem.AppTheme
@@ -112,104 +113,108 @@ fun HomeScreen(
     val spacing = AppTheme.spacing
     val stagger = rememberEnterStagger()
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize().background(AppTheme.colors.background).testTag("home"),
-        contentPadding = PaddingValues(bottom = spacing.xl),
-    ) {
-        item(key = "header") {
-            ScreenHeader(title = stringResource(R.string.home_title), subtitle = hijriDate())
-        }
-        item(key = "continue") {
-            ContinueCard(
-                place = state.lastRead,
-                pageCount = state.pageCount,
-                miniature = miniature,
-                nameFont = remember { FontFamily(viewModel.surahNameTypeface) },
-                onClick = onContinue,
-                modifier = Modifier.padding(horizontal = spacing.gutter).padding(top = spacing.sm).staggeredEnter(stagger, 0),
-            )
-        }
-        item(key = "plans") {
-            Column(
-                Modifier.padding(horizontal = spacing.gutter).padding(top = spacing.lg).staggeredEnter(stagger, 1),
-                verticalArrangement = Arrangement.spacedBy(spacing.md),
-            ) {
-                WirdCard(state.wird, onOpenPage, onOpenKhatmah)
-                state.wird?.let { KhatmahCard(it, onOpenKhatmah) }
-                reading?.let { ReadingCard(it, onOpenStats) }
+    Box(modifier) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().background(AppTheme.colors.background).testTag("home"),
+            contentPadding = PaddingValues(bottom = spacing.xl),
+        ) {
+            item(key = "header") {
+                ScreenHeader(title = stringResource(R.string.home_title), subtitle = hijriDate())
             }
-        }
-        item(key = "quick") {
-            // A tidy grid: three across, two down.
-            val actions = listOf(
-                QuickAction(AppIcons.Index, R.string.home_quick_surahs, "quick_surahs") { onOpenIndex(0) },
-                QuickAction(AppIcons.Juz, R.string.home_quick_juz, "quick_juz") { onOpenIndex(1) },
-                QuickAction(AppIcons.Bookmark, R.string.home_quick_bookmarks, "quick_bookmarks") { onOpenIndex(5) },
-                QuickAction(AppIcons.Headphones, R.string.home_quick_recitations, "quick_recitations", onOpenRecitations),
-                QuickAction(AppIcons.Jump, R.string.home_quick_jump, "quick_jump", onJump),
-                QuickAction(AppIcons.Memorize, R.string.home_quick_memorize, "memorize_card", onOpenMemorize),
-            )
-            Column(
-                Modifier.padding(horizontal = spacing.gutter).padding(top = spacing.lg).staggeredEnter(stagger, 2),
-                verticalArrangement = Arrangement.spacedBy(spacing.md),
-            ) {
-                actions.chunked(3).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
-                        row.forEach { action ->
-                            val memorize = action.tag == "memorize_card"
-                            QuickTile(
-                                action = action,
-                                badge = state.reviewsDue?.takeIf { memorize && it > 0 },
-                                state = if (memorize) memorizeStatus(state.reviewsDue) else null,
-                                modifier = Modifier.weight(1f),
-                            )
+            item(key = "continue") {
+                ContinueCard(
+                    place = state.lastRead,
+                    pageCount = state.pageCount,
+                    miniature = miniature,
+                    nameFont = remember { FontFamily(viewModel.surahNameTypeface) },
+                    onClick = onContinue,
+                    modifier = Modifier.padding(horizontal = spacing.gutter).padding(top = spacing.sm).staggeredEnter(stagger, 0),
+                )
+            }
+            item(key = "plans") {
+                Column(
+                    Modifier.padding(horizontal = spacing.gutter).padding(top = spacing.lg).staggeredEnter(stagger, 1),
+                    verticalArrangement = Arrangement.spacedBy(spacing.md),
+                ) {
+                    WirdCard(state.wird, onOpenPage, onOpenKhatmah)
+                    state.wird?.let { KhatmahCard(it, onOpenKhatmah) }
+                    reading?.let { ReadingCard(it, onOpenStats) }
+                }
+            }
+            item(key = "quick") {
+                // A tidy grid: three across, two down.
+                val actions = listOf(
+                    QuickAction(AppIcons.Index, R.string.home_quick_surahs, "quick_surahs") { onOpenIndex(0) },
+                    QuickAction(AppIcons.Juz, R.string.home_quick_juz, "quick_juz") { onOpenIndex(1) },
+                    QuickAction(AppIcons.Bookmark, R.string.home_quick_bookmarks, "quick_bookmarks") { onOpenIndex(5) },
+                    QuickAction(AppIcons.Headphones, R.string.home_quick_recitations, "quick_recitations", onOpenRecitations),
+                    QuickAction(AppIcons.Jump, R.string.home_quick_jump, "quick_jump", onJump),
+                    QuickAction(AppIcons.Memorize, R.string.home_quick_memorize, "memorize_card", onOpenMemorize),
+                )
+                Column(
+                    Modifier.padding(horizontal = spacing.gutter).padding(top = spacing.lg).staggeredEnter(stagger, 2),
+                    verticalArrangement = Arrangement.spacedBy(spacing.md),
+                ) {
+                    actions.chunked(3).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
+                            row.forEach { action ->
+                                val memorize = action.tag == "memorize_card"
+                                QuickTile(
+                                    action = action,
+                                    badge = state.reviewsDue?.takeIf { memorize && it > 0 },
+                                    state = if (memorize) memorizeStatus(state.reviewsDue) else null,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
                         }
                     }
                 }
             }
-        }
-        daily?.let { d ->
-            item(key = "daily_ayah") {
-                val shareContext = androidx.compose.ui.platform.LocalContext.current
-                val shareScope = androidx.compose.runtime.rememberCoroutineScope()
-                val chooser = stringResource(R.string.home_share_ayah)
-                DailyAyahCard(
-                    ayah = d,
-                    font = remember { FontFamily(viewModel.quranTypeface) },
-                    onClick = { onOpenAyah(d.key.surah, d.key.ayah) },
-                    onShare = {
-                        shareScope.launch {
-                            val send = android.content.Intent(android.content.Intent.ACTION_SEND)
-                                .setType("text/plain")
-                                .putExtra(android.content.Intent.EXTRA_TEXT, viewModel.shareText(d))
-                            shareContext.startActivity(android.content.Intent.createChooser(send, chooser))
-                        }
-                    },
-                    modifier = Modifier.padding(horizontal = spacing.gutter).padding(top = spacing.xl).staggeredEnter(stagger, 3),
-                )
+            daily?.let { d ->
+                item(key = "daily_ayah") {
+                    val shareContext = androidx.compose.ui.platform.LocalContext.current
+                    val shareScope = androidx.compose.runtime.rememberCoroutineScope()
+                    val chooser = stringResource(R.string.home_share_ayah)
+                    DailyAyahCard(
+                        ayah = d,
+                        font = remember { FontFamily(viewModel.quranTypeface) },
+                        onClick = { onOpenAyah(d.key.surah, d.key.ayah) },
+                        onShare = {
+                            shareScope.launch {
+                                val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+                                    .setType("text/plain")
+                                    .putExtra(android.content.Intent.EXTRA_TEXT, viewModel.shareText(d))
+                                shareContext.startActivity(android.content.Intent.createChooser(send, chooser))
+                            }
+                        },
+                        modifier = Modifier.padding(horizontal = spacing.gutter).padding(top = spacing.xl).staggeredEnter(stagger, 3),
+                    )
+                }
+            }
+            item(key = "ready_plans") {
+                Column(Modifier.padding(top = spacing.xl)) { plansSection() }
+            }
+            if (!state.loading && !state.download.complete) {
+                item(key = "download") {
+                    DownloadCard(
+                        state = state,
+                        onStart = viewModel::startDownload,
+                        onCancel = viewModel::cancelDownload,
+                        modifier = Modifier.padding(horizontal = spacing.gutter).padding(top = spacing.xl),
+                    )
+                }
+            }
+            if (state.recent.isNotEmpty()) {
+                item(key = "recent_title") {
+                    SectionTitle(stringResource(R.string.home_recent), Modifier.padding(top = spacing.xl, bottom = spacing.xs))
+                }
+                items(state.recent, key = { "r${it.timestamp}" }) { place ->
+                    RecentRow(place) { onOpenPage(place.page) }
+                }
             }
         }
-        item(key = "ready_plans") {
-            Column(Modifier.padding(top = spacing.xl)) { plansSection() }
-        }
-        if (!state.loading && !state.download.complete) {
-            item(key = "download") {
-                DownloadCard(
-                    state = state,
-                    onStart = viewModel::startDownload,
-                    onCancel = viewModel::cancelDownload,
-                    modifier = Modifier.padding(horizontal = spacing.gutter).padding(top = spacing.xl),
-                )
-            }
-        }
-        if (state.recent.isNotEmpty()) {
-            item(key = "recent_title") {
-                SectionTitle(stringResource(R.string.home_recent), Modifier.padding(top = spacing.xl, bottom = spacing.xs))
-            }
-            items(state.recent, key = { "r${it.timestamp}" }) { place ->
-                RecentRow(place) { onOpenPage(place.page) }
-            }
-        }
+        // The title scrolls away with the list here, so nothing else covers what passes the clock.
+        StatusBarVeil()
     }
 }
 
@@ -417,7 +422,7 @@ private fun KhatmahCard(status: KhatmahStatus, onOpen: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(AppIcons.Khatmah, null, tint = AppTheme.colors.primary, modifier = Modifier.size(20.dp))
                 Text(
-                    k.name,
+                    k.name.ifBlank { stringResource(R.string.home_khatmah_unnamed) },
                     style = MaterialTheme.typography.titleMedium,
                     color = AppTheme.colors.text,
                     maxLines = 1,

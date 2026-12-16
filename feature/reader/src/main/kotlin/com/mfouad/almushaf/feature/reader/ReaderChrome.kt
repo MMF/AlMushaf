@@ -1,5 +1,9 @@
 package com.mfouad.almushaf.feature.reader
 
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.animation.togetherWith
 import androidx.compose.ui.semantics.setProgress
@@ -16,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
@@ -49,6 +52,7 @@ import com.mfouad.almushaf.core.model.ReaderMode
 import kotlin.math.roundToInt
 import com.mfouad.almushaf.core.designsystem.R as DesignR
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ReaderTopBar(
     title: String,
@@ -67,7 +71,11 @@ internal fun ReaderTopBar(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout))
+                    // The bars' room even while they are hidden, so the title does not jump as they go.
+                    .windowInsetsPadding(
+                        WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout)
+                            .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                    )
                     .height(64.dp)
                     .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -133,6 +141,7 @@ internal fun ReaderTopBar(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ReaderBottomBar(
     page: Int,
@@ -153,7 +162,11 @@ internal fun ReaderBottomBar(
             juzStartPages = juzStartPages,
             onPageSelected = onPageSelected,
             // Clear of the rise around the bar's centre button.
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 34.dp),
+            modifier = Modifier
+                .windowInsetsPadding(
+                    WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal),
+                )
+                .padding(start = 16.dp, end = 16.dp, bottom = 34.dp),
         )
         navBar()
     }

@@ -55,6 +55,7 @@ import com.mfouad.almushaf.core.designsystem.AppCard
 import com.mfouad.almushaf.core.designsystem.AppTheme
 import com.mfouad.almushaf.core.designsystem.Hairline
 import com.mfouad.almushaf.core.designsystem.displayName
+import com.mfouad.almushaf.core.designsystem.exceptBottom
 import com.mfouad.almushaf.core.designsystem.localizedNumber
 import com.mfouad.almushaf.core.designsystem.R as DesignR
 
@@ -89,7 +90,7 @@ fun MemorizeScreen(
         },
     ) { padding ->
         val o = overview ?: return@Scaffold
-        LazyColumn(Modifier.fillMaxSize().padding(padding).testTag("memorize"), contentPadding = PaddingValues(bottom = 32.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding.exceptBottom()).testTag("memorize"), contentPadding = PaddingValues(bottom = 32.dp + padding.calculateBottomPadding())) {
             if (o.cards.isEmpty()) {
                 item {
                     Column(Modifier.fillMaxWidth().padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally) {

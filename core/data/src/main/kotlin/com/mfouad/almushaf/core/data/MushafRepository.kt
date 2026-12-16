@@ -44,6 +44,9 @@ class MushafRepository @Inject constructor(
     private val layoutCache = LruCache<String, PageLayout>(24)
     private val pageInfoCache = HashMap<MushafId, List<PageInfo>>()
 
+    /** Lets go of the page layouts kept for quick turning; they are read again when needed. */
+    fun clearCache() = layoutCache.evictAll()
+
     private fun dao(id: MushafId): MushafDao {
         val d = descriptor(id)
         return databases.get(d.id.value, d.bundledLayoutAsset).mushafDao()

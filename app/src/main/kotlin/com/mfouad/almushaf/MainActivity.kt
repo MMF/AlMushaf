@@ -1,5 +1,17 @@
 package com.mfouad.almushaf
 
+import com.mfouad.almushaf.core.model.ThemeMode
+import com.mfouad.almushaf.core.designsystem.SystemBarsState
+import com.mfouad.almushaf.core.designsystem.LocalSystemBars
+import com.mfouad.almushaf.core.designsystem.LocalIsDark
+import com.mfouad.almushaf.core.designsystem.BehindBars
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Composable
+import androidx.activity.SystemBarStyle
+import android.graphics.Color
+import android.content.res.Configuration
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -46,7 +58,6 @@ class MainActivity : AppCompatActivity() {
         // Shown from a cold start only: a rotation or a return from the background brings a
         // saved state with it.
         val showSplash = mutableStateOf(splashEnabled && savedInstanceState == null)
-        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // One small read so the first frame already has the right theme.
         val initial: UserPreferences = runBlocking {
@@ -71,6 +82,8 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+        // The app draws behind the system bars; their icons suit the theme from the first frame.
+        applyBars(BehindBars(isDark(initial.themeAt(minuteOfDay()))))
         setContent {
             val prefs by preferencesStore.preferences.collectAsStateWithLifecycle(initialValue = initial)
             // With a night schedule the theme follows the clock; wake up exactly when it next changes.
@@ -82,7 +95,10 @@ class MainActivity : AppCompatActivity() {
                     value = prefs.themeAt(minuteOfDay())
                 }
             }
+            val bars = remember { SystemBarsState() }
             AlMushafTheme(themeMode = theme) {
+                SystemBarStyles(bars)
+                androidx.compose.runtime.CompositionLocalProvider(LocalSystemBars provides bars) {
                 // First run (or "Initial setup" in Settings): the setup steps, then the app on Home.
                 if (!prefs.onboardingDone) {
                     com.mfouad.almushaf.feature.onboarding.SetupScreen(onFinish = {})
@@ -110,11 +126,51 @@ class MainActivity : AppCompatActivity() {
                     enter = androidx.compose.animation.EnterTransition.None,
                     exit = androidx.compose.animation.fadeOut(com.mfouad.almushaf.core.designsystem.Motion.emphasized()),
                 ) { SplashOverlay() }
+                }
             }
         }
     }
 
+    /**
+     * Keeps the bars' icons readable on what is behind them, as the theme, the page colour and
+     * the screen change. The window is given the system's icons again when the splash screen
+     * hands over and when the app returns to the front, so they are set again then.
+     */
+    @Composable
+    private fun SystemBarStyles(bars: SystemBarsState) {
+        val behind = bars.current(theme = BehindBars(LocalIsDark.current))
+        LaunchedEffect(behind) {
+            // Once now, and again after the splash screen has left.
+            repeat(4) {
+                applyBars(behind)
+                delay(300)
+            }
+        }
+        LifecycleResumeEffect(behind) {
+            applyBars(behind)
+            onPauseOrDispose {}
+        }
+    }
+
+    /** Edge to edge, with bars that are clear and icons that show on [behind]. */
+    private fun applyBars(behind: BehindBars) =
+        enableEdgeToEdge(statusBarStyle = barStyle(behind.statusDark), navigationBarStyle = barStyle(behind.navigationDark))
+
+    private fun barStyle(dark: Boolean): SystemBarStyle =
+        if (dark) SystemBarStyle.dark(Color.TRANSPARENT)
+        // The second colour is only for Android 7, whose navigation bar cannot have dark icons.
+        else SystemBarStyle.light(Color.TRANSPARENT, OLD_NAVIGATION_SCRIM)
+
+    private fun isDark(mode: ThemeMode): Boolean = when (mode) {
+        ThemeMode.DARK -> true
+        ThemeMode.SYSTEM ->
+            resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        else -> false
+    }
+
     companion object {
+        private const val OLD_NAVIGATION_SCRIM = 0x801B1B1B.toInt()
+
         /** Tests switch the splash off so that they do not each wait two seconds behind it. */
         @JvmStatic var splashEnabled: Boolean = true
 

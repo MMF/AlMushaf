@@ -60,6 +60,7 @@ import com.mfouad.almushaf.core.designsystem.AppCard
 import com.mfouad.almushaf.core.designsystem.AppTheme
 import com.mfouad.almushaf.core.designsystem.ProgressRing
 import com.mfouad.almushaf.core.designsystem.currentLocale
+import com.mfouad.almushaf.core.designsystem.exceptBottom
 import com.mfouad.almushaf.core.designsystem.localizedNumber
 import com.mfouad.almushaf.core.designsystem.numberLocale
 import com.mfouad.almushaf.core.model.KhatmahPlanner
@@ -98,7 +99,8 @@ fun KhatmahScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { creating = true },
-                icon = { Icon(AppIcons.Add, null) },
+                // Material hides the text from screen readers, so the icon carries the name.
+                icon = { Icon(AppIcons.Add, stringResource(R.string.khatmah_new)) },
                 text = { Text(stringResource(R.string.khatmah_new)) },
                 modifier = Modifier.testTag("khatmah_new"),
             )
@@ -122,8 +124,8 @@ fun KhatmahScreen(
                 )
             }
             else -> LazyColumn(
-                Modifier.fillMaxSize().padding(padding).testTag("khatmah_list"),
-                contentPadding = PaddingValues(start = AppTheme.spacing.gutter, end = AppTheme.spacing.gutter, top = 8.dp, bottom = 96.dp),
+                Modifier.fillMaxSize().padding(padding.exceptBottom()).testTag("khatmah_list"),
+                contentPadding = PaddingValues(start = AppTheme.spacing.gutter, end = AppTheme.spacing.gutter, top = 8.dp, bottom = 96.dp + padding.calculateBottomPadding()),
                 verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.md),
             ) {
                 val active = list.filter { !it.khatmah.finished }

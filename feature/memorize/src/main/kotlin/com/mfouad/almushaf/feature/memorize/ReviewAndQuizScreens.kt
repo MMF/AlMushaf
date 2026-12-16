@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -73,7 +72,7 @@ private fun SessionScaffold(title: String, progress: String, onBack: () -> Unit,
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
-    ) { padding -> Box(Modifier.fillMaxSize().padding(padding).navigationBarsPadding()) { content() } }
+    ) { padding -> Box(Modifier.fillMaxSize().padding(padding)) { content() } }
 }
 
 @Composable

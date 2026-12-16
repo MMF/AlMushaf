@@ -1,6 +1,13 @@
 package com.mfouad.almushaf.feature.onboarding
 
-import android.graphics.BitmapFactory
+import com.mfouad.almushaf.core.audio.ReciterPhotos
+import com.mfouad.almushaf.core.designsystem.LocalIsDark
+import com.mfouad.almushaf.core.designsystem.SystemBarsBehind
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -26,11 +33,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -102,10 +107,8 @@ import com.mfouad.almushaf.core.model.PageBackground
 import com.mfouad.almushaf.core.model.ThemeMode
 import com.mfouad.almushaf.core.mushaf.MushafPage
 import com.mfouad.almushaf.core.mushaf.pageBorder
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.util.Locale
 
 private enum class Step(val title: Int, val body: Int) {
@@ -153,6 +156,8 @@ fun SetupScreen(onFinish: () -> Unit, viewModel: SetupViewModel = hiltViewModel(
     }
     BackHandler(enabled = stepIndex > 0) { go(stepIndex - 1) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // The header is dark in every theme; the steps below it follow the theme being chosen.
+    SystemBarsBehind(statusDark = true, navigationDark = LocalIsDark.current)
 
     Column(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("setup"),
@@ -166,7 +171,7 @@ fun SetupScreen(onFinish: () -> Unit, viewModel: SetupViewModel = hiltViewModel(
                 (slideInHorizontally(Motion.spatial()) { sign * it / 3 } + fadeIn(Motion.fade()))
                     .togetherWith(slideOutHorizontally(Motion.spatial()) { -sign * it / 3 } + fadeOut(Motion.quick()))
             },
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
             label = "setupStep",
         ) { shown ->
             if (prefs == null) return@AnimatedContent
@@ -207,7 +212,7 @@ private fun SetupHeader(step: Int, title: String, body: String) {
             .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
             .background(Brush.verticalGradient(listOf(colors.heroTop, colors.heroBottom)))
             .geometricPattern(colors.heroGold.copy(alpha = 0.16f))
-            .statusBarsPadding()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .padding(horizontal = AppTheme.spacing.gutter)
             .padding(top = 12.dp, bottom = 20.dp)
             .testTag("setup_header"),
@@ -253,7 +258,7 @@ private fun SetupHeader(step: Int, title: String, body: String) {
 private fun BottomBar(step: Int, onBack: () -> Unit, onNext: () -> Unit) {
     val last = step == Step.entries.lastIndex
     Row(
-        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = AppTheme.spacing.gutter, vertical = 12.dp),
+        Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)).padding(horizontal = AppTheme.spacing.gutter, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (step > 0) {
@@ -464,9 +469,7 @@ private fun Portrait(reciter: Reciter, size: Dp, highlighted: Boolean) {
     val context = LocalContext.current
     val path = reciter.image
     val bitmap by produceState<ImageBitmap?>(null, path) {
-        value = if (path == null) null else withContext(Dispatchers.IO) {
-            runCatching { context.assets.open(path).use(BitmapFactory::decodeStream)?.asImageBitmap() }.getOrNull()
-        }
+        value = path?.let { ReciterPhotos.load(context, it) }?.asImageBitmap()
     }
     val ring by animateColorAsState(if (highlighted) AppTheme.colors.gold else AppTheme.extra.hairline, Motion.fade(), label = "portraitRing")
     Box(

@@ -69,7 +69,9 @@ import com.mfouad.almushaf.core.designsystem.Hairline
 import com.mfouad.almushaf.core.designsystem.LocalIsDark
 import com.mfouad.almushaf.core.designsystem.TajweedPalette
 import com.mfouad.almushaf.core.designsystem.displayName
+import com.mfouad.almushaf.core.designsystem.exceptBottom
 import com.mfouad.almushaf.core.designsystem.localizedNumber
+import com.mfouad.almushaf.core.designsystem.partialSheetProperties
 import com.mfouad.almushaf.core.model.AyahKey
 import com.mfouad.almushaf.core.model.Surah
 import com.mfouad.almushaf.core.model.TajweedRule
@@ -202,7 +204,7 @@ fun TajweedScreen(onBack: () -> Unit, viewModel: TajweedViewModel = hiltViewMode
             )
         },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding).testTag("tajweed_lessons"), contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding.exceptBottom()).testTag("tajweed_lessons"), contentPadding = PaddingValues(bottom = 24.dp + padding.calculateBottomPadding())) {
             item {
                 Text(
                     stringResource(R.string.tajweed_intro),
@@ -258,7 +260,7 @@ fun TajweedRuleSheet(
     val font = remember { FontFamily(viewModel.quranTypeface) }
     val dark = LocalIsDark.current
 
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+    ModalBottomSheet(onDismissRequest = onDismiss, properties = partialSheetProperties(), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp).testTag("tajweed_rule_sheet")) {
             Row(Modifier.padding(horizontal = AppTheme.spacing.gutter), verticalAlignment = Alignment.CenterVertically) {
                 RuleDot(rule)

@@ -1,7 +1,7 @@
 package com.mfouad.almushaf.feature.audio
 
+import com.mfouad.almushaf.core.audio.ReciterPhotos
 import com.mfouad.almushaf.core.designsystem.AppIcons
-import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,8 +25,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mfouad.almushaf.core.audio.Reciter
 import com.mfouad.almushaf.core.designsystem.AppTheme
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * The reciter's photograph in a circle. Reciters for whom no photograph with a clear licence
@@ -37,9 +35,7 @@ fun ReciterAvatar(reciter: Reciter?, modifier: Modifier = Modifier, size: Dp = 4
     val context = LocalContext.current
     val path = reciter?.image
     val bitmap by produceState<ImageBitmap?>(null, path) {
-        value = if (path == null) null else withContext(Dispatchers.IO) {
-            runCatching { context.assets.open(path).use(BitmapFactory::decodeStream)?.asImageBitmap() }.getOrNull()
-        }
+        value = path?.let { ReciterPhotos.load(context, it) }?.asImageBitmap()
     }
     Box(
         modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)

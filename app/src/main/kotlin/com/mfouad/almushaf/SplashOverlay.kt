@@ -1,5 +1,6 @@
 package com.mfouad.almushaf
 
+import com.mfouad.almushaf.core.designsystem.SystemBarsBehind
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -49,6 +50,8 @@ fun SplashOverlay(modifier: Modifier = Modifier) {
     val appear = remember { Animatable(if (reduced) 1f else 0f) }
     LaunchedEffect(Unit) { appear.animateTo(1f, Motion.emphasized()) }
     val name = stringResource(R.string.app_name)
+    // The brown field is dark in every theme.
+    SystemBarsBehind(statusDark = true)
 
     Box(
         modifier

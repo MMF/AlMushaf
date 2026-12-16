@@ -9,6 +9,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import com.mfouad.almushaf.core.audio.RecitationStyle
 import com.mfouad.almushaf.core.designsystem.currentLocale
+import com.mfouad.almushaf.core.designsystem.exceptBottom
 import com.mfouad.almushaf.core.designsystem.numberLocale
 import com.mfouad.almushaf.core.model.MushafId
 import java.time.LocalTime
@@ -135,7 +136,7 @@ fun SettingsScreen(
             com.mfouad.almushaf.core.designsystem.ScreenHeader(title = stringResource(R.string.settings_title))
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp).testTag("settings")) {
+        Column(Modifier.fillMaxSize().padding(padding.exceptBottom()).verticalScroll(rememberScrollState()).padding(bottom = padding.calculateBottomPadding()).padding(bottom = 24.dp).testTag("settings")) {
             val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
             // Who you are talking to: the app's name and version, on its own card in the app's primary colour.
             Row(

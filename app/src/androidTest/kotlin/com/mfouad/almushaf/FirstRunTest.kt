@@ -17,7 +17,12 @@ class FirstRunTest {
     @get:Rule(order = 0) val state = AppStateRule(firstRun = true)
     @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
 
-    @Test fun aFreshInstallOpensOnHomeInArabicWithNothingAsked() {
+    @Test fun aFreshInstallGoesThroughSetupInArabicAndThenOpensOnHome() {
+        // The five setup steps, keeping what each offers; nothing downloaded at the end.
+        rule.awaitTag("setup")
+        repeat(4) { rule.clickTag("setup_next") }
+        rule.clickTag("setup_download_pages")
+        rule.clickTag("setup_start")
         // No language choice, no tour: Home, with its navigation bar.
         rule.awaitTag("nav_settings")
         rule.awaitTag("continue_reading")
@@ -26,7 +31,7 @@ class FirstRunTest {
         val prefs = runBlocking { state.entryPoint.preferences().preferences.first() }
         assertThat(prefs.onboardingDone).isTrue()
         assertThat(prefs.language).isEqualTo(com.mfouad.almushaf.core.model.AppLanguage.ARABIC)
-        // Light, with a white page, until the user chooses otherwise.
+        // Light, with a white page, as setup offers them.
         assertThat(prefs.themeMode).isEqualTo(com.mfouad.almushaf.core.model.ThemeMode.LIGHT)
         assertThat(prefs.pageBackground).isEqualTo(com.mfouad.almushaf.core.model.PageBackground.WHITE)
         // A fresh install starts with al-Minshawi (murattal) and the curl page turn, and no reminder.

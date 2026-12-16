@@ -1,5 +1,13 @@
 package com.mfouad.almushaf.feature.tafsir
 
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import com.mfouad.almushaf.core.designsystem.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -374,12 +382,16 @@ private fun Pane(pane: PaneState, fontScale: Float, onRetry: () -> Unit, modifie
 }
 
 /** For tablets: the same panel as a fixed-width surface beside the page. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TafsirSidePane(key: AyahKey, onClose: () -> Unit, onAyahChanged: (AyahKey) -> Unit, onManageLibrary: () -> Unit, modifier: Modifier = Modifier) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = modifier.width(400.dp).fillMaxHeight()) {
         Row {
             VerticalDivider()
-            TafsirPanel(key, onClose, Modifier.fillMaxSize(), onAyahChanged, onManageLibrary)
+            // Beside the page, at the screen's edge: clear of the bars, also while the reader hides them.
+            val insets = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout)
+                .only(WindowInsetsSides.Vertical + WindowInsetsSides.End)
+            TafsirPanel(key, onClose, Modifier.fillMaxSize().windowInsetsPadding(insets), onAyahChanged, onManageLibrary)
         }
     }
 }

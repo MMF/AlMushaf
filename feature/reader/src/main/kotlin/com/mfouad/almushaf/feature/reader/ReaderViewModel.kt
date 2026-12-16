@@ -278,6 +278,12 @@ class ReaderViewModel @Inject constructor(
         }
     }.flowOn(Dispatchers.IO)
 
+    /** The reader has closed: nothing of its pages is kept. */
+    override fun onCleared() {
+        typefaces.clear()
+        mushafRepository.clearCache()
+    }
+
     /** The colour (tajweed) fonts of a mushaf are catalogued as a font set of their own. */
     private fun tajweedSet(id: MushafId) = MushafId(id.value + "_tajweed")
 

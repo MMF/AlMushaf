@@ -178,7 +178,7 @@ class AyahOfDayWidget : GlanceAppWidget() {
         val surah = ep.quran().surah(key.surah)
         val night = (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
             android.content.res.Configuration.UI_MODE_NIGHT_YES
-        val bitmap = ayah?.let { renderAyah(QuranText.withoutMarker(it.text), ep.typefaces().unicodeHafs, if (night) 0xFFE6E3DA.toInt() else 0xFF1C1B17.toInt()) }
+        val bitmap = ayah?.let { renderAyah(context, QuranText.withoutMarker(it.text), ep.typefaces().unicodeHafs, if (night) 0xFFE6E3DA.toInt() else 0xFF1C1B17.toInt()) }
         val arabic = context.resources.configuration.locales[0].language == "ar"
         provideContent {
             Card(open(context, DESTINATION_AYAH, null).putExtra(EXTRA_SURAH, key.surah).putExtra(EXTRA_AYAH, key.ayah)) {
@@ -199,11 +199,14 @@ class AyahOfDayWidget : GlanceAppWidget() {
         }
     }
 
-    private fun renderAyah(text: String, typeface: android.graphics.Typeface, color: Int): Bitmap {
-        val width = 900
+    /** Null when there is no memory for the picture: the widget then names the ayah only. */
+    private fun renderAyah(context: Context, text: String, typeface: android.graphics.Typeface, color: Int): Bitmap? {
+        // Never wider than the screen: the launcher refuses widgets with pictures larger than it.
+        val width = minOf(WIDTH, context.resources.displayMetrics.run { minOf(widthPixels, heightPixels) })
+        val unit = width / WIDTH.toFloat()
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             this.typeface = typeface
-            textSize = 54f
+            textSize = 54f * unit
             this.color = color
         }
         // Long ayat get smaller text so the whole ayah stays visible.
@@ -214,12 +217,18 @@ class AyahOfDayWidget : GlanceAppWidget() {
                 .setTextDirection(TextDirectionHeuristics.RTL)
                 .setLineSpacing(0f, 1.2f)
                 .build()
-            if (layout.height <= 520) break
-            paint.textSize -= 4f
-        } while (paint.textSize > 26f)
-        val bitmap = Bitmap.createBitmap(width, layout.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
-        layout.draw(Canvas(bitmap))
-        return bitmap
+            if (layout.height <= 520 * unit) break
+            paint.textSize -= 4f * unit
+        } while (paint.textSize > 26f * unit)
+        return try {
+            Bitmap.createBitmap(width, layout.height.coerceIn(1, width), Bitmap.Config.ARGB_8888).also { layout.draw(Canvas(it)) }
+        } catch (_: OutOfMemoryError) {
+            null
+        }
+    }
+
+    private companion object {
+        const val WIDTH = 900
     }
 }
 

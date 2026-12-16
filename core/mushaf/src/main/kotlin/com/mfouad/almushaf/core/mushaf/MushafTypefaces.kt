@@ -44,6 +44,9 @@ class MushafTypefaces @Inject constructor(
         return typeface
     }
 
+    /** Lets go of the page fonts; those of a page still on screen live on with it. */
+    fun clear() = cache.evictAll()
+
     companion object {
         /** The glyph for the word "surah" in the surah-name font. */
         const val SURAH_WORD_GLYPH = ""

@@ -543,3 +543,11 @@ Decisions taken while the owner was away. Each can be revisited.
      the basmala were taken (`docs/content-status.md`). They highlight the ayah, not the word.
 145. **Backup is to a file only; Reminders and the tajweed rules are tiles of Tools; Listen
      in the word sheet closes the sheet** (owner's instructions, 7 December 2026).
+146. **Edge to edge stays on androidx `enableEdgeToEdge()`** (owner's decision, December 2026).
+     Play's notice "deprecated APIs for edge-to-edge" (`mb1.Q`, `nb1.Q`, `pb1.Q`) comes from
+     androidx.activity's own code (`EdgeToEdgeApi23/26/29.setUp`, activity 1.11.0), not ours.
+     The short names change with every build: in 7.0 they are `pb1.J`, `qb1.J`, `sb1.J`.
+     Versions up to 1.14.0-alpha03 still make those calls: recheck when a new one ships.
+147. **Lists scroll behind the gesture handle; three-button navigation gets a veil** in the
+     page's colour, so the system's buttons stay readable over passing content. Home, whose
+     title scrolls away too, has the same veil behind the status bar.

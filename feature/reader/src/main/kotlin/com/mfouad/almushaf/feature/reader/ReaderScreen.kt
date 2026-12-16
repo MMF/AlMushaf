@@ -1,5 +1,8 @@
 package com.mfouad.almushaf.feature.reader
 
+import com.mfouad.almushaf.core.designsystem.SystemBarsBehind
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
 import com.mfouad.almushaf.core.mushaf.pageBorder
 
 import android.app.Activity
@@ -164,7 +167,9 @@ fun ReaderScreen(
     // re-measures and jumps with every flip. So while a sheet is up the bars stay shown.
     val sheetOpen = showAppearance || state.selected != null || (tafsirKey != null && !tafsirAsPane) ||
         shareSurah > 0 || tajweedRule >= 0
-    ReaderWindowEffects(chromeVisible = chromeVisible, barsVisible = chromeVisible || sheetOpen, pageIsDark = palette.isDark, appIsDark = appDark, keepScreenOn = prefs.keepScreenOn)
+    ReaderWindowEffects(barsVisible = chromeVisible || sheetOpen, keepScreenOn = prefs.keepScreenOn)
+    // While the chrome is up the bars lie on the app-coloured reader bars, otherwise on the page.
+    SystemBarsBehind(statusDark = if (chromeVisible) appDark else palette.isDark)
 
     // Opened to resume reading, the reader grows out of the page miniature on the home screen.
     val shared = if (viewModel.resumes) Modifier.sharedSurface(SharedKeys.READER_PAGE) else Modifier
@@ -193,7 +198,13 @@ fun ReaderScreen(
                 }
             }
 
-            val stableInsets = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout)
+            val allInsets = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout)
+            // With the tafsir beside the page, that edge of the screen is the tafsir's.
+            val stableInsets = if (tafsirKey != null && tafsirAsPane) {
+                allInsets.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)
+            } else {
+                allInsets
+            }
             val playingAyahId = playback.ayahKey?.let { state.surahs.ayahId(it) }
             // Leave room for the mini player so it never covers the last lines of the page.
             val playerSpace = if (playback.active) MiniPlayerSpace else 0.dp
@@ -296,7 +307,8 @@ fun ReaderScreen(
             }
             Column(Modifier.align(Alignment.BottomCenter)) {
                 // The mini player stays while reciting; the rest of the chrome comes and goes.
-                Box(if (chromeVisible) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility)) {
+                val sides = stableInsets.only(WindowInsetsSides.Horizontal)
+                Box(Modifier.windowInsetsPadding(if (chromeVisible) sides else sides.union(WindowInsets.navigationBarsIgnoringVisibility))) {
                     miniPlayer()
                 }
                 AnimatedVisibility(
@@ -691,12 +703,12 @@ private fun MushafPageItem(
     }
 }
 
-/** Immersive system bars, bar icon colours that suit the page, and keep-screen-on. */
+/** Immersive system bars, and keep-screen-on. */
 @Composable
-private fun ReaderWindowEffects(chromeVisible: Boolean, barsVisible: Boolean, pageIsDark: Boolean, appIsDark: Boolean, keepScreenOn: Boolean) {
+private fun ReaderWindowEffects(barsVisible: Boolean, keepScreenOn: Boolean) {
     val view = LocalView.current
     val window = (view.context as? Activity)?.window
-    DisposableEffect(chromeVisible, barsVisible, pageIsDark, window) {
+    DisposableEffect(barsVisible, window) {
         if (window != null) {
             val controller = WindowCompat.getInsetsController(window, view)
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -705,20 +717,13 @@ private fun ReaderWindowEffects(chromeVisible: Boolean, barsVisible: Boolean, pa
             } else {
                 controller.hide(WindowInsetsCompat.Type.systemBars())
             }
-            // While the chrome is up the bars sit on the app-coloured top bar, otherwise on the page.
-            val lightIcons = if (chromeVisible) appIsDark else pageIsDark
-            controller.isAppearanceLightStatusBars = !lightIcons
-            controller.isAppearanceLightNavigationBars = !lightIcons
         }
         onDispose {}
     }
     DisposableEffect(window) {
         onDispose {
             if (window != null) {
-                val controller = WindowCompat.getInsetsController(window, view)
-                controller.show(WindowInsetsCompat.Type.systemBars())
-                controller.isAppearanceLightStatusBars = !appIsDark
-                controller.isAppearanceLightNavigationBars = !appIsDark
+                WindowCompat.getInsetsController(window, view).show(WindowInsetsCompat.Type.systemBars())
             }
         }
     }

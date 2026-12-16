@@ -1,5 +1,9 @@
 package com.mfouad.almushaf
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -141,7 +145,14 @@ internal fun MainNavBar(
 ) {
     val colors = AppTheme.colors
     val wird by viewModel.wirdProgress.collectAsStateWithLifecycle()
-    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    // The bar's colour runs to every edge; its sections stand clear of the system's bar below
+    // and, in landscape, of the cutout and the three buttons at the sides.
+    val direction = LocalLayoutDirection.current
+    val insets = WindowInsets.navigationBars.union(WindowInsets.displayCutout).asPaddingValues()
+    val bottomInset = insets.calculateBottomPadding()
+    val leftInset = insets.calculateLeftPadding(direction)
+    val rightInset = insets.calculateRightPadding(direction)
+    val sides = PaddingValues.Absolute(left = leftInset, right = rightInset)
 
     BoxWithConstraints(
         modifier
@@ -155,7 +166,7 @@ internal fun MainNavBar(
             .height(BumpRise + BarHeight + bottomInset)
             .drawBehind {
                 val top = BumpRise.toPx()
-                val cx = size.width / 2
+                val cx = (leftInset.toPx() + size.width - rightInset.toPx()) / 2
                 val half = BumpHalfWidth.toPx()
                 val peak = 0.5.dp.toPx()
                 // The bar's top edge: flat, rising smoothly over the button, flat again.
@@ -182,6 +193,7 @@ internal fun MainNavBar(
                 drawPath(body, colors.surface)
                 drawPath(line, colors.divider, style = Stroke(1.dp.toPx()))
             }
+            .padding(sides)
             .selectableGroup(),
     ) {
         val itemWidth = maxWidth / items.size

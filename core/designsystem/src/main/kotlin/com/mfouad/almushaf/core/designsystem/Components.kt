@@ -1,5 +1,9 @@
 package com.mfouad.almushaf.core.designsystem
 
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -87,7 +91,7 @@ fun ScreenHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.statusBars)
+            .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
             .padding(start = AppTheme.spacing.gutter, end = AppTheme.spacing.sm, top = AppTheme.spacing.lg, bottom = AppTheme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mfouad.almushaf.core.designsystem.AppTheme
 import com.mfouad.almushaf.core.designsystem.R as DesignR
+import com.mfouad.almushaf.core.designsystem.exceptBottom
 
 /** What the app is, and where every piece of its content comes from. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -41,7 +42,7 @@ fun AboutScreen(onBack: () -> Unit) {
         },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
+            Modifier.fillMaxSize().padding(padding.exceptBottom()).verticalScroll(rememberScrollState()).padding(bottom = padding.calculateBottomPadding())
                 .padding(horizontal = AppTheme.spacing.gutter).testTag("about"),
         ) {
             Text(stringResource(R.string.about_intro), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(bottom = 16.dp))
@@ -89,7 +90,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
         },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
+            Modifier.fillMaxSize().padding(padding.exceptBottom()).verticalScroll(rememberScrollState()).padding(bottom = padding.calculateBottomPadding())
                 .padding(horizontal = AppTheme.spacing.gutter).padding(bottom = 24.dp).testTag("privacy"),
         ) {
             Text(stringResource(R.string.privacy_intro), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(bottom = 16.dp))

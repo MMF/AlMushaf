@@ -61,6 +61,7 @@ import com.mfouad.almushaf.core.designsystem.AppCard
 import com.mfouad.almushaf.core.designsystem.AppTheme
 import com.mfouad.almushaf.core.designsystem.Hairline
 import com.mfouad.almushaf.core.designsystem.currentLocale
+import com.mfouad.almushaf.core.designsystem.exceptBottom
 import com.mfouad.almushaf.core.designsystem.numberLocale
 import com.mfouad.almushaf.core.model.Reminder
 import com.mfouad.almushaf.core.model.ReminderSchedule
@@ -167,7 +168,7 @@ fun RemindersScreen(onBack: () -> Unit, viewModel: RemindersViewModel = hiltView
             )
         },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding).testTag("reminders"), contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding.exceptBottom()).testTag("reminders"), contentPadding = PaddingValues(bottom = 24.dp + padding.calculateBottomPadding())) {
             if (notificationsDenied) {
                 item(key = "notif") {
                     Notice(stringResource(R.string.reminders_notifications_off), stringResource(R.string.reminders_open_settings)) {

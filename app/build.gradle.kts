@@ -14,13 +14,24 @@ android {
         // The Play listing this app updates: the id of the old Xamarin app (versionCode 4), with
         // its capitals. The code keeps its own namespace and packages.
         applicationId = "com.Quran.Tajweed"
-        versionCode = 5
-        versionName = "5.0"
+        // 5 went to the internal test; 6 added both languages to every install. From 7 on the
+        // two go together, a whole number each release (7 / "7.0", 8 / "8.0"): docs/release-checklist.md.
+        versionCode = 7
+        versionName = "7.0"
     }
 
     androidResources {
         localeFilters += listOf("en", "ar")
         generateLocaleConfig = true
+    }
+
+    // Every install gets both languages. By default Play installs only the strings for the
+    // phone's own languages, so on an English phone the app's default, Arabic, had no strings
+    // and fell back to English (with the Arabic layout and digits). Both together are small.
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
 
     // Release signing with the Play upload key (keystore/upload.keystore). Its alias and passwords

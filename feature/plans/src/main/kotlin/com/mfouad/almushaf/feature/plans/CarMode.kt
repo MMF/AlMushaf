@@ -1,5 +1,6 @@
 package com.mfouad.almushaf.feature.plans
 
+import com.mfouad.almushaf.core.designsystem.SystemBarsBehind
 import com.mfouad.almushaf.core.designsystem.AppIcons
 import android.Manifest
 import android.app.Activity
@@ -184,6 +185,8 @@ fun CarModeScreen(sleep: Boolean, onExit: () -> Unit, viewModel: CarModeViewMode
             if (sleep && window != null && before != null) window.attributes = window.attributes.apply { screenBrightness = before }
         }
     }
+    // Black in every theme.
+    SystemBarsBehind(statusDark = true)
     BackHandler(enabled = chooser.open) { viewModel.chooserBack() }
 
     val surah = surahs.getOrNull(playback.surah - 1)
@@ -225,7 +228,7 @@ fun CarModeScreen(sleep: Boolean, onExit: () -> Unit, viewModel: CarModeViewMode
             val controls: @Composable (Modifier) -> Unit = { m ->
                 // Previous on the right in Arabic, as the direction of reading; the icons follow.
                 Row(m, horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                    BigButton(AppIcons.SkipPrevious, stringResource(R.string.car_previous), big * 0.72f, CarSurface, CarInk, "car_previous", viewModel::previousAyah)
+                    BigButton(if (arabic) AppIcons.SkipNext else AppIcons.SkipPrevious, stringResource(R.string.car_previous), big * 0.72f, CarSurface, CarInk, "car_previous", viewModel::previousAyah)
                     if (playback.preparing) {
                         Box(Modifier.size(big), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = CarAccent, strokeWidth = 6.dp, modifier = Modifier.size(big * 0.6f)) }
                     } else {
@@ -235,7 +238,7 @@ fun CarModeScreen(sleep: Boolean, onExit: () -> Unit, viewModel: CarModeViewMode
                             big, CarAccent, com.mfouad.almushaf.core.designsystem.NightColors.onPrimary, "car_play_pause", viewModel::playPause,
                         )
                     }
-                    BigButton(AppIcons.SkipNext, stringResource(R.string.car_next), big * 0.72f, CarSurface, CarInk, "car_next", viewModel::nextAyah)
+                    BigButton(if (arabic) AppIcons.SkipPrevious else AppIcons.SkipNext, stringResource(R.string.car_next), big * 0.72f, CarSurface, CarInk, "car_next", viewModel::nextAyah)
                 }
             }
             val bottom: @Composable (Modifier) -> Unit = { m ->

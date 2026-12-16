@@ -218,8 +218,11 @@ fun CurlPager(
             },
     ) {
         // Neighbours stay composed (but undrawn) so a turn never waits for a page to load.
-        for (index in (state.current - 1)..(state.current + 1)) {
-            if (index < 0 || index >= state.count) continue
+        // The key must be the loop's only content: anything else there (a `continue`, say) gives each
+        // round a group of its own, and every turn then rebuilds all three pages, blank at first.
+        val first = (state.current - 1).coerceAtLeast(0)
+        val last = (state.current + 1).coerceAtMost(state.count - 1)
+        for (index in first..last) {
             key(index) {
                 val leaf = if (direction > 0) state.current else state.current - 1
                 val beneath = if (direction > 0) state.current + 1 else state.current

@@ -55,6 +55,7 @@ import com.mfouad.almushaf.core.designsystem.AppTheme
 import com.mfouad.almushaf.core.designsystem.Hairline
 import com.mfouad.almushaf.core.designsystem.SectionTitle
 import com.mfouad.almushaf.core.designsystem.currentLocale
+import com.mfouad.almushaf.core.designsystem.exceptBottom
 import com.mfouad.almushaf.core.designsystem.isArabicUi
 import com.mfouad.almushaf.core.designsystem.localizedNumber
 import com.mfouad.almushaf.core.designsystem.numberLocale
@@ -233,7 +234,7 @@ fun PlanScreen(
     ) { padding ->
         if (o == null) return@Scaffold
         val state = o.state
-        LazyColumn(Modifier.fillMaxSize().padding(padding).testTag("plan_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding.exceptBottom()).testTag("plan_screen"), contentPadding = PaddingValues(bottom = 32.dp + padding.calculateBottomPadding())) {
             item {
                 Column(Modifier.padding(horizontal = AppTheme.spacing.gutter)) {
                     Text(o.description(), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)

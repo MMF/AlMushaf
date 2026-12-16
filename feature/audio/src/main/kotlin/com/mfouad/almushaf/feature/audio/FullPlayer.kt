@@ -1,5 +1,13 @@
 package com.mfouad.almushaf.feature.audio
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import com.mfouad.almushaf.core.designsystem.LocalIsDark
+import com.mfouad.almushaf.core.designsystem.NavigationButtonsVeil
+import com.mfouad.almushaf.core.designsystem.SystemBarsBehind
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -21,7 +29,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -140,14 +147,23 @@ private fun FullPlayer(viewModel: PlayerViewModel, state: PlaybackState, onColla
     val marks by viewModel.ayahMarks.collectAsStateWithLifecycle()
     val surah = surahs.getOrNull(state.surah - 1)
     val colors = AppTheme.colors
+    // Over the mushaf too, whose page may be dark when the app is not.
+    val dark = LocalIsDark.current
+    SystemBarsBehind(statusDark = dark)
     val nameFont = remember { FontFamily(viewModel.surahNameTypeface) }
 
     Surface(
         color = colors.background,
         modifier = Modifier.fillMaxSize().sharedSurface(SharedKeys.PLAYER, cornerRadius = 20.dp).testTag("player_sheet"),
     ) {
+        Box(contentAlignment = Alignment.BottomCenter) {
         Column(
-            Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = AppTheme.spacing.xl),
+            Modifier.fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                .verticalScroll(rememberScrollState())
+                // Inside the scroll, so the cards pass behind the navigation bar.
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+                .padding(bottom = AppTheme.spacing.xl),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp).height(56.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -223,6 +239,8 @@ private fun FullPlayer(viewModel: PlayerViewModel, state: PlaybackState, onColla
                 FollowCard(viewModel)
                 MoreCard(viewModel, onCollapse)
             }
+        }
+        NavigationButtonsVeil()
         }
     }
 }

@@ -1,6 +1,13 @@
 package com.mfouad.almushaf
 
-import android.app.Activity
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
@@ -20,14 +27,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.core.view.WindowCompat
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -50,7 +54,6 @@ import com.mfouad.almushaf.core.designsystem.AppTheme
 import com.mfouad.almushaf.core.designsystem.Hairline
 import com.mfouad.almushaf.core.designsystem.LocalAnimatedVisibilityScope
 import com.mfouad.almushaf.core.designsystem.LocalSharedTransitionScope
-import com.mfouad.almushaf.core.designsystem.LocalIsDark
 import com.mfouad.almushaf.core.designsystem.Motion
 import com.mfouad.almushaf.feature.audio.AudioRoute
 import com.mfouad.almushaf.feature.plans.CarModeRoute
@@ -147,11 +150,14 @@ fun AlMushafNavHost(link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
     val showBar = destination != null && !destination.hasRoute(ReaderRoute::class) &&
         (topLevel.any { destination.hasRoute(it.route::class) } || isUnderTools(destination))
 
-    SystemBarIcons()
     // Tablets and unfolded phones: a rail at the side instead of the bottom bar, and lists kept
     // to a comfortable reading width instead of stretching across the screen.
     val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
+    // A phone on its side has just enough height for the five sections, with less room between them.
+    val railGap = if (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 480) 0.dp else 6.dp
     val inReader = destination?.hasRoute(ReaderRoute::class) == true
+    // These draw to every edge themselves and keep their own content clear of bars and cutout.
+    val fullBleed = inReader || destination?.hasRoute(CarModeRoute::class) == true
     val openTopLevel: (TopLevel) -> Unit = { item ->
         if (item.route is ReaderRoute) navController.navigate(ReaderRoute()) else navController.navigateTopLevel(item.route)
     }
@@ -189,8 +195,15 @@ fun AlMushafNavHost(link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
                 Column {
                     // When something is playing, the mini player keeps clear of the rise around the
                     // bar's centre button, which reaches up into this column.
-                    MiniPlayer(if (wide) Modifier else Modifier.padding(bottom = 16.dp))
-                    if (!wide) MainNavBar(destination, openTopLevel, openShortcut)
+                    MiniPlayer(
+                        Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                            // Beside the rail, not under it: the rail needs its whole height.
+                            .then(if (wide) Modifier.padding(start = RailWidth) else Modifier.padding(bottom = 16.dp)),
+                    )
+                    // The bar leaves room for the system's own under its sections; without it,
+                    // that room is kept here, for the mini player and the lists alike.
+                    if (wide) Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                    else MainNavBar(destination, openTopLevel, openShortcut)
                 }
             }
         },
@@ -199,7 +212,7 @@ fun AlMushafNavHost(link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
         if (wide && showBar) {
             androidx.compose.material3.NavigationRail(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                modifier = Modifier.padding(bottom = padding.calculateBottomPadding()).testTag("nav_rail"),
+                modifier = Modifier.testTag("nav_rail"),
             ) {
                 androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                 topLevel.forEach { item ->
@@ -211,18 +224,28 @@ fun AlMushafNavHost(link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
                         icon = { Icon(if (selected) item.filled else item.icon, null) },
                         label = { Text(stringResource(item.label), maxLines = 1) },
                         colors = androidx.compose.material3.NavigationRailItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),
-                        modifier = Modifier.padding(vertical = 6.dp).testTag(item.tag),
+                        modifier = Modifier.padding(vertical = railGap).testTag(item.tag),
                     )
                 }
                 androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             }
         }
-        androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = androidx.compose.ui.Alignment.TopCenter) {
+        // In landscape the cutout and the three-button bar are at the sides: every screen is kept
+        // clear of them here, once. The rail already stands clear of its own side.
+        val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
+        val clear = when {
+            fullBleed -> Modifier
+            wide && showBar -> Modifier
+                .consumeWindowInsets(sides.only(WindowInsetsSides.Start))
+                .windowInsetsPadding(sides.only(WindowInsetsSides.End))
+            else -> Modifier.windowInsetsPadding(sides)
+        }
+        androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxHeight().then(clear), contentAlignment = androidx.compose.ui.Alignment.TopCenter) {
         NavHost(
             navController = navController,
             startDestination = HomeRoute,
-            // The mushaf uses the whole screen; everything else keeps a readable width.
-            modifier = if (inReader) Modifier.fillMaxSize() else Modifier.fillMaxHeight().widthIn(max = 840.dp).fillMaxWidth(),
+            // The mushaf and car mode use the whole screen; everything else keeps a readable width.
+            modifier = if (fullBleed) Modifier.fillMaxSize() else Modifier.fillMaxHeight().widthIn(max = 840.dp).fillMaxWidth(),
             // Sections of the bar cross-fade; a screen opened from one rises a little as it fades in
             // and sinks as it leaves, so going deeper and coming back feel like different moves.
             enterTransition = {
@@ -364,9 +387,10 @@ fun AlMushafNavHost(link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
                 )
             }
             screen<ReciterRoute> {
-                Column(Modifier.fillMaxSize()) {
+                // Whatever is at the bottom, the mini player or the list, stands clear of the system's bar.
+                Column(Modifier.fillMaxSize().navigationBarsPadding()) {
                     Box(Modifier.weight(1f)) { ReciterScreen(onBack = { navController.popBackStack() }) }
-                    MiniPlayer(Modifier.navigationBarsPadding())
+                    MiniPlayer()
                 }
             }
             screen<DownloadsRoute> { DownloadsScreen(onBack = { navController.popBackStack() }) }
@@ -423,6 +447,8 @@ fun AlMushafNavHost(link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
         }
       }
     }
+    // Where the app's own bar is not at the bottom, lists pass under the system's buttons.
+    if (!showBar && !fullBleed) com.mfouad.almushaf.core.designsystem.NavigationButtonsVeil(Modifier.align(androidx.compose.ui.Alignment.BottomCenter))
     // The full player lies over everything, the reader included.
     com.mfouad.almushaf.feature.audio.PlayerOverlay()
     }
@@ -430,6 +456,9 @@ fun AlMushafNavHost(link: AppLink? = null, onLinkHandled: () -> Unit = {}) {
     }
     }
 }
+
+/** The width Material gives a navigation rail. */
+private val RailWidth = 80.dp
 
 /** Search and Recitations: full sections reached from the Tools grid, which stays marked in the bar. */
 private fun isUnderTools(destination: androidx.navigation.NavDestination): Boolean =
@@ -484,35 +513,5 @@ private fun NavHostController.navigateTopLevel(route: Any) {
 private fun NavHostController.openReader(route: ReaderRoute) {
     navigate(route) {
         popUpTo<ReaderRoute> { inclusive = true }
-    }
-}
-
-/**
- * Dark or light system-bar icons to match the app theme (the reader manages its own). The app's
- * theme is not always the system's, and the window is given the system's icons again when the
- * splash screen hands over and when the app returns to the front, so they are set again then.
- */
-@Composable
-private fun SystemBarIcons() {
-    val dark = LocalIsDark.current
-    val view = LocalView.current
-    val apply = {
-        (view.context as? Activity)?.window?.let { window ->
-            val controller = WindowCompat.getInsetsController(window, view)
-            controller.isAppearanceLightStatusBars = !dark
-            controller.isAppearanceLightNavigationBars = !dark
-        }
-        Unit
-    }
-    LaunchedEffect(dark) {
-        // Once now, and again after the splash screen has left.
-        repeat(4) {
-            apply()
-            kotlinx.coroutines.delay(300)
-        }
-    }
-    androidx.lifecycle.compose.LifecycleResumeEffect(dark) {
-        apply()
-        onPauseOrDispose {}
     }
 }

@@ -1,5 +1,6 @@
 package com.mfouad.almushaf.feature.audio
 
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -83,6 +84,8 @@ fun ListenScreen(onBack: () -> Unit, viewModel: ListenViewModel = hiltViewModel(
     val expanded = LocalPlayerExpanded.current
 
     Scaffold(
+        // The ayah numbers are typed here: the list and the button move up with the keyboard.
+        modifier = Modifier.imePadding(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { AppTopBar(stringResource(R.string.listen_title), onBack) },
         bottomBar = {
@@ -252,7 +255,7 @@ private fun Place(surah: Surah?, ayah: Int, tag: String, onPickSurah: () -> Unit
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             textStyle = MaterialTheme.typography.titleMedium.copy(textAlign = TextAlign.Center),
-            modifier = Modifier.width(84.dp).testTag("${tag}_ayah"),
+            modifier = Modifier.width(96.dp).testTag("${tag}_ayah"),
         )
         IconButton(onClick = { onAyah(ayah + 1) }, enabled = ayah < count, modifier = Modifier.testTag("${tag}_plus")) {
             Icon(AppIcons.Add, stringResource(R.string.listen_ayah_after))

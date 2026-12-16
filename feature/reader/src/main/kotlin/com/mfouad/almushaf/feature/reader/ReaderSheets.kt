@@ -68,6 +68,7 @@ import com.mfouad.almushaf.core.designsystem.MarkerColors
 import com.mfouad.almushaf.core.designsystem.PagePalette
 import com.mfouad.almushaf.core.designsystem.displayName
 import com.mfouad.almushaf.core.designsystem.localizedNumber
+import com.mfouad.almushaf.core.designsystem.partialSheetProperties
 import com.mfouad.almushaf.core.model.PageBackground
 import com.mfouad.almushaf.core.model.ReaderMode
 import kotlinx.coroutines.launch
@@ -89,7 +90,7 @@ internal fun AyahActionsSheet(
     val reference = stringResource(DesignR.string.common_surah_ayah, surahName, localizedNumber(selected.key.ayah))
     val text by produceState<String?>(null, selected.key) { value = viewModel.displayText(selected.key) }
     val copied = stringResource(R.string.reader_copied)
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+    ModalBottomSheet(onDismissRequest = onDismiss, properties = partialSheetProperties(), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp).testTag("ayah_actions")) {
             Text(
                 text = reference,
@@ -301,7 +302,7 @@ internal fun AppearanceSheet(
     onDismiss: () -> Unit,
 ) {
     val systemDark = LocalIsDark.current
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+    ModalBottomSheet(onDismissRequest = onDismiss, properties = partialSheetProperties(), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp).testTag("appearance_sheet")) {
             Text(
                 stringResource(R.string.reader_page_background),

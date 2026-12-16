@@ -86,6 +86,7 @@ import com.mfouad.almushaf.core.designsystem.SheetHeaderAction
 import com.mfouad.almushaf.core.designsystem.displayName
 import com.mfouad.almushaf.core.designsystem.localizedNumber
 import com.mfouad.almushaf.core.designsystem.R as DesignR
+import com.mfouad.almushaf.core.designsystem.partialSheetProperties
 
 /** What the sheet's buttons do to the ayah the word belongs to; the reader supplies them. */
 class WordSheetActions(
@@ -134,6 +135,7 @@ fun WordSheet(
     }
     val corner = 28.dp
     ModalBottomSheet(
+        properties = partialSheetProperties(),
         onDismissRequest = {
             viewModel.stopSpeaking()
             onDismiss()

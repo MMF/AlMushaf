@@ -1,13 +1,6 @@
 package com.mfouad.almushaf.core.audio
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.LinearGradient
-import android.graphics.Paint
-import android.graphics.Shader
-import android.graphics.Typeface
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import com.mfouad.almushaf.core.data.AppScope
@@ -26,7 +19,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -60,10 +52,9 @@ class ListeningLibrary @Inject constructor(
     private val preferences: UserPreferencesStore,
     private val engine: PlaybackEngine,
     private val playlist: PlaylistPlayer,
+    private val artwork: SurahArtwork,
     @AppScope private val scope: CoroutineScope,
 ) {
-    private val artCache = HashMap<String, ByteArray>()
-
     init {
         // Remember where listening is, so "continue listening" resumes the exact ayah.
         scope.launch {
@@ -72,7 +63,6 @@ class ListeningLibrary @Inject constructor(
             }
         }
         engine.onLibraryRequest = { id -> scope.launch(Dispatchers.Main) { play(id) } }
-        engine.artwork = { surah, reciter -> artworkBlocking(surah, reciter) }
     }
 
     private fun arabic() = context.resources.configuration.locales[0].language == "ar"
@@ -309,60 +299,15 @@ class ListeningLibrary @Inject constructor(
 
     // ---------------------------------------------------------------- artwork
 
-    /** A square picture for an entry: the reciter's photograph when there is one, else the surah's name on the app's green. */
-    fun artwork(surah: Int?, reciterId: Int?, reciterImage: String?): ByteArray? {
-        val key = "${reciterImage ?: ""}/${surah ?: 0}"
-        artCache[key]?.let { return it }
-        val bytes = runCatching {
-            if (reciterImage != null && surah == null) {
-                context.assets.open(reciterImage).use { it.readBytes() }
-            } else {
-                val name = surah?.let { n -> surahNames?.getOrNull(n - 1) }
-                render(name, surah)
-            }
-        }.getOrNull() ?: return null
-        artCache[key] = bytes
-        return bytes
-    }
+    /** A square picture for an entry: the reciter's photograph when there is one, else the surah's name on the app's brown. */
+    fun artwork(surah: Int?, reciterId: Int?, reciterImage: String?): ByteArray? =
+        artwork.get(surah, reciterImage, name = surah?.let { n -> surahNames?.getOrNull(n - 1) })
 
     @Volatile private var surahNames: List<String>? = null
 
     /** Called once the surah names are known, so artwork can be drawn without suspending. */
     suspend fun warmUp() {
         if (surahNames == null) surahNames = quran.surahs().map { it.nameArabic }
-    }
-
-    private fun artworkBlocking(surah: Int, reciter: Reciter): ByteArray? = artwork(surah, reciter.id, null)
-
-    private fun render(name: String?, number: Int?): ByteArray {
-        val size = 512
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.shader = LinearGradient(0f, 0f, size.toFloat(), size.toFloat(), 0xFF664C37.toInt(), 0xFF33251D.toInt(), Shader.TileMode.CLAMP)
-        canvas.drawRect(0f, 0f, size.toFloat(), size.toFloat(), paint)
-        paint.shader = null
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 6f
-        paint.color = 0xFFD9BC7F.toInt()
-        canvas.drawRoundRect(28f, 28f, size - 28f, size - 28f, 36f, 36f, paint)
-        paint.style = Paint.Style.FILL
-        paint.textAlign = Paint.Align.CENTER
-        paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        if (name != null) {
-            paint.color = 0xFFFFFFFF.toInt()
-            paint.textSize = 96f
-            // Long names are narrowed to stay inside the frame.
-            val width = paint.measureText(name)
-            if (width > size - 120f) paint.textSize *= (size - 120f) / width
-            canvas.drawText(name, size / 2f, size / 2f + 20f, paint)
-        }
-        if (number != null) {
-            paint.color = 0xFFD9BC7F.toInt()
-            paint.textSize = 56f
-            canvas.drawText(number.toString(), size / 2f, size - 90f, paint)
-        }
-        return ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
     }
 
     companion object {
