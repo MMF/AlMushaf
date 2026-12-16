@@ -1,0 +1,30 @@
+{
+  "name": "المصحف: قراءة وتلاوة وتفسير",
+  "short_name": "المصحف",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#FBF7EE",
+  "theme_color": "#664C37",
+  "icons": [
+    {
+      "src": "/assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "prefer_related_applications": true,
+  "related_applications": [
+    {
+      "platform": "play",
+      "url": "https://play.google.com/store/apps/details?id=com.Quran.Tajweed",
+      "id": "com.Quran.Tajweed"
+    }
+  ]
+}

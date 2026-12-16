@@ -1,0 +1,44 @@
+# AlMushaf (المصحف)
+
+> Read the Madinah Mushaf page for page as printed, listen to 18 reciters, open tafsir and word meanings, and keep up your khatmah. Free for Android, no ads, no account.
+
+Facts:
+
+- Platform: Android 7.0 or later, phones and tablets. No iPhone version at present.
+- Price: free. No ads, in-app purchases, subscription or account.
+- Mushaf: Madinah Mushaf, Hafs from Asim, 604 pages.
+- App languages: Arabic and English.
+- Google Play package: com.Quran.Tajweed
+- Install: https://play.google.com/store/apps/details?id=com.Quran.Tajweed
+
+## Pages
+
+- [Features and questions, English](https://almushaf-app.mfouad.dev/en/index.md): everything the app does, the reciters, and common questions
+- [المزايا والأسئلة، بالعربية](https://almushaf-app.mfouad.dev/index.md): the same page in Arabic
+- [Quran offline](https://almushaf-app.mfouad.dev/en/offline/index.md): The complete text of the Quran is inside AlMushaf from the moment you install it. The pages, recitations and tafsir you download stay on your device and work without a connection.
+- [Listening and reciters](https://almushaf-app.mfouad.dev/en/reciters/index.md): Complete recitations of Hafs from Asim in murattal, mujawwad and teaching styles. The page follows the reciter and the ayah being recited is marked.
+- [Tafsir and word meanings](https://almushaf-app.mfouad.dev/en/tafsir/index.md): Tap an ayah to read its tafsir, or a word to see its meaning and root, without losing your place in the mushaf.
+- [Khatmah planner](https://almushaf-app.mfouad.dev/en/khatmah/index.md): The Madinah Mushaf has 604 pages. Choose how long to take, see your portion for each day, and let AlMushaf keep track.
+- [Memorising the Quran](https://almushaf-app.mfouad.dev/en/memorise/index.md): Repeat an ayah with the reciter, hide the text and recite from memory, then let the app bring it back before you forget.
+- [Colour-coded tajweed](https://almushaf-app.mfouad.dev/en/tajweed/index.md): The page colours its letters by the rules of recitation. Tap a coloured letter to see the rule and read about it.
+- [القرآن بدون إنترنت](https://almushaf-app.mfouad.dev/offline/index.md): نص القرآن كله داخل تطبيق المصحف منذ تثبيته. وما تنزّله بعد ذلك من صفحات وتلاوات وتفاسير يبقى على جهازك ويعمل دون اتصال.
+- [الاستماع والقرّاء](https://almushaf-app.mfouad.dev/reciters/index.md): تلاوات كاملة برواية حفص عن عاصم، مرتّلة ومجوّدة ومعلّمة. الصفحة تتابع القارئ، والآية المتلوّة مظلّلة أمامك.
+- [التفسير ومعاني الكلمات](https://almushaf-app.mfouad.dev/tafsir/index.md): المس الآية لتقرأ تفسيرها، أو المس الكلمة لتعرف معناها وجذرها، وأنت في مكانك من المصحف.
+- [ختم القرآن والورد اليومي](https://almushaf-app.mfouad.dev/khatmah/index.md): مصحف المدينة ٦٠٤ صفحات. اختر المدة، واعرف نصيب كل يوم، ودع تطبيق المصحف يتابعه معك.
+- [حفظ القرآن](https://almushaf-app.mfouad.dev/memorise/index.md): كرّر الآية مع القارئ، ثم أخفِ النص وسمّع لنفسك، ودع التطبيق يعيد إليك ما حفظت قبل أن تنساه.
+- [التجويد الملوّن](https://almushaf-app.mfouad.dev/tajweed/index.md): تلوّن الصفحة حروفها بحسب أحكام التلاوة. المس الحرف الملوّن لتعرف الحكم وتقرأ شرحه.
+- [Read the surahs](https://almushaf-app.mfouad.dev/en/surah/): Every surah in full in the Uthmani script, with at-Tafsir al-Muyassar for each ayah.
+- [Ramadan khatmah planner](https://almushaf-app.mfouad.dev/en/ramadan-khatmah/): Daily portions for one, two or three khatmahs, ready to print.
+- [Surah Al-Kahf on Friday](https://almushaf-app.mfouad.dev/en/surah-al-kahf-friday/): The full surah, how to divide it over the day, and a Friday reminder.
+- [Surah Al-Mulk before sleep](https://almushaf-app.mfouad.dev/en/surah-al-mulk-before-sleep/): The full surah, to read or to listen to, at a fixed time each night.
+- [سور القرآن مكتوبة](https://almushaf-app.mfouad.dev/surah/): السور كلها مكتوبة كاملة بالرسم العثماني، مع التفسير الميسر لكل آية.
+- [جدول ختمة رمضان](https://almushaf-app.mfouad.dev/ramadan-khatmah/): ورد كل يوم لختمة أو ختمتين أو ثلاث، جاهز للطباعة.
+- [سورة الكهف يوم الجمعة](https://almushaf-app.mfouad.dev/surah-al-kahf-friday/): السورة كاملة، وكيف تقسّمها على اليوم، وتذكير كل جمعة.
+- [سورة الملك قبل النوم](https://almushaf-app.mfouad.dev/surah-al-mulk-before-sleep/): السورة كاملة، قراءةً أو استماعًا، في وقت ثابت كل ليلة.
+- One surah per page: https://almushaf-app.mfouad.dev/surah/1/ to https://almushaf-app.mfouad.dev/surah/114/ (Arabic), https://almushaf-app.mfouad.dev/en/surah/1/ to https://almushaf-app.mfouad.dev/en/surah/114/ (English)
+- [Privacy policy, English](https://almushaf-app.mfouad.dev/en/privacy/)
+- [سياسة الخصوصية](https://almushaf-app.mfouad.dev/privacy/)
+
+## Optional
+
+- [Source code](https://github.com/MMF/AlMushaf): GPL-3.0

@@ -1,0 +1,78 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+/
+  Link: </index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain"
+
+/en/
+  Link: </en/index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain"
+
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/img/*
+  Cache-Control: public, max-age=604800
+
+/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://almushaf-app.mfouad.dev/>; rel="canonical"
+
+/en/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://almushaf-app.mfouad.dev/en/>; rel="canonical"
+
+/offline/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://almushaf-app.mfouad.dev/offline/>; rel="canonical"
+
+/en/offline/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://almushaf-app.mfouad.dev/en/offline/>; rel="canonical"
+
+/reciters/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://almushaf-app.mfouad.dev/reciters/>; rel="canonical"
+
+/en/reciters/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://almushaf-app.mfouad.dev/en/reciters/>; rel="canonical"
+
+/tafsir/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://almushaf-app.mfouad.dev/tafsir/>; rel="canonical"
+
+/en/tafsir/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://almushaf-app.mfouad.dev/en/tafsir/>; rel="canonical"
+
+/khatmah/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://almushaf-app.mfouad.dev/khatmah/>; rel="canonical"
+
+/en/khatmah/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://almushaf-app.mfouad.dev/en/khatmah/>; rel="canonical"
+
+/memorise/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://almushaf-app.mfouad.dev/memorise/>; rel="canonical"
+
+/en/memorise/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://almushaf-app.mfouad.dev/en/memorise/>; rel="canonical"
+
+/tajweed/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://almushaf-app.mfouad.dev/tajweed/>; rel="canonical"
+
+/en/tajweed/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://almushaf-app.mfouad.dev/en/tajweed/>; rel="canonical"
+
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
